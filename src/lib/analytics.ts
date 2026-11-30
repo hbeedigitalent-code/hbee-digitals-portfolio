@@ -155,6 +155,33 @@ export function trackContactFormSubmission(
   return sendConversion('contact_form_submitted', 'contact', submissionKey)
 }
 
+/* ── Discovery call booking ────────────────────────────────────────────────────
+ *
+ * Browser signals only, behind the same consent gate. booking_completed_browser means Calendly's embed reported a booking in
+ * this browser; it is NOT a verified appointment (server verification is a later phase). NO PII: campaign labels and a CTA
+ * location only, never names, addresses, answers or anything from Calendly's payload.
+ */
+
+export type BookingEventName = 'booking_cta_clicked' | 'booking_page_viewed' | 'booking_scheduler_opened' | 'booking_completed_browser'
+
+const bookingSentThisPage = new Set<string>()
+
+/** `onceKey` suppresses repeats of the same signal; it is held in memory and never sent. Returns whether gtag was called. */
+export function trackBookingEvent(name: BookingEventName, context: RequestAnalyticsContext, onceKey?: string): boolean {
+  if (typeof window === 'undefined' || readCookieConsent() !== 'accepted') return false
+  if (typeof window.gtag !== 'function') return false
+  if (onceKey !== undefined) {
+    const key = `${name}:${onceKey}`
+    if (bookingSentThisPage.has(key)) return false
+    bookingSentThisPage.add(key)
+  }
+  const params = requestParams(context)
+  params.form_name = 'discovery_call'
+  params.conversion_type = 'discovery_call'
+  window.gtag('event', name, params)
+  return true
+}
+
 /* ── BFCM Readiness Checklist ──────────────────────────────────────────────────
  *
  * Five events, same consent gate and GA4 loader. NO PII: only campaign

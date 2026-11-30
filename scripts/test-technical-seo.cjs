@@ -98,7 +98,7 @@ async function main() {
   const sitemap = await sitemapModule.default()
   const byUrl = new Map(sitemap.map((entry) => [entry.url, entry]))
 
-  const staticPaths = ['', '/services', '/work', '/how-we-work', '/insights', '/about', '/growth-review', '/bfcm-readiness-checklist', '/contact', '/privacy', '/terms', '/cookies']
+  const staticPaths = ['', '/services', '/work', '/how-we-work', '/insights', '/about', '/growth-review', '/bfcm-readiness-checklist', '/contact', '/book-a-call', '/privacy', '/terms', '/cookies']
   for (const route of staticPaths) {
     const entry = byUrl.get(`https://hbeedigitals.com${route}`)
     assert.ok(entry, `Sitemap includes ${route || '/'}`)

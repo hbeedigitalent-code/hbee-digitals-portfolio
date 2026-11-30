@@ -21,7 +21,7 @@ export function SiteNewsletterPopup({ settings }: { settings: NewsletterSettings
     window.addEventListener(COOKIE_CONSENT_EVENT, onCookie)
     const cancel = scheduleNewsletterPopup({ delaySeconds: settings.popup_delay_seconds,
       canOpen: () => cookieChoice.current && !document.hidden && !document.querySelector('dialog[open], [role="dialog"][aria-modal="true"]')
-        && !document.activeElement?.closest('form') && typeof ref.current?.showModal === 'function',
+        && !document.activeElement?.closest('form') && !document.querySelector('[data-booking-scheduler]') && typeof ref.current?.showModal === 'function',
       onOpen: () => setOpen(true),
     })
     window.addEventListener(NEWSLETTER_SUBSCRIBED_EVENT, cancel)
