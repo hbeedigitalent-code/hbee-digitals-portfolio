@@ -127,9 +127,44 @@ const stripComments = (s) => s.replace(/\/\*[\s\S]*?\*\//g, '')
       const supa = (s) => (s.match(/supabase/gi) || []).length
       assert.equal(supa(src), supa(before), file + ' supabase references unchanged')
     }
-    for (const f of execSync('git diff --name-only 3f9ad0e', { cwd: root }).toString().split('\n').filter(Boolean)) {
+    // "Backend untouched" is a statement about Batch B itself (3f9ad0e..4e04536). Diffing the working tree against the old base
+    // also counted every later, separately approved backend change (Media Library SQL, placements, video).
+    const batch = execSync('git diff --name-only 3f9ad0e 4e04536', { cwd: root }).toString().split('\n').filter(Boolean)
+    assert.ok(batch.includes('scripts/test-portal-screens.cjs'), 'the compared range is the Batch B commit')
+    for (const f of batch) {
       assert.ok(!/^(src\/app\/api|supabase|scripts\/.*\.sql|src\/lib\/(commerce|requests|supabase)|middleware)/.test(f) || /\.cjs$/.test(f), 'backend untouched: ' + f)
     }
+  })
+
+  // B1 and B2 compare with history. B2a and B2b hold for the screens as they are today, whatever changed since.
+  await test('B2a today the screens read data only through the API: no table or RPC calls, no server-only imports; only Settings uses Supabase (auth and its storage bucket)', () => {
+    for (const file of SCREENS) {
+      const src = stripComments(read(file))
+      assert.ok(!/\.rpc\(/.test(src), file + ' calls no database function')
+      assert.ok(!/from '@\/lib\/(supabaseAdmin|supabase-server|admin-api-auth|notifications\/|commerce\/rpc|client-portal\/portal-client|emails\/)/.test(src), file + ' imports nothing server-only')
+      const tables = [...src.matchAll(/(\.storage\s*)?\.from\(\s*['"`]([^'"`]+)['"`]/g)]
+      for (const [, storage, name] of tables) assert.ok(storage && name === 'client-portal' && /settings/.test(file), file + ' reads no table directly: ' + name)
+      if (!/settings/.test(file)) assert.ok(!/@\/lib\/supabase|createClientComponentClient|supabase\./.test(src), file + ' does not use a Supabase client')
+    }
+  })
+
+  await test('B2b every endpoint a screen calls today has a route handler', () => {
+    const routeExists = (dir, segments) => {
+      if (!segments.length) return exists(dir + '/route.ts')
+      const [head, ...rest] = segments
+      const children = fs.readdirSync(path.join(root, dir), { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name)
+      return children.filter((name) => head === '$' || name === head || /^\[.+\]$/.test(name)).some((name) => routeExists(dir + '/' + name, rest))
+    }
+    let checked = 0
+    for (const file of SCREENS) {
+      for (const quoted of endpoints(read(file))) {
+        const url = quoted.slice(1, -1).split('?')[0]
+        if (!url.startsWith('/api/')) continue
+        checked++
+        assert.ok(routeExists('src/app/api', url.slice('/api/'.length).split('/')), file + ' calls a missing route: ' + url)
+      }
+    }
+    assert.ok(checked >= 15, 'the endpoints were actually found: ' + checked)
   })
 
   await test('B3 behaviour-bearing handlers are unchanged: proposal decisions, request reply/resolve, notification read, file delete', () => {

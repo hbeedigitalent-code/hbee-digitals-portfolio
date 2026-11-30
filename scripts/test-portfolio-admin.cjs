@@ -608,8 +608,9 @@ const submit = () => ({ preventDefault() {} })
 
   // Capabilities: rendered with links; absent heading when none.
   const capHtml = mk(base, [], ['commerce-experience', 'brand-positioning', 'invented'])
-  assert.ok(capHtml.includes('Where Hbee’s system was involved') && capHtml.includes('href="/services/brand-positioning"') && capHtml.includes('Commerce Experience') && !capHtml.includes('invented'))
-  assert.ok(capHtml.indexOf('Brand &amp; Positioning') < capHtml.indexOf('Commerce Experience'))
+  // The `commerce-experience` slug is displayed as "Website & Conversion" since the approved Services rename (d914fd4).
+  assert.ok(capHtml.includes('Where Hbee’s system was involved') && capHtml.includes('href="/services/brand-positioning"') && capHtml.includes('href="/services/commerce-experience"') && capHtml.includes('Website &amp; Conversion') && !capHtml.includes('Commerce Experience') && !capHtml.includes('invented'))
+  assert.ok(capHtml.indexOf('Brand &amp; Positioning') < capHtml.indexOf('Website &amp; Conversion'))
 
   // Lean row: no empty optional sections or headings.
   const lean = { id: 'lean', slug: 'lean-project', client_name: 'Lean', is_active: true, engagement_type: 'studio_team' }

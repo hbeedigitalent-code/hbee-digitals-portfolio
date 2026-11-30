@@ -7,7 +7,8 @@ const vm = require('node:vm')
 const ts = require('typescript')
 
 const root = path.resolve(__dirname, '..')
-const read = (file) => fs.readFileSync(path.join(root, file), 'utf8')
+// Normalized to LF: with core.autocrlf=true a Windows checkout has CRLF, and the source regexes below anchor on "\n".
+const read = (file) => fs.readFileSync(path.join(root, file), 'utf8').replace(/\r\n/g, '\n')
 const cache = new Map()
 
 function load(file) {
