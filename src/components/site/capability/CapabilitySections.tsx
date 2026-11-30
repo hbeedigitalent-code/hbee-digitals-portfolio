@@ -1,10 +1,11 @@
-import { ALL_INSIGHTS_HREF, ALL_WORK_HREF, CONTACT_HREF, GROWTH_REVIEW_HREF } from '@/lib/site/routes'
+import { ALL_INSIGHTS_HREF, ALL_WORK_HREF, BOOK_CALL_HREF, CONTACT_HREF, GROWTH_REVIEW_HREF } from '@/lib/site/routes'
 import type { InsightSummary } from '@/lib/site/insights-data'
 import type { WorkItem } from '@/lib/site/work-data'
 import { CAPABILITY_GROUPS } from '../home/home-content'
 import { HbeeModuleGlyph } from '../module/HbeeModule'
 import { SiteReveal } from '../motion/SiteReveal'
 import { SiteButton, SiteLinkArrow } from '../primitives/SiteButton'
+import { BookingCta } from '../booking/BookingCta'
 import { SiteGrid } from '../primitives/SiteContainer'
 import { SiteChevron } from '../primitives/SiteIcons'
 import { SiteSection } from '../primitives/SiteSection'
@@ -242,6 +243,13 @@ export function CapabilityCta({ detail }: { detail: CapabilityDetail }) {
           <SiteButton href={CONTACT_HREF} variant="secondary" size="lg">
             {detail.cta.secondaryLabel}
           </SiteButton>
+        </SiteReveal>
+        <SiteReveal motion="soft" index={4} className="mt-4">
+          <BookingCta location={`service_${detail.slug}`}>
+            <SiteLinkArrow href={BOOK_CALL_HREF} className="min-h-[44px]">
+              Prefer to talk first? Book a free discovery call
+            </SiteLinkArrow>
+          </BookingCta>
         </SiteReveal>
       </div>
     </SiteSection>

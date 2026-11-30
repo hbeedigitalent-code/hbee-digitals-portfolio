@@ -10,7 +10,9 @@
  * /client-portal.
  */
 
+import { BOOK_CALL_LABEL } from '../../lib/site/booking'
 import { INSIGHT_CAPABILITIES, insightCapabilityHref } from '../../lib/site/insight-capabilities'
+import { BOOK_CALL_HREF } from '../../lib/site/routes'
 import { SERVICE_GROUPS } from './services/services-content'
 
 export interface SiteLink {
@@ -242,7 +244,7 @@ export const FOOTER_COLUMNS: FooterColumn[] = [
   },
   {
     title: 'Work with us',
-    links: [PRIMARY_CTA, { label: 'Contact', href: '/contact' }, UTILITY_NAV],
+    links: [PRIMARY_CTA, { label: BOOK_CALL_LABEL, href: BOOK_CALL_HREF }, { label: 'Contact', href: '/contact' }, UTILITY_NAV],
   },
 ]
 

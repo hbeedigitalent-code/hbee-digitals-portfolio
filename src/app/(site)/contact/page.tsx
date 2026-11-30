@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import { pageMetadata } from '@/lib/site/seo'
 
-import { ContactIntro, ContactOtherWays } from '@/components/site/contact/ContactSections'
+import { ContactBooking, ContactIntro, ContactOtherWays } from '@/components/site/contact/ContactSections'
 import styles from '@/components/site/contact/contact.module.css'
 import { SITE_URL } from '@/lib/blog-utils'
 
@@ -50,6 +50,7 @@ export default function ContactPage() {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(contactLd) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbLd) }} />
       <ContactIntro />
+      <ContactBooking />
       <ContactOtherWays />
     </div>
   )

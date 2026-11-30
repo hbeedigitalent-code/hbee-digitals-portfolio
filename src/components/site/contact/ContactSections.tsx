@@ -1,14 +1,18 @@
 import Link from 'next/link'
+import { BOOK_CALL_LABEL } from '@/lib/site/booking'
+import { BOOK_CALL_HREF } from '@/lib/site/routes'
 import { BarChart3, LayoutGrid, MessagesSquare, UserRound } from 'lucide-react'
 import { configuredReplyTo } from '@/lib/emails/layout'
 import { HbeeModuleStandalone } from '../module/HbeeModule'
 import { SiteReveal } from '../motion/SiteReveal'
-import { SiteLinkArrow } from '../primitives/SiteButton'
+import { SiteButton, SiteLinkArrow } from '../primitives/SiteButton'
 import { SiteGrid } from '../primitives/SiteContainer'
 import { SiteSection } from '../primitives/SiteSection'
 import { SiteDisplayHeading, SiteLede } from '../primitives/SiteTypography'
 import { CAPABILITIES, PRIMARY_CTA, UTILITY_NAV } from '../navigation'
 import { ContactForm } from './ContactForm'
+import { BookingCta } from '../booking/BookingCta'
+import booking from '../booking/booking.module.css'
 import homeStyles from '../home/home.module.css'
 import gr from '../growth-review/growth-review.module.css'
 import styles from './contact.module.css'
@@ -71,7 +75,31 @@ export function ContactIntro() {
   )
 }
 
-/* ── 02 — Other routes (White): the service a visitor already has in mind, and the Client Portal.
+/* ── 02 — The second way to talk: a booked call. A link to /book-a-call, never a second embed here. Hidden after a send. ── */
+
+export function ContactBooking() {
+  return (
+    <SiteSection tone="mist" spacing="compact" aria-labelledby="contact-talk-title" className={styles.hideOnSent}>
+      <SiteReveal>
+        <div className={booking.talk}>
+          <div>
+            <SiteDisplayHeading as="h2" size="h3" id="contact-talk-title">
+              Prefer to Talk?
+            </SiteDisplayHeading>
+            <p>Schedule a free 30-minute discovery call and discuss your business directly with us.</p>
+          </div>
+          <BookingCta location="contact">
+            <SiteButton href={BOOK_CALL_HREF} variant="brand" size="lg" arrow>
+              {BOOK_CALL_LABEL}
+            </SiteButton>
+          </BookingCta>
+        </div>
+      </SiteReveal>
+    </SiteSection>
+  )
+}
+
+/* ── 03 — Other routes (White): the service a visitor already has in mind, and the Client Portal.
    Hidden after a successful send. The Growth Review bridge lives only beside the hero. ── */
 
 export function ContactOtherWays() {

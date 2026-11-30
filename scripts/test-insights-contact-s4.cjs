@@ -354,7 +354,7 @@ const row = (slug, extra = {}) => ({
   assert.match(formSource, /const REQUIRED: EnquiryField\[\] = \['name', 'email', 'enquiryType', 'message'\]/, 'budget and timeline stay optional')
   assert.match(formSource, /form_type: 'enquiry'/)
 
-  const contactPage = makeLoader({ ...rendererMocks, '@/lib/site/seo': { pageMetadata: (input) => input }, '@/components/site/contact/ContactSections': { ContactIntro: () => null, ContactOtherWays: () => null } })('src/app/(site)/contact/page.tsx')
+  const contactPage = makeLoader({ ...rendererMocks, '@/lib/site/seo': { pageMetadata: (input) => input }, '@/components/site/contact/ContactSections': { ContactIntro: () => null, ContactBooking: () => null, ContactOtherWays: () => null } })('src/app/(site)/contact/page.tsx')
   const contactTree = contactPage.default()
   const contactScripts = contactTree.props.children.filter((c) => c && c.type === 'script').map((c) => JSON.parse(c.props.dangerouslySetInnerHTML.__html))
   const contactLd = contactScripts.find((s) => s['@type'] === 'ContactPage')

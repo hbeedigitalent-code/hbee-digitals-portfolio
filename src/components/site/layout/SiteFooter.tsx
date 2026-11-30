@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import type { CSSProperties } from 'react'
+import { BookingCta } from '../booking/BookingCta'
 import { HbeeLogo } from '../brand/HbeeLogo'
 import { MODULE_GEOMETRY } from '../module/HbeeModule'
 import { CONTACT_EMAIL, FOOTER_COLUMNS, LEGAL_LINKS, PRIMARY_CTA, type FooterColumn, type SiteLink } from '../navigation'
@@ -11,6 +12,7 @@ import { FooterWordmark } from './FooterWordmark'
 import { NewsletterForm } from './NewsletterForm'
 import { FOOTER_DESCRIPTION, NEWSLETTER_DEFAULTS, newsletterCaptureEnabled, type NewsletterSettings } from '@/lib/footer-settings'
 import { Facebook, Instagram, Linkedin, Music2, Twitter, Youtube } from 'lucide-react'
+import { BOOK_CALL_HREF } from '@/lib/site/routes'
 import styles from './site-footer.module.css'
 
 /** Footer entrance layer (homepage scene only): a window inside the footer's 0 → 1 progress, plus an optional tiny lateral start. */
@@ -23,7 +25,10 @@ const SOCIAL_ICONS = { LinkedIn: Linkedin, Instagram, Facebook, TikTok: Music2, 
 export function SiteFooter({ columns = FOOTER_COLUMNS, social = [], contactEmail = CONTACT_EMAIL, description = FOOTER_DESCRIPTION, newsletter = NEWSLETTER_DEFAULTS }: SiteFooterProps) {
   const captureEnabled = newsletterCaptureEnabled(newsletter, 'footer')
   function links(column: FooterColumn) {
-    return <ul className={styles.links}>{column.links.map(link => <li key={link.href}><Link href={link.href} className={styles.link}>{link.label}</Link></li>)}</ul>
+    return <ul className={styles.links}>{column.links.map(link => {
+      const anchor = <Link href={link.href} className={styles.link}>{link.label}</Link>
+      return <li key={link.href}>{link.href === BOOK_CALL_HREF ? <BookingCta location="footer">{anchor}</BookingCta> : anchor}</li>
+    })}</ul>
   }
   return <FooterMotion>
   <FooterCrest />

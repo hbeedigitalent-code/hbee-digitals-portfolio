@@ -1,7 +1,8 @@
-import { CONTACT_HREF, GROWTH_REVIEW_HREF } from '@/lib/site/routes'
+import { BOOK_CALL_HREF, CONTACT_HREF, GROWTH_REVIEW_HREF } from '@/lib/site/routes'
+import { BookingCta } from '../booking/BookingCta'
 import { HbeeModuleGlyph } from '../module/HbeeModule'
 import { SiteReveal } from '../motion/SiteReveal'
-import { SiteButton } from '../primitives/SiteButton'
+import { SiteButton, SiteLinkArrow } from '../primitives/SiteButton'
 import { SiteSection } from '../primitives/SiteSection'
 import { SiteChevron } from '../primitives/SiteIcons'
 import { SiteDisplayHeading, SiteEyebrow } from '../primitives/SiteTypography'
@@ -47,6 +48,11 @@ export function ServicesCta() {
             <SiteButton href={CONTACT_HREF} variant="secondary" size="lg">
               Talk to Our Team
             </SiteButton>
+            <BookingCta location="services">
+              <SiteLinkArrow href={BOOK_CALL_HREF} className="min-h-[44px] w-full lg:justify-end">
+                Or book a free discovery call
+              </SiteLinkArrow>
+            </BookingCta>
           </SiteReveal>
         </div>
       </div>
