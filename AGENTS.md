@@ -24,11 +24,13 @@ This is a refinement and controlled-development environment, not a greenfield re
 
 Normal implementation work must happen in:
 
-C:\Users\ADDIS\hbee-worktrees\rebuild-public-experience
+C:\Users\USER\hbee-digitals-portfolio
 
 Branch:
 
-rebuild/public-experience
+a dedicated development branch created from the verified current baseline.
+
+Remote main (origin/main) is the authoritative comparison baseline. Local main may be behind it: compare against origin/main, and do not reset, rebase or force-push local main to catch it up without explicit approval.
 
 Do not modify other linked worktrees unless the owner explicitly instructs you to.
 
@@ -46,11 +48,11 @@ Never:
 - push to GitHub without explicit owner approval;
 - deploy automatically;
 - rebase, reset, force-push or rewrite history without explicit approval;
-- stage or commit scratchpad/;
+- stage or commit scratchpad/ or campaign-assets/;
 - stage unrelated files;
 - create broad cleanup commits containing unrelated changes.
 
-scratchpad/ is intentionally untracked and must remain untracked.
+scratchpad/ and campaign-assets/ are intentionally untracked and must remain untracked.
 
 Normal workflow:
 
