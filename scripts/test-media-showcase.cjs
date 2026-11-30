@@ -73,6 +73,30 @@ const rows = [
   assert.match(html, /href="\/work\/spec-gt"[^>]*>View project: (<!-- -->)?SpecGT/); assert.equal((html.match(/View project/g) || []).length, 1)
   assert.match(html, /alt="Alt 2"/); assert.match(html, /width="1080" height="1350"/, 'natural size is declared (no layout shift)')
   assert.match(html, /--ratio:0\.8/); assert.match(html, /data-columns="3"/); assert.match(render(items.slice(0, 1)), /data-columns="1"/)
+  // Cards request resized files from the optimizer; the link still opens the original. Hosts the optimizer rejects stay direct.
+  const stored = 'https://abc.supabase.co/storage/v1/object/public/project-images/media/graphics/big.jpg'
+  // Render under the real next.config.js image settings, so the host allow-list and widths are the deployed ones.
+  const { ImageConfigContext } = require('next/dist/shared/lib/image-config-context.shared-runtime')
+  const { imageConfigDefault } = require('next/dist/shared/lib/image-config')
+  const config = { ...imageConfigDefault, ...require(path.join(root, 'next.config.js')).images }
+  const sized = renderToStaticMarkup(React.createElement(ImageConfigContext.Provider, { value: config },
+    React.createElement(MediaShowcase, { items: model.toShowcaseItems([row(20, { url: stored, width: 3264, height: 3264 })]), id: 'creative-work', eyebrow: 'Creative portfolio', heading: 'Selected creative work' })))
+  assert.match(sized, /src="\/_next\/image\?url=https%3A%2F%2Fabc\.supabase\.co[^"]*q=85"/i); assert.match(sized, /srcSet="[^"]*w=640&amp;q=85 640w/i); assert.match(sized, /sizes="\(min-width: 1024px\) 576px, 100vw"/)
+  assert.ok(sized.includes(`href="${stored}"`) && !sized.includes(`src="${stored}"`), 'original only behind the link')
+  assert.match(sized, /max-width:3264px/); assert.match(html, /src="https:\/\/x\.test\/1\.png"/, 'unknown host is rendered unoptimized'); assert.match(html, /max-width:800px/, 'a small file is never enlarged')
+  // If the resized file fails, the same card requests the stored file instead.
+  {
+    let state = null
+    const mod = { exports: {} }
+    const stubs = { react: { useState: () => [state, value => { state = value }] }, 'next/image': { __esModule: true, default: 'next-image' } }
+    const code = ts.transpileModule(read('src/components/site/media/ShowcaseImage.tsx'), { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020, jsx: ts.JsxEmit.ReactJSX, esModuleInterop: true } }).outputText
+    vm.runInNewContext(code, { module: mod, exports: mod.exports, require: name => stubs[name] ?? require(name) })
+    const draw = (extra = {}) => mod.exports.ShowcaseImage({ src: stored, alt: 'A', width: 1, height: 1, ...extra })
+    const first = draw(); assert.equal(Boolean(first.props.unoptimized), false)
+    first.props.onError(); assert.equal(draw().props.unoptimized, true, 'falls back to the stored file'); assert.equal(draw().props.src, stored); assert.equal(draw().props.alt, 'A')
+    assert.equal(Boolean(draw({ src: stored + '?v=2' }).props.unoptimized), false, 'a replaced file gets a fresh attempt')
+    state = null; assert.equal(draw({ unoptimized: true }).props.unoptimized, true)
+  }
   assert.ok(!/Client Campaign/i.test(html))
   const css = read('src/components/site/media/media-showcase.module.css')
   assert.match(css, /object-fit: contain/); assert.ok(!/object-fit: (cover|fill)/.test(css)); assert.ok(!/columns:\s*\d|masonry/.test(css.replace(/data-columns/g, '')))

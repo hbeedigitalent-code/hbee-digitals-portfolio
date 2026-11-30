@@ -2,9 +2,11 @@ import Link from 'next/link'
 import type { CSSProperties } from 'react'
 import { frameRatio, type ShowcaseItem } from '@/lib/site/showcase-model'
 import { SiteReveal } from '../motion/SiteReveal'
+import { isOptimizable } from '../primitives/SiteImage'
 import { SiteSection, type SiteTone } from '../primitives/SiteSection'
 import { SiteDisplayHeading, SiteEyebrow, SiteLede } from '../primitives/SiteTypography'
 import { ContentVideo } from './ContentVideo'
+import { ShowcaseImage } from './ShowcaseImage'
 import styles from './media-showcase.module.css'
 
 export interface MediaShowcaseProps {
@@ -25,6 +27,10 @@ export interface MediaShowcaseProps {
 export function MediaShowcase({ items, id, eyebrow, heading, lede, tone = 'white' }: MediaShowcaseProps) {
   if (!items.length) return null
   const columns = Math.min(items.length, 3)
+  // The width a card actually occupies in each grid, so the browser asks for a file of about that size.
+  const sizes = columns === 3 ? '(min-width: 1024px) 400px, (min-width: 640px) 50vw, 100vw'
+    : columns === 2 ? '(min-width: 1280px) 600px, (min-width: 640px) 50vw, 100vw'
+    : '(min-width: 1024px) 576px, 100vw'
   return (
     <SiteSection tone={tone} spacing="compact" aria-labelledby={`${id}-title`}>
       <SiteReveal motion="none">
@@ -40,8 +46,9 @@ export function MediaShowcase({ items, id, eyebrow, heading, lede, tone = 'white
                 {item.kind === 'video'
                   ? <ContentVideo src={item.url} mimeType={item.mimeType as 'video/mp4' | 'video/webm'} title={item.title || item.label} poster={item.posterUrl} captionsUrl={item.captionsUrl} preload="none" className={styles.video} />
                   : <a href={item.url} target="_blank" rel="noopener noreferrer" className={styles.open}>
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img src={item.url} alt={item.alt} loading="lazy" decoding="async" width={item.width ?? undefined} height={item.height ?? undefined} className={styles.image} />
+                      {/* Resized for the card (the link above still opens the original). Never drawn larger than the file itself. */}
+                      <ShowcaseImage src={item.url} alt={item.alt} width={item.width ?? 1200} height={item.height ?? 1200} sizes={sizes} quality={85} unoptimized={!isOptimizable(item.url)}
+                        style={{ maxWidth: item.width ?? undefined, maxHeight: item.height ?? undefined }} className={styles.image} />
                       <span className="sr-only"> (opens the full image in a new tab)</span>
                     </a>}
               </div>

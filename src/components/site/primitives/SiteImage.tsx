@@ -8,7 +8,7 @@ import { cn } from '@/lib/cn'
  * optimizer; a CMS URL on any other host would throw at render. Those are
  * rendered unoptimized instead of breaking the page.
  */
-function isOptimizable(src: string) {
+export function isOptimizable(src: string) {
   if (src.startsWith('/')) return true
   try {
     const host = new URL(src).hostname
