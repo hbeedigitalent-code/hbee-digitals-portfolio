@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { usePathname, useSearchParams } from 'next/navigation'
 
+import { analyticsPagePath } from '@/lib/analytics'
 import { COOKIE_CONSENT_EVENT, readCookieConsent } from '@/lib/cookie-consent'
 
 declare global {
@@ -70,13 +71,15 @@ export default function GoogleAnalytics() {
       document.head.appendChild(script)
     }
 
-    const query = searchParams?.toString()
-    const path = pathname + (query ? `?${query}` : '')
+    const path = analyticsPagePath(pathname, searchParams?.toString())
     if (lastSent.current === path) return
     lastSent.current = path
+    const location = `${window.location.origin}${path}`
+    // Later events (Web Vitals, automatic engagement) would otherwise read the address bar, private parameters included.
+    window.gtag('set', { page_location: location })
     window.gtag('event', 'page_view', {
       page_path: path,
-      page_location: `${window.location.origin}${path}`,
+      page_location: location,
       page_title: document.title,
     })
   }, [accepted, pathname, searchParams])

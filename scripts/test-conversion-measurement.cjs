@@ -42,6 +42,7 @@ function load(relative, cache = new Map()) {
     exports: mod.exports,
     require: localRequire,
     window: browser,
+    URLSearchParams,
     console,
   }, { filename: file })
   return mod.exports
@@ -125,4 +126,35 @@ assert.equal((loader.match(/gtag\('event', 'page_view'/g) || []).length, 1)
 assert.match(loader, /send_page_view: false/)
 assert.equal(source('src/lib/analytics.ts').includes("'page_view'"), false, 'conversion helper must not add page views')
 
-console.log('PASS: backend-confirmed Growth Review and Contact conversions; duplicate/failure suppression; refresh-safe receipt deduplication; consent gating; minimal no-PII payloads; unchanged single page_view sender.')
+// Page addresses: auth and unsubscribe parameters never reach GA4; campaign tags and filters do.
+assert.equal(analytics.analyticsPagePath('/contact'), '/contact')
+assert.equal(analytics.analyticsPagePath('/growth-review', 'utm_source=linkedin&utm_campaign=bfcm&constraint=brand'), '/growth-review?utm_source=linkedin&utm_campaign=bfcm&constraint=brand')
+assert.equal(analytics.analyticsPagePath('/client-reset-password', 'code=SECRET'), '/client-reset-password')
+assert.equal(analytics.analyticsPagePath('/x', 'Token=a&token_hash=b&access_token=c&refresh_token=d&email=person%40example.test&signature=e&confirmed=true'), '/x?confirmed=true')
+
+// Behaviour of the real loader: run its effects with consent granted on an auth link and read what was queued.
+{
+  const effects = []
+  const win = { location: { origin: 'https://hbeedigitals.com' }, addEventListener() {}, removeEventListener() {} }
+  const mod = { exports: {} }
+  const stubs = {
+    react: { useEffect: (fn) => effects.push(fn), useState: () => [true, () => {}], useRef: (value) => ({ current: value }) },
+    'next/navigation': { usePathname: () => '/client-reset-password', useSearchParams: () => new URLSearchParams('code=SECRET&utm_source=email') },
+    '@/lib/analytics': analytics,
+    '@/lib/cookie-consent': { COOKIE_CONSENT_EVENT: 'x', readCookieConsent: () => 'accepted' },
+  }
+  const code = ts.transpileModule(source('src/components/GoogleAnalytics.tsx'), { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020, jsx: ts.JsxEmit.ReactJSX } }).outputText
+  vm.runInNewContext(code, { module: mod, exports: mod.exports, require: (name) => stubs[name] ?? require(name), window: win, process: { env: { NEXT_PUBLIC_GA_ID: 'G-TEST' } },
+    document: { title: 'Reset', getElementById: () => null, createElement: () => ({}), head: { appendChild() {} } } })
+  mod.exports.default()
+  effects.forEach((fn) => fn())
+  const queued = win.dataLayer.map((args) => Array.from(args))
+  const commands = queued.map((a) => (a[0] === 'event' ? a[1] : a[0]))
+  assert.equal(commands.join(' '), 'js config set page_view', 'one page_view, after the sanitized location is set')
+  const expected = 'https://hbeedigitals.com/client-reset-password?utm_source=email'
+  assert.equal(queued[2][1].page_location, expected)
+  assert.equal(queued[3][2].page_location, expected)
+  assert.ok(!JSON.stringify(queued).includes('SECRET'), 'the auth code is never queued')
+}
+
+console.log('PASS: backend-confirmed Growth Review and Contact conversions; duplicate/failure suppression; refresh-safe receipt deduplication; consent gating; minimal no-PII payloads; unchanged single page_view sender; private URL parameters never queued.')

@@ -18,6 +18,17 @@ const RECEIPT_PREFIX = 'hbee:ga4-conversion:v1:'
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i
 const sentThisPage = new Set<string>()
 
+/** Query parameters that carry sign-in or identity material (auth links, unsubscribe links). They never reach GA4. */
+const PRIVATE_QUERY_KEYS = new Set(['code', 'token', 'token_hash', 'access_token', 'refresh_token', 'email', 'signature'])
+
+/** The path reported to GA4: the route and its ordinary parameters (campaign tags, filters), without the private ones. */
+export function analyticsPagePath(pathname: string, query = ''): string {
+  const params = new URLSearchParams(query)
+  for (const key of Array.from(params.keys())) if (PRIVATE_QUERY_KEYS.has(key.toLowerCase())) params.delete(key)
+  const kept = params.toString()
+  return pathname + (kept ? `?${kept}` : '')
+}
+
 function storageHas(storage: Storage, key: string): boolean {
   try {
     return storage.getItem(key) === 'sent'
