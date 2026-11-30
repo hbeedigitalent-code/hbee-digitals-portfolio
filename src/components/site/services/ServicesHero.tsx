@@ -45,7 +45,7 @@ export function ServicesHero() {
             id="services-hero-title"
             className="mt-6 font-hb-display text-[clamp(2.5rem,1.7rem+2.5vw,3.6rem)] font-bold leading-[1.02] tracking-[-0.04em] text-hb-fg"
           >
-            <span className="block">{SERVICES_HERO.headline[0]}</span>
+            <span className="block">{SERVICES_HERO.headline[0]}</span>{' '}
             <span className="block text-hb-blue">{SERVICES_HERO.headline[1]}</span>
           </h1>
 

@@ -201,4 +201,45 @@ assert.deepEqual(
 /* ═══ F. Spelling ═══ */
 assert.ok(!/\b(optimis|prioritis|organis|recognis|analys(e|ed|ing)\b|colour|behaviour|centre|programme|favour|catalogue)/i.test(aboutAll), 'US English spelling on About')
 
+/* ═══ G. Two-line hero headings read as words ═══ */
+// Each H1 is two block spans. Without a text space between them it looks right but reads "toFix" to anything that takes the
+// text. The real hero components are rendered (their other imports reduced to pass-throughs) and the H1 text is compared.
+{
+  const React = require('react')
+  const { renderToStaticMarkup } = require('react-dom/server')
+  const loaded = new Map()
+  const passThrough = new Proxy({}, { get: (_, key) => (key === '__esModule' ? true : (props) => props?.children ?? null) })
+  const component = (file) => {
+    file = path.resolve(root, file)
+    if (!path.extname(file)) file = ['.ts', '.tsx'].map((extension) => file + extension).find(fs.existsSync)
+    if (loaded.has(file)) return loaded.get(file).exports
+    const mod = { exports: {} }
+    loaded.set(file, mod)
+    const localRequire = (name) => {
+      if (name === 'react' || name === 'react/jsx-runtime') return require(name)
+      if (name.endsWith('.module.css')) return new Proxy({}, { get: (_, key) => String(key) })
+      const local = name.startsWith('@/') ? 'src/' + name.slice(2) : name.startsWith('.') ? path.relative(root, path.resolve(path.dirname(file), name)) : null
+      // Data and logic modules (.ts) load for real; other components (.tsx) and packages become pass-throughs.
+      if (local && fs.existsSync(path.resolve(root, local + '.ts'))) return component(local)
+      return name === 'clsx' ? require(name) : passThrough
+    }
+    const output = ts.transpileModule(fs.readFileSync(file, 'utf8'), { compilerOptions: { target: ts.ScriptTarget.ES2020, module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX, esModuleInterop: true } }).outputText
+    vm.runInNewContext(output, { module: mod, exports: mod.exports, require: localRequire, console }, { filename: file })
+    return mod.exports
+  }
+  for (const [file, name, props, expected] of [
+    ['src/components/site/about/AboutSections', 'AboutHero', { photos: [] }, 'Hbee Digitals is a Digital Growth Studio for Shopify and Ecommerce Brands'],
+    ['src/components/site/how-we-work/HowWeWorkSections', 'HowWeWorkHero', {}, 'How Hbee Digitals Approaches Ecommerce Growth'],
+    ['src/components/site/services/ServicesHero', 'ServicesHero', {}, 'Ecommerce growth services for Shopify and online brands.'],
+    ['src/components/site/bfcm-checklist/ChecklistSections', 'ChecklistHero', {}, 'Is Your Store Ready for Black Friday Traffic?'],
+    ['src/components/site/growth-review/GrowthReviewSections', 'GrowthReviewHero', {}, 'Find What to Fix First'],
+  ]) {
+    const html = renderToStaticMarkup(React.createElement(component(file)[name], props))
+    const h1 = /<h1\b[^>]*>([\s\S]*?)<\/h1>/.exec(html)
+    assert.ok(h1, `${name} renders its H1`)
+    assert.equal(h1[1].replace(/<!--.*?-->/g, '').replace(/<[^>]+>/g, ''), expected, `${name} H1 text`)
+    assert.equal((h1[1].match(/<span class="block/g) || []).length, 2, `${name} keeps its two-line layout`)
+  }
+}
+
 console.log('S3.1 About, entity and hero-system semantic checks passed')

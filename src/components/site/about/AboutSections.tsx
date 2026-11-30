@@ -70,7 +70,7 @@ export function AboutHero({ photos }: { photos: HeroPhoto[] }) {
             {ABOUT_HERO.eyebrow}
           </p>
           <h1 id="about-hero-title" className="mt-6 font-hb-display text-[clamp(2.1rem,1.5rem+2vw,3.2rem)] font-bold leading-[1.05] tracking-[-0.04em] text-hb-fg">
-            <span className="block">{ABOUT_HERO.headline}</span>
+            <span className="block">{ABOUT_HERO.headline}</span>{' '}
             <span className="block text-hb-blue">{ABOUT_HERO.headlineAccent}</span>
           </h1>
           <SiteLede className="mt-6 max-w-[34rem]">{ABOUT_HERO.lede}</SiteLede>

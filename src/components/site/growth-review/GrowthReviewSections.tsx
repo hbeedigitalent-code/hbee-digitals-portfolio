@@ -60,7 +60,7 @@ export function GrowthReviewHero() {
             {GR_OFFER_HERO.eyebrow}
           </p>
           <h1 id="gr-hero-title" className="mt-5 font-hb-display text-[clamp(2.25rem,1.6rem+2.2vw,3.3rem)] font-bold leading-[1.04] tracking-[-0.04em] text-hb-fg">
-            <span className="block">{GR_OFFER_HERO.headline}</span>
+            <span className="block">{GR_OFFER_HERO.headline}</span>{' '}
             <span className="block text-hb-blue">{GR_OFFER_HERO.headlineAccent}</span>
           </h1>
           <SiteLede className="mt-5 max-w-[34rem]">{GR_OFFER_HERO.lede}</SiteLede>
