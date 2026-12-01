@@ -132,10 +132,13 @@ const nav = {}
     if (n.endsWith('insight-capabilities')) return { INSIGHT_CAPABILITIES: [], insightCapabilityHref: (s) => `/insights?capability=${s}` }
     if (n.endsWith('services-content')) return { SERVICE_GROUPS: [] }
     if (n.endsWith('/booking') || n.endsWith('/routes')) {
-      // Plain constant modules: load the real ones.
-      const dep = { exports: {} }
-      new Function('exports', 'module', ts.transpileModule(read(`src/lib/site/${n.split('/').pop()}.ts`), { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020 } }).outputText)(dep.exports, dep)
-      return dep.exports
+      // Pure modules: load the real ones, with their sibling imports.
+      const loadSibling = (name) => {
+        const dep = { exports: {} }
+        new Function('exports', 'require', 'module', ts.transpileModule(read(`src/lib/site/${name}.ts`), { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020 } }).outputText)(dep.exports, (id) => loadSibling(id.split('/').pop()), dep)
+        return dep.exports
+      }
+      return loadSibling(n.split('/').pop())
     }
     throw new Error(n)
   }, m)
