@@ -64,9 +64,58 @@ assert.match(realtime, /realtime\.topic\(\)\) = 'admin:notifications'/); assert.
   await db.exec('reset role; alter table public.notifications enable row level security'); await nothingInstalled('rls off')
 
   assert.deepEqual(failures(await preflight()), [], 'preflight passes on a compatible database')
+
+  /* The one accepted trigger: verified from its definition, and the same rule in both scripts */
+  const rule = (text) => text.slice(text.indexOf('select 1 from pg_trigger t'), text.indexOf("end ?;?$'))") + 12).replace(/^\s+/gm, '')
+  assert.ok(rule(forward).length > 400); assert.equal(rule(sql('admin-appointments-00-preflight-readonly.sql')), rule(forward), 'preflight and migration apply one rule')
+  const triggerRow = async () => (await preflight()).find((r) => /updated_at maintenance/.test(r.check_name))
+  assert.equal((await triggerRow()).result, 'PASS'); assert.match((await triggerRow()).detail, /update_notifications_updated_at BEFORE UPDATE ON public\.notifications.*NEW\.updated_at = NOW\(\); RETURN NEW;/)
+  const original = (await rows("select pg_get_functiondef('public.update_updated_at_column()'::regprocedure) as d"))[0].d
+  const useBody = (body) => db.exec(`create or replace function public.update_updated_at_column() returns trigger language plpgsql as $body$${body}$body$`)
+  const useTrigger = (definition) => db.exec(`drop trigger if exists update_notifications_updated_at on public.notifications; ${definition}`)
+  const standard = 'create trigger update_notifications_updated_at before update on public.notifications for each row execute function public.update_updated_at_column()'
+  for (const body of [
+    'begin new.updated_at := current_timestamp; return new; end',
+    "BEGIN\n  -- keep the timestamp fresh\n  NEW.updated_at = timezone('utc'::text, now());\n  RETURN NEW;\nEND;",
+    "begin /* maintenance */ new.updated_at = (now() at time zone 'utc'); return new; end;",
+    'BEGIN NEW.updated_at = clock_timestamp(); RETURN NEW; END;',
+  ]) { await useBody(body); assert.equal((await triggerRow()).result, 'PASS', body) }
+
+  const refused = async (label) => {
+    assert.equal((await triggerRow()).result, 'FAIL', label)
+    await assert.rejects(db.exec(forward), /trigger that is not verified updated_at maintenance/, label)
+    await db.exec('rollback').catch(() => {}); await nothingInstalled(label)
+  }
+  for (const body of [
+    "begin new.updated_at = now(); perform pg_notify('x', new.message); return new; end",
+    'begin new.updated_at = now(); delete from public.clients; return new; end',
+    "begin new.updated_at = now(); /* note */ delete from public.clients; /* end */ return new; end",
+    'begin new.read = true; new.updated_at = now(); return new; end',
+    "begin new.updated_at = now() + interval '1 day'; return new; end",
+    'begin new.updated_at = public.audit(); return new; end',
+    'begin if true then new.updated_at = now(); end if; return new; end',
+    'begin return new; end',
+  ]) { await useBody(body); await refused(body) }
+  await db.exec(original)
+  for (const definition of [
+    standard.replace('before update', 'before insert or update'),
+    standard.replace('before update', 'before delete or update'),
+    standard.replace('before update', 'after update'),
+    standard.replace('for each row', 'for each statement'),
+    standard.replace('trigger update_notifications_updated_at', 'trigger notifications_touch'),
+    `${standard}; create trigger a_second_trigger after insert on public.notifications for each row execute function public.update_updated_at_column()`,
+  ]) { await useTrigger(definition); await refused(definition); await db.exec('drop trigger if exists notifications_touch on public.notifications; drop trigger if exists a_second_trigger on public.notifications') }
+  await useTrigger(standard); assert.equal((await triggerRow()).result, 'PASS')
+  const triggerState = async () => rows("select pg_get_triggerdef(oid) as d, tgenabled from pg_trigger where tgrelid = 'public.notifications'::regclass and not tgisinternal")
+  const triggerBefore = await triggerState()
   await db.exec(forward); await db.exec(forward)
   const verify = await rows(code(sql('admin-appointments-03-verify-readonly.sql')))
   assert.equal(verify.length, 7); assert.deepEqual(failures(verify), [])
+  assert.deepEqual(await triggerState(), triggerBefore, 'the existing trigger is left exactly as it was')
+  await db.query("insert into public.notifications (recipient_scope, type, updated_at) values ('admin', 'trigger-check', '2000-01-01')")
+  await db.query("update public.notifications set read = true where type = 'trigger-check'")
+  assert.ok((await rows("select updated_at > '2020-01-01' as moved from public.notifications where type = 'trigger-check'"))[0].moved, 'and still works')
+  await db.query("delete from public.notifications where type = 'trigger-check'")
   assert.equal((await rows('select count(*)::int as n from public.notifications'))[0].n, 0, 'the probe row is gone')
 
   /* The function, run as the server role, with the normalized shape the application sends. */
@@ -239,6 +288,7 @@ assert.match(realtime, /realtime\.topic\(\)\) = 'admin:notifications'/); assert.
   await db.exec(sql('admin-appointments-02-rollback.sql'))
   const gone = (await rows("select to_regclass('public.appointments') as t, to_regclass('public.appointment_webhook_events') as e, to_regclass('public.appointment_delivery_failures') as d, to_regprocedure('public.erase_appointment(uuid)') as f"))[0]
   assert.deepEqual(Object.values(gone), [null, null, null, null])
+  assert.deepEqual(await triggerState(), triggerBefore, 'rollback leaves it too')
 
   await db.close()
   console.log('PASS: appointment SQL - notification access gate, preflight, idempotent migration, verify, booking / duplicate / cancel / reschedule (both orders) / out-of-order, internal fields preserved, failed-delivery records, 12-month retention with holds, deletion on request, server-only access, receive-only admin signal, guarded rollback (local Postgres)')

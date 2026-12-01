@@ -77,8 +77,18 @@ async function localDatabase() {
       select id from public.clients where user_id = auth.uid() $$;
     create table public.notifications (
       id uuid primary key default gen_random_uuid(), recipient_scope text, recipient_id uuid, type text, title text, message text, link text,
-      entity_type text, entity_id uuid, idempotency_key text, user_id uuid, user_type text, read boolean, read_at timestamptz, created_at timestamptz default now());
+      entity_type text, entity_id uuid, idempotency_key text, user_id uuid, user_type text, read boolean, read_at timestamptz, created_at timestamptz default now(),
+      updated_at timestamptz default now());
     create unique index notifications_key on public.notifications (idempotency_key) where idempotency_key is not null;
+    -- Production has a trigger of this name. Its body here is the usual form, NOT a copy of the production function.
+    create function public.update_updated_at_column() returns trigger language plpgsql as $$
+    BEGIN
+      NEW.updated_at = NOW();
+      RETURN NEW;
+    END;
+    $$;
+    create trigger update_notifications_updated_at before update on public.notifications
+      for each row execute function public.update_updated_at_column();
     create table public.email_events (
       id uuid primary key default gen_random_uuid(), event_key text unique, template_slug text, recipient_email text, recipient_name text, payload jsonb,
       status text, attempts integer, max_attempts integer, next_attempt_at timestamptz default now(), claim_token uuid, last_error text);

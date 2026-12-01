@@ -33,9 +33,28 @@ with checks as (
              join information_schema.role_table_grants g on g.table_schema = u.view_schema and g.table_name = u.view_name
             where u.table_schema = 'public' and u.table_name = 'notifications' and g.grantee in ('anon', 'authenticated', 'PUBLIC')), ''
   union all
-  select 'notifications has no user trigger (the access check inserts and removes one probe row)',
-         not exists (select 1 from pg_trigger where tgrelid = to_regclass('public.notifications') and not tgisinternal),
-         coalesce((select string_agg(tgname, ', ') from pg_trigger where tgrelid = to_regclass('public.notifications') and not tgisinternal), '')
+  -- The access check inserts and removes one probe row, so no unknown trigger may be able to react to it. One trigger is
+  -- accepted, by name, and only if its live definition is plain updated_at maintenance: BEFORE UPDATE FOR EACH ROW (the
+  -- probe never fires it), written in plpgsql, doing nothing but set new.updated_at to the current time and return the
+  -- row. Anything else FAILs. The detail column shows every trigger and its function body for review.
+  select 'notifications triggers are limited to verified updated_at maintenance (the access check inserts and removes one probe row)',
+         not exists (
+           select 1 from pg_trigger t
+             join pg_proc p on p.oid = t.tgfoid
+             join pg_language l on l.oid = p.prolang
+            where t.tgrelid = to_regclass('public.notifications') and not t.tgisinternal
+              and not (t.tgname = 'update_notifications_updated_at'
+                       and t.tgtype = 19  -- 19 = row (1) + before (2) + update (16), and no other event
+                       and l.lanname = 'plpgsql'
+                       and btrim(regexp_replace(regexp_replace(regexp_replace(lower(p.prosrc), '/[*].*?[*]/', ' ', 'g'), '--[^\n]*', ' ', 'g'), '\s+', ' ', 'g'))
+                           ~ ('^begin new[.]updated_at ?:?= ?'
+                              || '(now[(][)]|current_timestamp|transaction_timestamp[(][)]|statement_timestamp[(][)]|clock_timestamp[(][)]'
+                              || '|timezone[(] ?''utc''(::text)? ?, ?(now[(][)]|current_timestamp) ?[)]'
+                              || '|[(]?(now[(][)]|current_timestamp) at time zone ''utc''(::text)?[)]?)'
+                              || ' ?; ?return new ?; ?end ?;?$'))),
+         coalesce((select string_agg(pg_get_triggerdef(t.oid) || '  =>  ' || regexp_replace(p.prosrc, '\s+', ' ', 'g'), ' | ' order by t.tgname)
+                     from pg_trigger t join pg_proc p on p.oid = t.tgfoid
+                    where t.tgrelid = to_regclass('public.notifications') and not t.tgisinternal), 'no triggers')
   union all
   select 'nothing blocks deleting notifications rows (retention deletes them)',
          not exists (select 1 from pg_constraint where contype = 'f' and confrelid = to_regclass('public.notifications') and confdeltype not in ('c', 'n')), ''

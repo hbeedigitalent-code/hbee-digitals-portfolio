@@ -36,9 +36,10 @@ jobs:
             echo "::error::The CRON_SECRET repository secret is not set."
             exit 1
           fi
-          # The header goes through standard input so the secret is not on a command line. Redirects are not followed.
-          status=$(printf 'header = "Authorization: Bearer %s"\n' "${CRON_SECRET}" \
-            | curl --config - --silent --show-error --request POST --max-time 90 --output /dev/null --write-out '%{http_code}' \
+          # The header is read from standard input exactly as written, so the secret Vercel's own cron already sends works
+          # here unchanged, whatever characters it has. It is not on a command line. Redirects are not followed.
+          status=$(printf 'Authorization: Bearer %s\n' "${CRON_SECRET}" \
+            | curl --header @- --silent --show-error --request POST --max-time 90 --output /dev/null --write-out '%{http_code}' \
               https://hbeedigitals.com/api/cron/email-events)
           echo "Email worker responded with HTTP ${status}"
           [ "${status}" = "200" ]

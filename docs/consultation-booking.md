@@ -64,6 +64,12 @@ notification, reads it back as a signed-out visitor, an unknown signed-in user a
 **aborts** if any of them could see it. The preflight reports the same policies for reading. Until the SQL succeeds the
 webhook stores nothing, so no appointment notification can be created.
 
+**Existing trigger.** Production has `update_notifications_updated_at` on `public.notifications`. Both scripts accept it only
+if its live definition is plain `updated_at` maintenance: that name, `BEFORE UPDATE FOR EACH ROW` only, plpgsql, and a body
+that does nothing but set `new.updated_at` to the current time and return the row. The probe is inserted and deleted, never
+updated, so it cannot fire it. Any other trigger, or a different definition, fails the preflight (its detail column shows the
+definition) and aborts the migration. The scripts never alter, disable or drop it.
+
 ## Webhook behaviour
 
 | Situation | Response and effect |
@@ -158,17 +164,23 @@ so keep any longer-term totals yourself. Nothing is sent to GA4 from the server,
 
 Preview deployments behind Vercel login cannot receive Calendly deliveries. Assume previews use the production database.
 
+**One deployment.** Batch 01, Phase 01 and Phase 02 are consecutive commits on the Phase 02 branch, and `main` fast-forwards
+to its tip. Releasing the tip once is preferred: it avoids running Phase 01 alone, which would let Calendly's embed copy
+unfiltered page-address parameters and would lack the privacy wording. Relative to `main` there is no dependency or build
+configuration change; the new settings are one required environment variable and one optional one. The code runs safely
+before the SQL, but apply the SQL first so the published retention promise is backed from the start.
+
 1. **SQL** (Supabase SQL editor, production), in order: `00-preflight-readonly` (every row PASS) → `01-forward` →
    `03-verify-readonly` (every row PASS). Optional: `04-realtime-forward`.
-2. **Vercel** > Settings > Environment Variables (Production): add `CALENDLY_WEBHOOK_SIGNING_KEY`; confirm `CRON_SECRET`,
-   `SUPABASE_SERVICE_ROLE_KEY`, `RESEND_API_KEY`, `NEXT_PUBLIC_SITE_URL`, `ADMIN_NOTIFICATION_EMAIL`.
-3. **Batch 01:** `git push origin fb75155:main`, then check production.
-4. **Phase 01 and Phase 02**, the same day, because the Calendly privacy wording ships with Phase 02:
-   `git push origin 7d3e611:main`, check, then `git push origin feature/calendly-phase-02:main`, check.
-5. **Retry schedule:** GitHub > Settings > Secrets and variables > Actions: secret `CRON_SECRET`, variable
-   `EMAIL_RETRY_ENABLED` = `true`. Run **Email retry** from the Actions tab; it must succeed.
-6. **Verify, then subscribe** (commands below).
-7. **Test booking:** book with your own address, reschedule it and cancel it. Check the Meet link, notifications, emails and
+2. **Vercel** > Settings > Environment Variables (Production): add `CALENDLY_WEBHOOK_SIGNING_KEY`; confirm
+   `SUPABASE_SERVICE_ROLE_KEY`, `RESEND_API_KEY`, `NEXT_PUBLIC_SITE_URL`, `ADMIN_NOTIFICATION_EMAIL`. Leave `CRON_SECRET`
+   as it is: confirm under the project's Cron Jobs / logs that `/api/cron/email-events` answers 200.
+3. **Deploy:** confirm `main` has not moved, then `git push origin <tested Phase 02 commit>:refs/heads/main`. Check the home
+   page, `/book-a-call`, `/privacy`, `/cookies`, the notification bell and **Admin > Appointments**.
+4. **Retry schedule:** GitHub > Settings > Secrets and variables > Actions: secret `CRON_SECRET` (the existing value),
+   variable `EMAIL_RETRY_ENABLED` = `true`. Run **Email retry** from the Actions tab; it must succeed.
+5. **Verify, then subscribe** (commands below).
+6. **Test booking:** book with your own address, reschedule it and cancel it. Check the Meet link, notifications, emails and
    the appointment.
 
 ### Signing key
@@ -179,9 +191,10 @@ PowerShell 7, then save it in your password manager:
 [Convert]::ToHexString([Security.Cryptography.RandomNumberGenerator]::GetBytes(32))
 ```
 
-`CRON_SECRET` must contain only letters, digits, `-` or `_` (at least 16) so the workflow can send it. If you do not know the
-current value or it has other characters, generate a new one with the command above and set it in **both** Vercel and GitHub
-before the Phase 02 deployment.
+**`CRON_SECRET` needs no change.** The workflow sends it exactly as Vercel's own cron does, whatever characters it has. Copy
+the existing value into the GitHub secret. Only if you cannot retrieve the value, and want the 30-minute schedule, replace
+it: set the new value in Vercel and GitHub and redeploy once, after which both existing Vercel cron jobs use it
+automatically. The release itself does not depend on this; the daily jobs keep running.
 
 ### Activation commands (repository folder, on `main` content)
 

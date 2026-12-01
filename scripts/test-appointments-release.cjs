@@ -6,7 +6,8 @@ const assert = require('node:assert/strict')
 const fs = require('node:fs')
 const os = require('node:os')
 const path = require('node:path')
-const { spawnSync } = require('node:child_process')
+const http = require('node:http')
+const { spawn, spawnSync } = require('node:child_process')
 const { createLoader, root } = require('./appointments-fixtures.cjs')
 
 const read = (file) => fs.readFileSync(path.join(root, file), 'utf8').replace(/\r\n/g, '\n')
@@ -84,13 +85,13 @@ if (bash.status === 0 && bash.stdout.trim() === 'ok') {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'hbee-retry-'))
   const run = (secret, status) => {
     const fake = `curl() { cat > stdin.txt; printf '%s\\n' "$@" > args.txt; printf '%s' '${status}'; }\n`
-    const r = spawnSync('bash', ['-c', `export CRON_SECRET='${secret}'\n${fake}${script}`], { cwd: dir, encoding: 'utf8' })
+    const r = spawnSync('bash', ['-c', `${fake}${script}`], { cwd: dir, encoding: 'utf8', env: { ...process.env, CRON_SECRET: secret } })
     const file = (name) => (fs.existsSync(path.join(dir, name)) ? fs.readFileSync(path.join(dir, name), 'utf8') : '')
     return { code: r.status, output: r.stdout + r.stderr, stdin: file('stdin.txt'), args: file('args.txt') }
   }
   const SECRET = 'fictional-cron-secret-0123456789'
   const good = run(SECRET, '200')
-  assert.equal(good.code, 0, good.output); assert.equal(good.stdin.trim(), `header = "Authorization: Bearer ${SECRET}"`)
+  assert.equal(good.code, 0, good.output); assert.equal(good.stdin, `Authorization: Bearer ${SECRET}\n`); assert.match(good.args, /^--header\n@-\n/)
   assert.ok(!good.args.includes(SECRET) && !good.output.includes(SECRET), 'the secret is neither an argument nor printed')
   assert.match(good.output, /HTTP 200/)
   for (const status of ['401', '500', '308', '000']) assert.notEqual(run(SECRET, status).code, 0, status)
@@ -99,4 +100,51 @@ if (bash.status === 0 && bash.stdout.trim() === 'ok') {
   ran = true
 }
 
-console.log(`PASS: release safeguards - campaign label rule, Calendly and analytics forwarding, policy wording and 12-month period, narrow-screen notification panels, retry workflow${ran ? ' (script executed with a stand-in)' : ' (script not executed: no bash)'}`)
+/**
+ * The existing CRON_SECRET must work unchanged. The real script and the real curl send it to a local copy of the address,
+ * and the application's own worker route judges it: 401 means refused, anything else means the secret was accepted.
+ */
+async function secretCompatibility() {
+  if (!ran || spawnSync('bash', ['-c', 'curl --version'], { encoding: 'utf8' }).status !== 0) return false
+  let expected = ''
+  let received = ''
+  const server = http.createServer(async (request, response) => {
+    received = request.headers.authorization ?? ''
+    const { POST } = createLoader({ env: { CRON_SECRET: expected }, logs: [], stubs: { '@/lib/supabase-server': {} } })('src/app/api/cron/email-events/route.ts')
+    const verdict = await POST(new Request('https://hbeedigitals.com/api/cron/email-events', { method: 'POST', headers: request.headers.authorization ? { authorization: received } : {} }))
+    response.statusCode = verdict.status === 401 ? 401 : 200
+    response.end()
+  })
+  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve))
+  const local = script.replace('https://hbeedigitals.com', `http://127.0.0.1:${server.address().port}`)
+  const send = (secret) => new Promise((resolve) => {
+    const child = spawn('bash', ['-c', local], { env: { ...process.env, CRON_SECRET: secret, NO_PROXY: '127.0.0.1', no_proxy: '127.0.0.1' } })
+    let output = ''
+    child.stdout.on('data', (d) => (output += d)); child.stderr.on('data', (d) => (output += d))
+    child.on('close', (code) => resolve({ code, output }))
+  })
+  try {
+    for (const secret of [
+      'fictional-cron-secret-0123456789',
+      'Zm9v+YmFy/MDEyMzQ1Njc4OQ==',
+      'with "double" and \\back\\slash 0123456789',
+      "sym $HOME %s %n 'single' `tick` ;|&()!#@{}~^,.?*[]<>:",
+    ]) {
+      expected = secret
+      const result = await send(secret)
+      assert.equal(received, `Bearer ${secret}`, 'sent exactly as stored')
+      assert.equal(result.code, 0, result.output)
+      assert.ok(!result.output.includes(secret))
+    }
+    expected = 'fictional-cron-secret-0123456789'
+    const wrong = await send('some-other-secret-0123456789')
+    assert.notEqual(wrong.code, 0); assert.match(wrong.output, /HTTP 401/)
+  } finally {
+    server.close()
+  }
+  return true
+}
+
+secretCompatibility().then((checked) => {
+  console.log(`PASS: release safeguards - campaign label rule, Calendly and analytics forwarding, policy wording and 12-month period, narrow-screen notification panels, retry workflow${ran ? ' (script executed with a stand-in)' : ' (script not executed: no bash)'}${checked ? ', existing worker secret accepted unchanged (real curl against the real route, locally)' : ' (secret compatibility not executed)'}`)
+}).catch((error) => { console.error(error); process.exit(1) })

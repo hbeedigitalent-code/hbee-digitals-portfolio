@@ -52,6 +52,25 @@ declare
   v_role  text;
   v_seen  integer;
 begin
+  -- The probe below must not set anything off: only the verified updated_at trigger (UPDATE only) may exist. Same rule as
+  -- the preflight.
+  if exists (
+     select 1 from pg_trigger t
+       join pg_proc p on p.oid = t.tgfoid
+       join pg_language l on l.oid = p.prolang
+      where t.tgrelid = to_regclass('public.notifications') and not t.tgisinternal
+        and not (t.tgname = 'update_notifications_updated_at'
+                 and t.tgtype = 19  -- 19 = row (1) + before (2) + update (16), and no other event
+                 and l.lanname = 'plpgsql'
+                 and btrim(regexp_replace(regexp_replace(regexp_replace(lower(p.prosrc), '/[*].*?[*]/', ' ', 'g'), '--[^\n]*', ' ', 'g'), '\s+', ' ', 'g'))
+                     ~ ('^begin new[.]updated_at ?:?= ?'
+                        || '(now[(][)]|current_timestamp|transaction_timestamp[(][)]|statement_timestamp[(][)]|clock_timestamp[(][)]'
+                        || '|timezone[(] ?''utc''(::text)? ?, ?(now[(][)]|current_timestamp) ?[)]'
+                        || '|[(]?(now[(][)]|current_timestamp) at time zone ''utc''(::text)?[)]?)'
+                        || ' ?; ?return new ?; ?end ?;?$'))) then
+    raise exception 'ABORT (nothing changed): public.notifications has a trigger that is not verified updated_at maintenance. Run the preflight and review its detail.';
+  end if;
+
   insert into public.notifications (recipient_scope, recipient_id, type, title, message, link, entity_type, entity_id, idempotency_key, user_id, user_type, read)
   values ('admin', null, 'appointment_access_probe', 'Access check', 'Access check', null, 'appointment', null,
           'appointment_access_probe:' || gen_random_uuid()::text, null, 'admin', false)
