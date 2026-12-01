@@ -88,7 +88,9 @@ const tick = () => new Promise((r) => setImmediate(r))
   assert.equal(config.CALENDLY_SCHEDULING_URL, URL_)
   const sources = walkFiles('src').filter((f) => /\.(ts|tsx)$/.test(f))
   assert.deepEqual(sources.filter((f) => read(f).includes('calendly.com/hbeedigitals')), ['src/lib/site/booking.ts'], 'the scheduling link is written once')
-  assert.deepEqual(sources.filter((f) => /api\.calendly\.com|CALENDLY_(API|TOKEN|SIGNING|SECRET)/.test(read(f))), [], 'Phase 01 holds no Calendly API access or credential')
+  assert.deepEqual(sources.filter((f) => /CALENDLY_API|CALENDLY_TOKEN|CALENDLY_SECRET|Bearer[^\n]*calendly/i.test(read(f))), [], 'the application holds no Calendly API token or access')
+  assert.deepEqual(sources.filter((f) => read(f).includes('CALENDLY_WEBHOOK_SIGNING_KEY')), ['src/app/api/webhooks/calendly/route.ts'], 'the signing key is read in one server route only')
+  assert.deepEqual(sources.filter((f) => /^'use client'/m.test(read(f)) && /appointments\/(calendly-webhook|process-event|api)'/.test(read(f))), [], 'no browser module imports the server webhook code')
 
   /* ═══ 2. Messages: right origin, right frame, nothing else taken ═══ */
   const frame = {}
@@ -163,7 +165,10 @@ const tick = () => new Promise((r) => setImmediate(r))
   assert.equal(h.tree.props['data-state'], 'slow'); assert.match(text(h.tree), /taking longer than expected/)
   s.window.Calendly = { initInlineWidget: (options) => inits.push(options) }
   s.scripts[1].onload(); await tick(); draw()
-  assert.equal(inits.length, 1); assert.equal(inits[0].url, URL_); assert.equal(inits[0].resize, true); assert.equal(inits[0].parentElement, parent)
+  assert.equal(inits.length, 1); assert.equal(inits[0].url, `${URL_}?utm_source=linkedin&utm_campaign=dec`, 'only campaign labels travel with the embed'); assert.equal(inits[0].resize, true); assert.equal(inits[0].parentElement, parent)
+  const withCampaign = s.load('src/lib/site/booking.ts').schedulingUrlWithCampaign
+  assert.equal(withCampaign({}), URL_, 'the configured link is unchanged without labels')
+  assert.equal(withCampaign({ utm_source: 'person@example.test', utm_medium: 'https://x.test', utm_campaign: 'a&b', utm_content: 'x'.repeat(81), email: 'p' }), URL_, 'addresses, links and long values are not passed on')
   assert.equal(iframe.title, 'Calendly booking calendar')
   const send = (event, extra = {}) => s.listeners.message({ origin: 'https://calendly.com', source: iframe.contentWindow, data: { event, payload: { invitee: { uri: 'invitee-9' } } }, ...extra })
   send('calendly.event_scheduled', { origin: 'https://evil.example' }); assert.equal(s.gtag.length, 0, 'a foreign message reports nothing')

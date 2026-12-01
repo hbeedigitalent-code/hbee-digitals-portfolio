@@ -14,6 +14,7 @@
 // `clients.id` UUID as `recipientId`.
 
 import { createHash } from 'crypto'
+import { signalAdminNotification } from '@/lib/notifications/realtime-signal'
 
 if (typeof window !== 'undefined') {
   throw new Error(
@@ -210,6 +211,9 @@ export async function createNotification(
       )
       return { ok: false, skipped: 'insert-error', idempotencyKey }
     }
+
+    // A new admin notification (not a repeat): nudge open Admin screens to refresh. Never affects the result.
+    if (scope === 'admin') await signalAdminNotification()
 
     return { ok: true, id: data?.id as string | undefined, idempotencyKey }
   } catch (err) {

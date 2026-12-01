@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { trackBookingEvent } from '@/lib/analytics'
-import { CALENDLY_PRIVACY_URL, CALENDLY_SCHEDULING_URL, CALENDLY_WIDGET_SRC, readCalendlyMessage } from '@/lib/site/booking'
+import { CALENDLY_PRIVACY_URL, CALENDLY_SCHEDULING_URL, CALENDLY_WIDGET_SRC, readCalendlyMessage, schedulingUrlWithCampaign } from '@/lib/site/booking'
 import { SiteButton } from '../primitives/SiteButton'
 import { BookingCta } from './BookingCta'
 import { bookingContext } from './booking-context'
@@ -85,7 +85,9 @@ export function CalendlyScheduler() {
       const parent = frame.current
       if (!mounted.current || !parent || !window.Calendly) return
       parent.replaceChildren()
-      window.Calendly.initInlineWidget({ url: CALENDLY_SCHEDULING_URL, parentElement: parent, resize: true })
+      // The page address is passed so that anything the embed script would copy from it is overridden or blanked.
+      const url = schedulingUrlWithCampaign(bookingContext('inline_scheduler'), window.location.search)
+      window.Calendly.initInlineWidget({ url, parentElement: parent, resize: true })
       const iframe = parent.querySelector('iframe')
       if (iframe && !iframe.title) iframe.title = 'Calendly booking calendar'
     } catch {

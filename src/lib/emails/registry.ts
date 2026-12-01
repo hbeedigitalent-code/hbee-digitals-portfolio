@@ -142,6 +142,19 @@ const REGISTRY: Record<string, SendFromPayload> = {
     return sendOnboardingConfirmation(fullName, email, projectId)
   },
 
+  // Calendly booking, reschedule or cancellation, to the team. Queued only by the verified Calendly webhook.
+  'admin-appointment': async (payload) => {
+    const change = str(payload, 'change')
+    const appointmentId = str(payload, 'appointmentId')
+    if ((change !== 'booked' && change !== 'rescheduled' && change !== 'canceled') || !appointmentId) {
+      return { ok: false, outcome: 'failed', reason: 'payload_incomplete' }
+    }
+    const { sendAdminAppointmentNotification } = await import(
+      '@/lib/emails/admin-appointment-notification'
+    )
+    return sendAdminAppointmentNotification({ change, appointmentId })
+  },
+
   'admin-onboarding': async (payload) => {
     const fullName = str(payload, 'fullName')
     const businessName = str(payload, 'businessName')

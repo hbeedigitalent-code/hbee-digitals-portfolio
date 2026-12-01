@@ -59,6 +59,7 @@ export const ADMIN_NAV: AdminNavGroup[] = [
     icon: 'clients',
     items: [
       { label: 'CRM / Leads', href: '/admin/crm' },
+      { label: 'Appointments', href: '/admin/appointments' },
       { label: 'Client Onboarding', href: '/admin/client-onboarding' },
       { label: 'Merchants', href: '/admin/merchants' },
       { label: 'Client Portal', href: '/admin/client-portal' },

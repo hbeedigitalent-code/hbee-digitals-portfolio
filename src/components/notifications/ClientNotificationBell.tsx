@@ -252,7 +252,8 @@ export default function ClientNotificationBell() {
             id={panelId}
             role="region"
             aria-labelledby={headingId}
-            className="absolute right-0 z-50 mt-2 w-[min(22rem,calc(100vw-2rem))] rounded-xl border border-[var(--border)] bg-[var(--bg-card)] shadow-lg"
+            // Below 640px the panel spans the screen: anchored to the bell, which is not at the edge, it ran off the left.
+            className="fixed inset-x-3 top-[4.25rem] z-50 rounded-xl border border-[var(--border)] bg-[var(--bg-card)] shadow-lg sm:absolute sm:inset-x-auto sm:right-0 sm:top-auto sm:mt-2 sm:w-[22rem]"
           >
             <div className="flex items-center justify-between gap-2 border-b border-[var(--border)] p-3">
               <h2 id={headingId} className="text-sm font-bold text-[var(--text-primary)]">

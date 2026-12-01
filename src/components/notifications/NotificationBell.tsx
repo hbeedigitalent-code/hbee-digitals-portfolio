@@ -2,15 +2,15 @@
 //
 // Admin notification bell + popover. Batch N2-D.
 //
-// This is a plain client component: it talks ONLY to the N2-C API routes over
-// browser fetch and never touches Supabase directly, so no service-role code,
-// no anon client and no table name reaches the browser bundle. The API owns
+// All notification DATA comes from the N2-C API routes over browser fetch: no
+// service-role code and no table name reaches the browser bundle. The API owns
 // admin authentication, the 2FA check and the recipient-scope predicate —
 // nothing here sends recipient_scope, recipient_id, user_id, user_type or
 // client_id, because the server derives all of that from the session.
 //
-// Deliberately not a poller: the unread count is fetched once on mount, and
-// refreshed only when the panel is opened or after a mark-read action.
+// The unread count is fetched on mount, when the panel opens, and whenever
+// useAdminUpdates reports possible new activity (an empty live signal, with
+// timed refresh as the fallback). The signal itself carries no data.
 
 'use client'
 
@@ -18,6 +18,7 @@ import { useCallback, useEffect, useId, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import SvgIcon from '@/components/ui/SvgIcon'
+import { useAdminUpdates } from '@/components/notifications/useAdminUpdates'
 
 interface AdminNotification {
   id: string
@@ -64,51 +65,55 @@ export default function NotificationBell() {
   const [error, setError] = useState<string | null>(null)
   const [pendingId, setPendingId] = useState<string | null>(null)
 
-  // Unread count on mount. Any failure is swallowed into a zero badge — the
-  // admin shell must never break because notifications are unavailable.
-  useEffect(() => {
-    let cancelled = false
-
-    async function loadCount() {
-      try {
-        const response = await fetch('/api/notifications/unread-count', {
-          credentials: 'same-origin',
-        })
-        if (!response.ok) return
-        const payload = await response.json().catch(() => null)
-        if (cancelled || typeof payload?.unreadCount !== 'number') return
-        setUnreadCount(payload.unreadCount)
-      } catch {
-        /* leave the badge at its current value */
-      }
-    }
-
-    loadCount()
-    return () => {
-      cancelled = true
+  // Any failure leaves the badge as it was (zero on first load) — the admin
+  // shell must never break because notifications are unavailable.
+  const loadCount = useCallback(async () => {
+    try {
+      const response = await fetch('/api/notifications/unread-count', {
+        credentials: 'same-origin',
+      })
+      if (!response.ok) return
+      const payload = await response.json().catch(() => null)
+      if (typeof payload?.unreadCount !== 'number') return
+      setUnreadCount(payload.unreadCount)
+    } catch {
+      /* leave the badge at its current value */
     }
   }, [])
 
-  const loadNotifications = useCallback(async () => {
-    setLoading(true)
-    setError(null)
+  useEffect(() => {
+    loadCount()
+  }, [loadCount])
+
+  /** `quiet` refreshes an open panel without a loading flash, and keeps what is shown if the refresh fails. */
+  const loadNotifications = useCallback(async (quiet = false) => {
+    if (!quiet) {
+      setLoading(true)
+      setError(null)
+    }
     try {
       const response = await fetch('/api/notifications', { credentials: 'same-origin' })
       const payload = await response.json().catch(() => null)
 
       if (!response.ok || !Array.isArray(payload?.notifications)) {
-        setError('Could not load notifications.')
+        if (!quiet) setError('Could not load notifications.')
         return
       }
 
       setNotifications(payload.notifications as AdminNotification[])
       if (typeof payload.unreadCount === 'number') setUnreadCount(payload.unreadCount)
+      setError(null)
     } catch {
-      setError('Could not load notifications.')
+      if (!quiet) setError('Could not load notifications.')
     } finally {
-      setLoading(false)
+      if (!quiet) setLoading(false)
     }
   }, [])
+
+  useAdminUpdates(() => {
+    if (open) loadNotifications(true)
+    else loadCount()
+  })
 
   function toggle() {
     const next = !open
@@ -239,7 +244,8 @@ export default function NotificationBell() {
             id={panelId}
             role="region"
             aria-labelledby={headingId}
-            className="absolute right-0 z-50 mt-2 w-[min(22rem,calc(100vw-2rem))] rounded-xl border border-[var(--border)] bg-[var(--bg-card)] shadow-lg"
+            // Below 640px the panel spans the screen: anchored to the bell, which is not at the edge, it ran off the left.
+            className="fixed inset-x-3 top-[4.25rem] z-50 rounded-xl border border-[var(--border)] bg-[var(--bg-card)] shadow-lg sm:absolute sm:inset-x-auto sm:right-0 sm:top-auto sm:mt-2 sm:w-[22rem]"
           >
             <div className="flex items-center justify-between gap-2 border-b border-[var(--border)] p-3">
               <h2 id={headingId} className="text-sm font-bold text-[var(--text-primary)]">

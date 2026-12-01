@@ -406,6 +406,8 @@ async function main() {
     for (const f of [...changed, ...untracked]) {
       // Email helpers are application code whose NAMES can contain these words (hos/proposal-ready.ts is the Growth Review email, not commerce).
       if (f.startsWith('src/lib/emails/')) continue
+      // Calendly Phase 02 ships its own DRAFT appointment SQL for owner review. Only those files, by name.
+      if (/^scripts\/admin-appointments-0[0-5]-[a-z0-9-]+\.sql$/.test(f)) continue
       assert.ok(!/\.sql$|migration|supabase\/|proposal|invoice|commerce\/pdf/i.test(f), `unexpected file in the change set: ${f}`)
     }
     // The live Growth Review funnel and the assessment system are not changed by this work.

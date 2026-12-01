@@ -1,4 +1,5 @@
 import { readCookieConsent } from '@/lib/cookie-consent'
+import { campaignLabel } from '@/lib/site/campaign-labels'
 declare global {
   interface Window {
     gtag: (...args: any[]) => void
@@ -18,13 +19,18 @@ const RECEIPT_PREFIX = 'hbee:ga4-conversion:v1:'
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i
 const sentThisPage = new Set<string>()
 
-/** Query parameters that carry sign-in or identity material (auth links, unsubscribe links). They never reach GA4. */
-const PRIVATE_QUERY_KEYS = new Set(['code', 'token', 'token_hash', 'access_token', 'refresh_token', 'email', 'signature'])
+/** Query parameters that carry sign-in or identity material (auth links, unsubscribe links, contact details). They never reach GA4. */
+const PRIVATE_QUERY_KEYS = new Set(['code', 'token', 'token_hash', 'access_token', 'refresh_token', 'email', 'signature', 'name', 'first_name', 'last_name', 'full_name', 'phone', 'salesforce_uuid'])
 
-/** The path reported to GA4: the route and its ordinary parameters (campaign tags, filters), without the private ones. */
+/** The path reported to GA4: the route and its ordinary parameters (campaign tags, filters), without the private ones.
+ *  A campaign tag whose value is not a plain campaign label (see campaignLabel) is removed too. */
 export function analyticsPagePath(pathname: string, query = ''): string {
   const params = new URLSearchParams(query)
-  for (const key of Array.from(params.keys())) if (PRIVATE_QUERY_KEYS.has(key.toLowerCase())) params.delete(key)
+  for (const key of Array.from(params.keys())) {
+    const lower = key.toLowerCase()
+    const unsafeTag = lower.startsWith('utm_') && params.getAll(key).some((value) => value !== '' && !campaignLabel(value))
+    if (PRIVATE_QUERY_KEYS.has(lower) || unsafeTag) params.delete(key)
+  }
   const kept = params.toString()
   return pathname + (kept ? `?${kept}` : '')
 }
@@ -112,7 +118,9 @@ function requestParams(context: RequestAnalyticsContext): Record<string, string>
   const params: Record<string, string> = { form_name: 'growth_review_request', conversion_type: 'growth_review_request' }
   for (const key of REQUEST_PARAM_KEYS) {
     const value = context[key]
-    if (typeof value === 'string' && value) params[key] = value.slice(0, 100)
+    // Campaign tags come from the visitor's address bar; only plain campaign labels are sent. cta_location is the site's own.
+    const safe = key === 'cta_location' ? value : campaignLabel(value)
+    if (typeof safe === 'string' && safe) params[key] = safe.slice(0, 100)
   }
   return params
 }

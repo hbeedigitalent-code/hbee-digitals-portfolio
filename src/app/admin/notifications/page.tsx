@@ -15,6 +15,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import SvgIcon from '@/components/ui/SvgIcon'
+import { useAdminUpdates } from '@/components/notifications/useAdminUpdates'
 
 interface AdminNotification {
   id: string
@@ -45,14 +46,18 @@ export default function AdminNotificationsPage() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
 
-  const fetchNotifications = useCallback(async () => {
-    setLoading(true)
-    setError(null)
+  // `quiet` is a background refresh: no spinner, and a failure keeps the list that is already shown.
+  const fetchNotifications = useCallback(async (quiet = false) => {
+    if (!quiet) {
+      setLoading(true)
+      setError(null)
+    }
     try {
       const response = await fetch('/api/notifications', { credentials: 'same-origin' })
       const payload = await response.json().catch(() => null)
 
       if (!response.ok || !Array.isArray(payload?.notifications)) {
+        if (quiet) return
         console.error(
           'Error fetching notifications:',
           payload?.error || `Request failed with status ${response.status}`
@@ -64,18 +69,22 @@ export default function AdminNotificationsPage() {
 
       setNotifications(payload.notifications as AdminNotification[])
       if (typeof payload.unreadCount === 'number') setUnreadCount(payload.unreadCount)
+      setError(null)
     } catch (err) {
+      if (quiet) return
       console.error('Error:', err)
       setError('Could not load notifications. Please refresh and try again.')
       setNotifications([])
     } finally {
-      setLoading(false)
+      if (!quiet) setLoading(false)
     }
   }, [])
 
   useEffect(() => {
     fetchNotifications()
   }, [fetchNotifications])
+
+  useAdminUpdates(() => fetchNotifications(true))
 
   async function handleOpen(notification: AdminNotification) {
     if (!notification.read_at) {

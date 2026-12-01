@@ -64,6 +64,8 @@ export default function AdminDashboardPage() {
   const supabase = createClientComponentClient()
   const [snap, setSnap] = useState<Snapshot | null>(null)
   const [activity, setActivity] = useState<Activity[]>([])
+  // Consultation counts. Null (and the section hidden) when they cannot be read, e.g. before the tables exist.
+  const [calls, setCalls] = useState<{ upcoming: number; awaitingOutcome: number; followUpDue: number; failedDeliveries: number; retentionOverdue: number } | null>(null)
   const [loading, setLoading] = useState(true)
   const [loadError, setLoadError] = useState<string | null>(null)
   const [updatedAt, setUpdatedAt] = useState<Date | null>(null)
@@ -112,6 +114,13 @@ export default function AdminDashboardPage() {
       const reviewsPayload = await reviewsResponse.json().catch(() => null)
       if (reviewsResponse.ok && Array.isArray(reviewsPayload?.reviews)) reviews = reviewsPayload.reviews
     } catch { /* leave null */ }
+
+    // Consultation appointments, through their own admin-gated route.
+    try {
+      const callsResponse = await fetch('/api/admin/appointments?summary=1', { credentials: 'same-origin' })
+      const callsPayload = await callsResponse.json().catch(() => null)
+      setCalls(callsResponse.ok && typeof callsPayload?.summary?.upcoming === 'number' ? callsPayload.summary : null)
+    } catch { setCalls(null) }
 
     // If the currency column cannot be read, fall back to the count alone (amounts without a currency are not summed).
     const invoiceRows = invoicesRes.error ? await supabase.from('project_invoices').select('status, amount, due_date').in('status', ['issued', 'partially_paid']).lt('due_date', todayInBusinessZone()) : invoicesRes
@@ -203,6 +212,18 @@ export default function AdminDashboardPage() {
           <AdminMetric label="Overdue invoices" value={show(snap.overdueInvoices)} tone={attention(snap.overdueInvoices)} href="/admin/projects" hint={snap.overdueInvoices ? (snap.overdueInvoiceMoney ? `Outstanding: ${snap.overdueInvoiceMoney}` : 'Past their due date') : 'Nothing overdue'} />
         </div>
       </AdminSection>
+
+      {calls && (
+        <AdminSection id="consultations" title="Consultations" description="Discovery calls booked through Calendly.">
+          <div className="grid gap-3 sm:grid-cols-3">
+            <AdminMetric label="Upcoming calls" value={show(calls.upcoming)} href="/admin/appointments" hint="Scheduled and not yet finished" />
+            <AdminMetric label="Calls awaiting an outcome" value={show(calls.awaitingOutcome)} tone={attention(calls.awaitingOutcome)} href="/admin/appointments?view=past" hint="Finished, outcome still pending" />
+            <AdminMetric label="Follow-ups due" value={show(calls.followUpDue)} tone={attention(calls.followUpDue)} href="/admin/appointments?follow_up=due" hint="Due today or earlier" />
+            {calls.failedDeliveries > 0 && <AdminMetric label="Unprocessed booking updates" value={show(calls.failedDeliveries)} tone="attention" href="/admin/appointments#delivery-failures" hint="Need checking in Calendly" />}
+            {calls.retentionOverdue > 0 && <AdminMetric label="Past retention" value={show(calls.retentionOverdue)} tone="attention" href="/admin/appointments" hint="Cleanup has not run" />}
+          </div>
+        </AdminSection>
+      )}
 
       <div className="grid gap-6 lg:grid-cols-5 lg:gap-8">
         {/* 2 — What changed recently? */}

@@ -26,6 +26,29 @@ import { PERMANENT_REASONS, senderFor } from '@/lib/emails/registry'
 export const dynamic = 'force-dynamic'
 
 const CLAIM_LIMIT = 20
+/** "This function does not exist": the appointment migration has not been applied, so there is nothing to retain. */
+const FUNCTION_MISSING = new Set(['42883', 'PGRST202'])
+
+type Retention = { status: 'done'; deleted: number } | { status: 'not_set_up' } | { status: 'failed' }
+
+/**
+ * Consultation record retention (12 months, documented holds excepted). It runs with the email worker so that it needs no
+ * schedule of its own; the database function decides what is due. A failure is reported in the response status, so the
+ * scheduler shows it, and never stops email delivery.
+ */
+async function runRetention(db: any): Promise<Retention> {
+  try {
+    const { data, error } = await db.rpc('purge_expired_appointments', { p_limit: 500 })
+    if (!error) return { status: 'done', deleted: Number(data?.deleted ?? 0) }
+    const code = (error as { code?: string }).code ?? 'n/a'
+    if (FUNCTION_MISSING.has(code)) return { status: 'not_set_up' }
+    console.error(`[email-worker] retention failed (code=${code})`)
+    return { status: 'failed' }
+  } catch (error) {
+    console.error(`[email-worker] retention failed (${error instanceof Error ? error.name : 'unknown'})`)
+    return { status: 'failed' }
+  }
+}
 
 function secretMatches(provided: string, expected: string): boolean {
   const a = Buffer.from(provided)
@@ -60,6 +83,7 @@ async function run(request: Request) {
   }
 
   const summary = { released: 0, claimed: 0, sent: 0, retried: 0, dead: 0 }
+  const retention = await runRetention(db)
 
   try {
     // ---- 1. Return rows abandoned by a crashed worker -------------------
@@ -155,7 +179,7 @@ async function run(request: Request) {
         `sent=${summary.sent} retried=${summary.retried} dead=${summary.dead}`,
     )
 
-    return NextResponse.json({ ok: true, ...summary })
+    return NextResponse.json({ ok: retention.status !== 'failed', ...summary, retention }, { status: retention.status === 'failed' ? 500 : 200 })
   } catch (error) {
     console.error('[email-worker] unexpected error:', error)
     return NextResponse.json({ error: 'Worker failed' }, { status: 500 })

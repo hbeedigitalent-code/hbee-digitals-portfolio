@@ -167,6 +167,7 @@ async function main() {
     '/api/auth/confirm': 'one-time Supabase token', '/api/portal-invitation/open': 'one-time invitation token (no session)', '/api/portal-invitation/accept': 'signed-in user + verified invitation',
     '/api/account/provision': 'signed-in user, identity from the session only',
     '/api/cron/email-events': 'cron secret', '/api/cron/uploads/cleanup': 'cron secret',
+    '/api/webhooks/calendly': 'Calendly HMAC signature over the raw body (exercised by scripts/test-appointments-webhook.cjs)',
     '/api/uploads/initiate': 'authorizeUploadTarget (admin+2FA or owning client)', '/api/uploads/finalize': 'authorizeUploadTarget', '/api/uploads/cancel': 'authorizeUploadTarget',
   }
   const routes = walk('src/app/api').filter((x) => x.endsWith('route.ts')).map((f) => ({ f, route: f.replace('src/app', '').replace('/route.ts', ''), src: stripComments(read(f)) }))
