@@ -1,7 +1,11 @@
 # Consultation booking
 
-Phase 01 is implemented in code. Phase 02 below is a **design only**: no webhook subscription, migration, table or credential
-exists. Platform facts were read from Calendly and Supabase documentation on 30 November 2026; re-check them before building.
+- **Phase 01** (public booking) and **Phase 02** (appointment management) are built. Neither is in production.
+- **Nothing is switched on:** no appointment SQL has been applied, no Calendly webhook subscription exists, no signing key is
+  configured and the email retry schedule is disabled.
+
+Platform behaviour below was read from Calendly, Supabase, Vercel and GitHub documentation, and from Calendly's embed script
+(1 December 2026). Delivery behaviour has **not** been verified on the Hbee accounts.
 
 ## Phase 01: public booking
 
@@ -15,122 +19,224 @@ exists. Platform facts were read from Calendly and Supabase documentation on 30 
 
 - Calendly is requested only after the visitor presses **Show available times**. The direct link is always on the page.
 - Calendly's own cookie notice stays on. Colors and branding are left as Calendly provides them.
-- The site sets no page-level Content Security Policy, so none was changed. If one is added later it must allow the script from
+- The site sets no page-level Content Security Policy. If one is added later it must allow the script from
   `assets.calendly.com` and the frame from `calendly.com` (confirm the full list in a report-only run).
 - The newsletter popup does not open on the scheduler page.
-- The header is unchanged.
 
-### Browser events (consent-gated, no personal data)
+## Phase 02: how a booking travels
 
-| Event | Meaning |
+1. The visitor books in Calendly (embed or direct link).
+2. Calendly calls `POST /api/webhooks/calendly` with a signed delivery.
+3. The server verifies the signature, then one database function stores the booking.
+4. One Admin notification and one team email are created. Open Admin screens refresh.
+5. The team records the outcome and follow-up in **Admin > Appointments**.
+
+Calendly stays the authority for times and changes. The site cannot reschedule or cancel.
+
+| Piece | Where |
 |---|---|
-| `booking_cta_clicked` | A booking link was clicked. `cta_location` says which |
-| `booking_page_viewed` | `/book-a-call` was viewed |
-| `booking_scheduler_opened` | Calendly reported that the calendar was shown |
-| `booking_completed_browser` | Calendly reported a booking in this browser. **Not a verified appointment** |
+| Rules, labels, validation, retention period | `src/lib/appointments/model.ts` |
+| Signature and payload handling | `src/lib/appointments/calendly-webhook.ts` |
+| Processing, notification, email queueing | `src/lib/appointments/process-event.ts` |
+| Unprocessable deliveries and recovery | `src/lib/appointments/delivery-failures.ts` |
+| Webhook route | `src/app/api/webhooks/calendly/route.ts` |
+| Admin routes and screens | `src/app/api/admin/appointments/`, `src/app/admin/appointments/`, `src/components/admin/appointments/` |
+| Team email | `src/lib/emails/admin-appointment-notification.ts` |
+| Live updates | `src/lib/notifications/`, `src/components/notifications/useAdminUpdates.ts` |
+| Campaign data rule | `src/lib/site/campaign-labels.ts` |
+| Email worker and retention | `src/app/api/cron/email-events/route.ts`, `.github/workflows/email-retry.yml` |
+| Owner setup tool | `scripts/calendly-webhook.cjs` |
+| SQL (not applied) | `scripts/admin-appointments-00` to `05` |
 
-Parameters: `form_name`, `conversion_type`, `cta_location` and campaign labels. Do not mark `booking_completed_browser` as
-the authoritative conversion.
+## Database
 
-## Phase 02: appointment management (design)
-
-### Verified Calendly behavior
-
-- Webhooks and the API are available on all plans. Organization-scope subscriptions need an owner or admin.
-- Events: `invitee.created`, `invitee.canceled`, `invitee_no_show.created`, `invitee_no_show.deleted`.
-- Signature header `Calendly-Webhook-Signature: t=<unix>,v1=<hex>`, HMAC-SHA256 over `t + "." + body`. A signing key is
-  optional when the subscription is created: always set one.
-- The invitee payload carries `uri`, `email`, `name`, `status`, `rescheduled`, `old_invitee`, `new_invitee`, `cancel_url`,
-  `reschedule_url`, `cancellation`, `tracking` (UTM), `questions_and_answers` and `scheduled_event` (start, end, location with
-  `join_url` for conference types).
-- A reschedule sends both a canceled event (`rescheduled: true`) and a created event.
-- Failed deliveries retry for 24 hours with backoff; the subscription can then be disabled and must be recreated. Its `state`
-  (`active` / `disabled`) can be read from the API, and scheduled events can be listed for reconciliation.
-- Free plan API limit: 50 requests per user per minute.
-
-### Data (proposed, no migration written)
-
-`appointments`: `id`, `calendly_invitee_uri` (unique), `calendly_event_uri`, `status` (`scheduled`, `canceled`,
-`rescheduled`, `completed`, `no_show`), `starts_at`, `ends_at`, `invitee_name`, `invitee_email`, `invitee_timezone`,
-`join_url`, `cancel_url`, `reschedule_url`, `canceled_by_type`, `cancel_reason`, `previous_appointment_id`, campaign fields,
-`outcome`, `outcome_notes`, `created_at`, `updated_at`, `anonymised_at`.
-
-`appointment_webhook_events`: `id`, `dedupe_key` (unique), `event`, `signed_at`, `received_at`, `state` (`received`,
-`processed`, `failed`, `ignored`), `attempts`, `last_error` (no personal data), `payload` (purged on a short schedule).
-
-Access: row level security on, **no** anon or authenticated grants. Only server code reads or writes. Admin screens go through
-routes guarded by `requireActiveAdmin()`, because row level security cannot see the admin 2FA cookie
-(`docs/admin-production-release-a4.md`, section 7). Forward, rollback and read-only verify scripts, as for earlier releases.
-
-### Webhook endpoint: `POST /api/webhooks/calendly`
-
-1. Read the raw body (size-limited) before any parsing.
-2. Compute the HMAC over the raw bytes and compare in constant time. Reject without detail on failure.
-3. Timestamp: Calendly's example allows 3 minutes. **Unverified:** whether a retry carries a new timestamp. Capture a real
-   retry before enforcing a tight window, or retries could all be rejected. Deduplication is the main replay protection.
-4. Insert into `appointment_webhook_events`; the dedupe key is a hash of event name, invitee URI and payload creation time.
-   A duplicate answers 200 and does nothing.
-5. Upsert the appointment by invitee URI. `canceled` is terminal, so an out-of-order `created` cannot revive it.
-6. Reschedule: link through `old_invitee` / `new_invitee`, mark the earlier row `rescheduled`, and send **one** rescheduled
-   notice, not a cancellation plus a booking.
-7. Answer 2xx only after the event row is stored. Failed processing stays retryable from the stored row.
-
-### Notifications
-
-- Admin: `createNotification` with scope `admin`, entity `appointment`, and separate types for booked, rescheduled and
-  canceled so they are not deduplicated together.
-- Team email: existing outbox (`enqueueEmail`, event key per appointment and change) and email layouts, to
-  `ADMIN_NOTIFICATION_EMAIL`, attempted immediately. The current retry worker runs **once a day**, which is too slow for a
-  4-hour booking notice: drain on each webhook and review the cron schedule against the hosting plan.
-- Invitees already receive Calendly's confirmations. Do not send a second one.
-- Live Admin updates: a private Supabase Realtime broadcast channel carrying only an appointment id and change type, allowed by
-  a policy on `realtime.messages` for active admins; the screen then refetches through the protected route. Policies are
-  cached for the connection, and cannot check 2FA, which is why the signal holds no personal data.
-
-### Admin management
-
-Upcoming, past and canceled lists; detail with join and reschedule links (changes happen in Calendly, there is no reschedule
-API); outcome (held, no-show, follow-up, proposal, not a fit) and notes; manual link to an existing enquiry or merchant.
-
-### Recovery and retention
-
-- Daily reconciliation: read the subscription state, list scheduled events from a start date, compare, and notify Admin of a
-  disabled subscription or a missing appointment.
-- Admin list of failed webhook rows and dead emails, with retry.
-- Proposed retention (owner decision): purge raw payloads after 30 days; anonymize invitee details 24 months after the call;
-  do not store question answers unless a use is agreed.
-
-### Verified conversion
-
-Record `booking_confirmed` in the database first (the authoritative count). Sending it to GA4 from the server needs the
-Measurement Protocol, an API secret and a consent-respecting way to link the visit: decide separately. To attribute bookings,
-pass the visit's campaign labels into the Calendly URL so they return in `tracking` (verify on the live account).
-
-### Configuration (server only, never `NEXT_PUBLIC_`, never shared in chat or committed)
-
-| Variable | Use |
+| Table | Holds |
 |---|---|
-| `CALENDLY_WEBHOOK_SIGNING_KEY` | Verify deliveries |
-| `CALENDLY_API_TOKEN` | Create the subscription; reconciliation |
-| `ADMIN_NOTIFICATION_EMAIL`, `SUPABASE_SERVICE_ROLE_KEY`, `CRON_SECRET` | Existing |
+| `appointments` | One row per Calendly invitee: booking details from Calendly; outcome, notes, follow-up and retention hold from the team |
+| `appointment_webhook_events` | One marker per processed delivery (no contents) |
+| `appointment_delivery_failures` | Signed deliveries that could not be processed, with contents until resolved (30 days at most) |
 
-Owner steps, when Phase 02 starts:
+Row level security is on with no policy and no browser-role privilege. Only server code reads or writes, after the Admin
+routes verify session, admin 2FA and active membership. Phone numbers are not stored.
 
-1. Confirm your Calendly role is owner or admin.
-2. Calendly: profile menu > Developer > Personal access tokens. Select `webhooks:write`, `scheduled_events:read` and
-   `users:read` (to look up the organization address). The token is shown once.
-3. Generate a signing key on your computer (PowerShell 7):
-   `[Convert]::ToBase64String([Security.Cryptography.RandomNumberGenerator]::GetBytes(32))`
-4. Enter both values directly in the hosting provider's environment settings for Preview and Production.
-5. After the endpoint is deployed, create the subscription with a script that reads the token from your own environment.
-6. Review and run the database scripts; enable private Realtime channels.
-7. Test book, reschedule and cancel end to end.
+**Notification access gate.** Appointment details appear in Admin notifications, so `01-forward.sql` first inserts one probe
+notification, reads it back as a signed-out visitor, an unknown signed-in user and every portal client, removes it, and
+**aborts** if any of them could see it. The preflight reports the same policies for reading. Until the SQL succeeds the
+webhook stores nothing, so no appointment notification can be created.
 
-### Build order
+## Webhook behaviour
 
-1. Schema scripts and server-only data access, verified on staging.
-2. Webhook endpoint with signature, dedupe and reschedule tests built from captured sample payloads.
-3. Notifications and team email.
-4. Admin screens and Realtime signal.
-5. Reconciliation and failure views.
-6. Subscription creation and end-to-end test, then verified conversion.
+| Situation | Response and effect |
+|---|---|
+| No signing key, or tables missing | 503, nothing stored |
+| Missing, wrong or expired signature | 401, nothing stored |
+| Body over 256 KB | 413 |
+| Event types other than created / canceled | 200, ignored |
+| Signed but unreadable, or refused by the database as bad data | Stored for recovery and an admin notified, **then** 200. If either fails: 500 / 503, so Calendly repeats it |
+| Repeat of a processed delivery | 200, no change, nothing sent |
+| Temporary database, notification or queue failure | 500; Calendly retries; the retry finishes the work once |
+| Reschedule, either order | Old row `rescheduled`, new row `scheduled`, one "rescheduled" notice and email |
+| Booking delivered after its cancellation | Stays `canceled` |
+
+### Replay window: 25 hours (reviewed, unchanged)
+
+Calendly retries failed deliveries for about 24 hours and does not state whether a retry is signed with a new timestamp. A
+shorter window could reject every retry and end with the subscription disabled. A replay inside the window changes nothing:
+the delivery marker is stored in the database, so idempotency does not depend on the window. Each accepted or failed
+delivery logs `signature_age_s`. If retries show small ages, set `CALENDLY_WEBHOOK_MAX_AGE_SECONDS` (180 to 90000).
+
+### Recovering an unprocessed delivery
+
+1. Admin shows a notification, a dashboard tile and a panel at the top of **Appointments**.
+2. Find the booking in Calendly using the name, email and time shown.
+3. After a code fix, choose **Process again**. Otherwise handle it by hand and choose **Mark handled** with a note.
+4. Either choice removes the stored contents. Unresolved contents are removed after 30 days; the record remains for 12 months.
+
+Not covered: if the application is unreachable or failing for more than 24 hours, Calendly stops retrying and disables the
+subscription. Run `calendly-webhook.cjs check`, recreate it, and compare Calendly's scheduled events with Admin.
+
+## Notifications, live updates and email
+
+- Types `appointment_booked`, `appointment_rescheduled`, `appointment_canceled`, `appointment_delivery_failed`.
+- The server sends an **empty** broadcast on the private channel `admin:notifications`; screens re-read through the protected
+  API. Without script `04` they refresh every minute while visible.
+- **Script 04 does not require changing any global Realtime setting.** The application uses only this private channel, but do
+  not turn off "Allow public access" without first checking every other client of the project.
+- Team email subjects: "New discovery call booked — Hbee Digitals", "Discovery call rescheduled — Hbee Digitals",
+  "Discovery call canceled — Hbee Digitals". Visitors receive Calendly's messages only.
+
+### Email retries every 30 minutes
+
+`.github/workflows/email-retry.yml` calls the existing worker at minutes 7 and 37. It is off until the owner sets the
+repository secret `CRON_SECRET` and the variable `EMAIL_RETRY_ENABLED=true`, and only runs from `main`. The repository is
+public: the workflow prints the HTTP status only. Standard GitHub-hosted runners are free for public repositories.
+Schedules can start late and are disabled after 60 days without repository activity. The daily Vercel cron stays.
+
+**Trade-off:** the worker gives each email five attempts. Retrying every 30 minutes uses them within hours, where the daily
+schedule spread them over days. After a longer provider outage, check the email logs for failed messages.
+
+## Retention (12 months)
+
+- Due 12 months after the scheduled end of the call. `purge_expired_appointments()` runs with every email worker call (daily
+  from Vercel, every 30 minutes once the workflow is on) and deletes the record, its markers and its Admin notifications.
+- **Exceptions:** on the appointment, **Keep longer** requires a written reason and a review date within 12 months. When the
+  date passes, the record is due again.
+- **Visibility:** records more than two days past due raise a notice in Admin. A cleanup failure makes the worker answer 500,
+  so the scheduled run shows as failed.
+- **Deletion on request:** cancel any upcoming call in Calendly, then use **Delete record**. It removes the record and its
+  notifications; a late redelivery cannot recreate it.
+
+### Monthly owner procedure
+
+Copies outside this system are not deleted automatically. Once a month:
+
+1. Delete calendar events and team emails for consultations older than 12 months, unless the appointment has a hold.
+2. For a deletion request, also remove what you can from Calendly, the calendar and email, and ask Calendly for the rest.
+3. Check Appointments for retention or unprocessed-update notices, and review holds.
+4. Confirm the **Email retry** workflow is still enabled and succeeding, and run `calendly-webhook.cjs check`.
+
+## Campaign data
+
+Only `utm_source`, `utm_medium`, `utm_campaign` and `utm_content` are used, and only values that are plain labels: letters,
+digits, space, `. _ -`, up to 80 characters; no long digit runs, identifiers or tokens. The same rule applies to the
+Calendly frame, to bookings stored from Calendly and to GA4. Calendly's embed script copies six parameters from the page
+address by itself, so the booking page blanks every one it does not approve. A filter cannot recognise a person's name typed
+into a campaign link: do not put names in campaign links.
+
+## Conversion tracking
+
+| Signal | Source | Meaning | A conversion? |
+|---|---|---|---|
+| `booking_cta_clicked`, `booking_page_viewed`, `booking_scheduler_opened` | Browser, GA4 | Interest | No |
+| `booking_completed_browser` | Browser, GA4 | Calendly reported a booking in this browser | Indicator only |
+| Appointment row | Signed webhook, database | Verified booking | **Yes** |
+
+A reschedule is not a new conversion: count rows with no `rescheduled_from_invitee_uri`. Records are deleted after 12 months,
+so keep any longer-term totals yourself. Nothing is sent to GA4 from the server, and no personal data is sent.
+
+## Production release
+
+Preview deployments behind Vercel login cannot receive Calendly deliveries. Assume previews use the production database.
+
+1. **SQL** (Supabase SQL editor, production), in order: `00-preflight-readonly` (every row PASS) → `01-forward` →
+   `03-verify-readonly` (every row PASS). Optional: `04-realtime-forward`.
+2. **Vercel** > Settings > Environment Variables (Production): add `CALENDLY_WEBHOOK_SIGNING_KEY`; confirm `CRON_SECRET`,
+   `SUPABASE_SERVICE_ROLE_KEY`, `RESEND_API_KEY`, `NEXT_PUBLIC_SITE_URL`, `ADMIN_NOTIFICATION_EMAIL`.
+3. **Batch 01:** `git push origin fb75155:main`, then check production.
+4. **Phase 01 and Phase 02**, the same day, because the Calendly privacy wording ships with Phase 02:
+   `git push origin 7d3e611:main`, check, then `git push origin feature/calendly-phase-02:main`, check.
+5. **Retry schedule:** GitHub > Settings > Secrets and variables > Actions: secret `CRON_SECRET`, variable
+   `EMAIL_RETRY_ENABLED` = `true`. Run **Email retry** from the Actions tab; it must succeed.
+6. **Verify, then subscribe** (commands below).
+7. **Test booking:** book with your own address, reschedule it and cancel it. Check the Meet link, notifications, emails and
+   the appointment.
+
+### Signing key
+
+PowerShell 7, then save it in your password manager:
+
+```powershell
+[Convert]::ToHexString([Security.Cryptography.RandomNumberGenerator]::GetBytes(32))
+```
+
+`CRON_SECRET` must contain only letters, digits, `-` or `_` (at least 16) so the workflow can send it. If you do not know the
+current value or it has other characters, generate a new one with the command above and set it in **both** Vercel and GitHub
+before the Phase 02 deployment.
+
+### Activation commands (repository folder, on `main` content)
+
+Calendly token: profile menu > Developer > Personal access tokens, with `webhooks:write`, `webhooks:read` and `users:read`
+(add `scheduled_events:read` if creation asks for it).
+
+```powershell
+$env:CALENDLY_WEBHOOK_SIGNING_KEY = Read-Host "Signing key" -MaskInput
+node scripts/calendly-webhook.cjs verify-endpoint --url https://hbeedigitals.com/api/webhooks/calendly
+$env:CALENDLY_API_TOKEN = Read-Host "Calendly token" -MaskInput
+node scripts/calendly-webhook.cjs check
+node scripts/calendly-webhook.cjs create --url https://hbeedigitals.com/api/webhooks/calendly
+node scripts/calendly-webhook.cjs create --url https://hbeedigitals.com/api/webhooks/calendly --confirm
+```
+
+`verify-endpoint` passes only when the live site refuses unsigned requests, accepts your key and reports its database, email
+and worker secret as ready. `create --confirm` repeats that check and will not subscribe if it fails. Close the terminal
+afterwards. Never paste a key or token into a chat.
+
+### Environment variables (server only; never `NEXT_PUBLIC_`)
+
+| Variable | Where | Use |
+|---|---|---|
+| `CALENDLY_WEBHOOK_SIGNING_KEY` | Vercel; your terminal during setup | Verify deliveries (required) |
+| `CALENDLY_WEBHOOK_MAX_AGE_SECONDS` | Vercel | Optional, tighter replay window |
+| `CALENDLY_API_TOKEN` | Your terminal only | Manage the subscription; the website does not use it |
+| `CRON_SECRET` | Vercel (existing) and GitHub secret | Email worker and retention |
+| `NEXT_PUBLIC_SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `RESEND_API_KEY`, `RESEND_FROM_EMAIL`, `ADMIN_NOTIFICATION_EMAIL`, `NEXT_PUBLIC_SITE_URL` | Vercel (existing) | Database, email, Admin links |
+
+### Rollback
+
+Delete the subscription (`calendly-webhook.cjs delete --id <id> --confirm`), set `EMAIL_RETRY_ENABLED` to `false`, roll back
+the Vercel deployment, and only if wanted run `05-realtime-rollback` and `02-rollback` (it refuses to drop appointments or
+unresolved failures unless confirmed in the session). Export first. Note that rolling back the deployment also restores the
+earlier privacy wording.
+
+## Known limitations
+
+- Not tried against the real Calendly delivery, Supabase or Resend accounts.
+- A Google Meet link may not exist yet when Calendly sends the booking; use the calendar invitation.
+- No reconciliation job and no import of earlier bookings.
+- Calendly no-show events are not subscribed; record no-shows as an outcome.
+- Appointments are not linked to CRM leads or merchants.
+- Failed emails have no Admin retry button.
+
+## Tests
+
+| Script | Covers |
+|---|---|
+| `test-appointments-sql.cjs` | Access gate, migration, booking function, failures, retention, deletion, access rules, rollback |
+| `test-appointments-webhook.cjs` | Signature, replay, payloads, pipeline, unprocessable deliveries, readiness, worker retention |
+| `test-appointments-admin.cjs` | Admin gate, list, updates, recovery, holds, deletion, live updates |
+| `test-appointments-setup.cjs` | Owner setup tool |
+| `test-appointments-release.cjs` | Campaign data, policy wording, notification panels, retry workflow |
+
+The database parts need PGlite (not a project dependency). Install it outside the repository and set `PGLITE_PATH` to the
+`@electric-sql/pglite` folder; without it those parts report SKIPPED. They use stand-ins for the surrounding production tables
+and prove nothing about production or about two simultaneous database connections.
