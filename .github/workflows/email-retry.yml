@@ -1,0 +1,44 @@
+# Calls the site's existing, secret-protected email worker every 30 minutes. The worker retries failed notification
+# emails and applies the 12-month consultation record retention. The daily Vercel cron remains as a fallback.
+#
+# OFF until the owner enables it:
+#   repository secret    CRON_SECRET            the same value as in Vercel
+#   repository variable  EMAIL_RETRY_ENABLED    true
+#
+# This repository is public, so run logs are public: only the HTTP status is printed, never the response or the secret.
+# No checkout and no third-party actions. GitHub may start scheduled runs late, and disables schedules in a public
+# repository after 60 days without repository activity (re-enable under Actions).
+name: Email retry
+
+on:
+  schedule:
+    - cron: '7,37 * * * *'
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: email-retry
+  cancel-in-progress: false
+
+jobs:
+  retry:
+    if: vars.EMAIL_RETRY_ENABLED == 'true' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Run the email worker
+        env:
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+        run: |
+          set -euo pipefail
+          if [ -z "${CRON_SECRET}" ]; then
+            echo "::error::The CRON_SECRET repository secret is not set."
+            exit 1
+          fi
+          # The header goes through standard input so the secret is not on a command line. Redirects are not followed.
+          status=$(printf 'header = "Authorization: Bearer %s"\n' "${CRON_SECRET}" \
+            | curl --config - --silent --show-error --request POST --max-time 90 --output /dev/null --write-out '%{http_code}' \
+              https://hbeedigitals.com/api/cron/email-events)
+          echo "Email worker responded with HTTP ${status}"
+          [ "${status}" = "200" ]
