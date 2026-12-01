@@ -28,6 +28,10 @@ const sections = [
     body: 'Functional cookies may remember your preferences, cookie choices, or settings that improve your browsing experience.',
   },
   {
+    title: 'Booking Calendar',
+    body: 'Our booking page can show a calendar provided by Calendly. Nothing is loaded from Calendly until you choose to show the available times or open the booking page on Calendly. Calendly may then set its own cookies and similar technologies, which it controls under its own policies. The choice you make in our cookie banner does not control Calendly’s cookies; use Calendly’s own cookie controls or your browser settings.',
+  },
+  {
     title: 'Managing Cookies',
     body: 'You can manage or disable cookies through your browser settings. Some parts of the website may not work as expected if cookies are disabled.',
   },
