@@ -1,15 +1,17 @@
 /**
- * Copy for the Free Shopify Growth Review offer (BFCM conversion sprint).
+ * Copy for the Free Shopify Growth Review offer.
  *
- * The OFFER copy below is evergreen — it stays useful after Black Friday. The
- * seasonal block lives in bfcm-context.ts so it can be retired on its own.
+ * The OFFER copy below is evergreen. The (now retired) seasonal block lives in
+ * bfcm-context.ts so it can be switched on and off on its own. No response-time
+ * guarantee is made anywhere on this page: the team reviews each submission and
+ * contacts the visitor with the next steps.
  */
 
 export const GR_OFFER_HERO = {
   eyebrow: 'FREE SHOPIFY GROWTH REVIEW',
   headline: 'Find What to',
   headlineAccent: 'Fix First',
-  lede: 'Within 24 hours, we’ll review your store and send you the top 3 things we’d fix first.',
+  lede: 'Our team will review your submission and contact you with the top 3 things we’d fix first and the next steps.',
   trust: 'Free. No account needed. No obligation.',
 } as const
 
@@ -39,13 +41,13 @@ export const GR_HOW = {
   steps: [
     { title: 'Share your store', text: 'Add your store URL, your email and your biggest challenge.' },
     { title: 'We review the buying experience', text: 'We look at your store as a customer would.' },
-    { title: 'Receive your top 3 priorities within 24 hours', text: 'By email, with why each matters and what to do next.' },
+    { title: 'We contact you with the next steps', text: 'Our team will review your submission and contact you with your top 3 priorities, why each matters and what to do next.' },
   ],
 } as const
 
 export const GR_FINAL = {
   title: 'Not sure what’s costing your store sales?',
-  copy: 'Start with a free Growth Review. We’ll identify the top 3 things we’d fix first — within 24 hours.',
+  copy: 'Start with a free Growth Review. Our team will review your submission and contact you with the top 3 things we’d fix first and the next steps.',
   cta: 'Get My Free Growth Review',
 } as const
 
@@ -66,12 +68,12 @@ export const GR_REQUEST_RECEIVED = {
   eyebrow: 'Free Growth Review',
   status: 'Request received',
   title: 'Your Growth Review request is in.',
-  body: 'We’ll review your store and send you the top 3 things we’d fix first within 24 hours.',
+  body: 'Our team will review your submission and contact you with the next steps. That includes the top 3 things we’d fix first.',
   stepsTitle: 'What happens now',
   steps: [
     'Check the email address you submitted — we’ve sent a confirmation.',
     'We review your store the way a first-time customer meets it.',
-    'Your top 3 priorities arrive by email within 24 hours.',
+    'Our team contacts you with your top 3 priorities and the next steps.',
   ],
   needTitle: 'Do I need to do anything?',
   need: 'No. If you’d like to add something, just reply to the confirmation email. If it doesn’t arrive, check your spam folder.',

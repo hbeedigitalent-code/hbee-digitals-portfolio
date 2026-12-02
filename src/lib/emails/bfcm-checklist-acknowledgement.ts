@@ -36,7 +36,7 @@ export function buildChecklistAcknowledgementEmail(): HbeeEmailOptions & { subje
     {
       type: 'paragraph',
       text:
-        'Get a free Growth Review. Within 24 hours, we’ll review your store and send you the top 3 things we’d fix first. ' +
+        'Get a free Growth Review. Our team will review your submission and contact you with the top 3 things we’d fix first and the next steps. ' +
         'Free. No account needed. No obligation.',
     },
     { type: 'link', label: 'Get My Free Growth Review', url: '/growth-review?utm_source=bfcm_checklist&utm_medium=email&utm_content=checklist_email' },

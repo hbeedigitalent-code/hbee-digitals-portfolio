@@ -99,7 +99,27 @@ export const GR_QUESTIONS: { question: string; answer: string }[] = [
   {
     question: 'What happens after I submit?',
     answer:
-      "You get an email confirming your request arrived. Within 24 hours, the Hbee team reviews your store and emails you the top 3 priorities.",
+      "You get an email confirming your request arrived. Our team will review your submission and contact you with the next steps. That includes the top 3 things we’d fix first, why they matter and what to do next.",
+  },
+  {
+    question: 'Will someone try to sell me something?',
+    answer:
+      'The Growth Review is free and carries no obligation. After you hear from us, you decide what to do next. If a conversation would help, we will say so; if now is not the right time, we will say that too. Booking a call is always optional.',
+  },
+  {
+    question: 'Do you need access to my store?',
+    answer:
+      'Not to request the review. The form asks only for your store URL, email address and biggest challenge, and the review looks at your store the way a first-time customer meets it. If later work needs access to your store or analytics, we ask only for the minimum access that work requires, and you decide what to share.',
+  },
+  {
+    question: 'Is the Growth Review only for Shopify stores?',
+    answer:
+      'The free Growth Review is designed for Shopify stores, which is where Hbee specializes. Describe your situation in the challenge field and the team will tell you whether it is a fit.',
+  },
+  {
+    question: 'Can I see examples of your work?',
+    answer:
+      'Yes. Selected projects and the Beautovia Essence case study are on the Work and Case Studies pages. They describe the work delivered; results depend on each business.',
   },
   {
     question: 'Do I need an account?',
@@ -119,7 +139,9 @@ export const GR_QUESTIONS: { question: string; answer: string }[] = [
 export const GR_FOLLOW = {
   how: 'See how Hbee works',
   contactLead: 'Prefer to talk first?',
-  contact: 'Contact Hbee',
+  book: 'Book a free discovery call',
+  contactJoin: 'or',
+  contact: 'contact Hbee',
 } as const
 
 /** Shown above the form. No completion time is stated (unverified). */

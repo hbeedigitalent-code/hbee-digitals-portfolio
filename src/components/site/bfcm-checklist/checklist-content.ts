@@ -45,7 +45,7 @@ export const CHECKLIST_GROUPS: ChecklistGroup[] = [
     name: 'Shipping, Delivery & Trust',
     items: [
       { number: '07', title: 'Shipping cost clarity', question: 'Can customers understand shipping costs before reaching the final checkout step?' },
-      { number: '08', title: 'Delivery expectations', question: 'Are delivery estimates and holiday/BFCM cutoff dates clear?' },
+      { number: '08', title: 'Delivery expectations', question: 'Are delivery estimates and holiday or sale cutoff dates clear?' },
       { number: '09', title: 'Policies & business trust', question: 'Are returns, contact information and important store policies easy to find?' },
     ],
   },
@@ -62,7 +62,7 @@ export const CHECKLIST_GROUPS: ChecklistGroup[] = [
     id: 'offer-recovery-tracking',
     name: 'Offer, Recovery & Tracking',
     items: [
-      { number: '13', title: 'One clear BFCM offer', question: 'Is the main promotion easy to understand without competing discounts or confusing messages?' },
+      { number: '13', title: 'One clear sale offer', question: 'Is the main promotion easy to understand without competing discounts or confusing messages?' },
       { number: '14', title: 'Abandoned-cart recovery', question: 'Have abandoned-cart emails or recovery messages been tested before traffic increases?' },
       { number: '15', title: 'Conversion tracking', question: 'Are visits, add-to-cart, checkout and purchase events being measured correctly?' },
     ],
@@ -83,8 +83,8 @@ export const CHECKLIST_ITEMS_ID = 'the-checklist'
 export const CL_HERO = {
   eyebrow: 'FREE BFCM READINESS CHECKLIST',
   headline: 'Is Your Store Ready for',
-  headlineAccent: 'Black Friday Traffic?',
-  lede: 'Use this 15-point checklist to catch common conversion problems before more visitors arrive.',
+  headlineAccent: 'Peak-Sale Traffic?',
+  lede: 'Built around Black Friday and Cyber Monday, and useful before any big sale. Use these 15 checks to catch common conversion problems before more visitors arrive.',
   trust: 'Free. Practical. Built for Shopify and e-commerce stores.',
   cta: 'Get the Free Checklist',
   secondaryCta: 'Get a Free Growth Review',
@@ -132,6 +132,6 @@ export const CL_LIST = {
 
 export const CL_FINAL = {
   title: 'Not sure which of these is costing your store sales?',
-  copy: 'Get a Free Growth Review and we’ll identify the top 3 things we’d fix first — within 24 hours.',
+  copy: 'Get a Free Growth Review. Our team will review your submission and contact you with the top 3 things we’d fix first and the next steps.',
   cta: 'Get My Free Growth Review',
 } as const

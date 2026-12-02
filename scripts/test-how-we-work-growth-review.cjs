@@ -130,9 +130,10 @@ assert.ok(!/GR_AREAS/.test(grSections + received + diagnostic), 'The five legacy
 
 /* ── 6. No unconfirmed promises ── */
 assert.ok(!/\bfree\b/i.test(howCopy), 'No "free" promise on How We Work')
-// BFCM sprint (approved): the Growth Review itself is a free, 24-hour offer, stated exactly in the campaign copy.
+// The Growth Review is a free offer. No response-time guarantee is made: the team reviews the submission and makes contact.
 assert.equal(OFFER.GR_OFFER_HERO.trust, 'Free. No account needed. No obligation.')
-assert.ok(/Within 24 hours/.test(OFFER.GR_OFFER_HERO.lede))
+assert.ok(/Our team will review your submission and contact you/.test(OFFER.GR_OFFER_HERO.lede))
+assert.ok(!/24 hours/.test(OFFER.GR_OFFER_HERO.lede))
 assert.ok(!/business days?|\b2\s*[–-]\s*5\b|within \d+|\b\d+\s*(hours|days|weeks)\b|turnaround/i.test(howCopy), 'No timing or turnaround promise on How We Work')
 assert.ok(!/guarantee|lifetime|every (submitter|applicant|merchant)|all (submitters|applicants)/i.test(both), 'No guaranteed or lifetime Growth Profile')
 const instant = (both.match(/instant\w*/gi) || [])
@@ -187,6 +188,10 @@ assert.deepEqual(
     'What is a Growth Review?',
     'What does Hbee review?',
     'What happens after I submit?',
+    'Will someone try to sell me something?',
+    'Do you need access to my store?',
+    'Is the Growth Review only for Shopify stores?',
+    'Can I see examples of your work?',
     'Do I need an account?',
     'Is the Growth Review really free?',
     'What is the Growth Profile?',

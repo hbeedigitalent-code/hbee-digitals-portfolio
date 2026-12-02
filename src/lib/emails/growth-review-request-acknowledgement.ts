@@ -33,8 +33,8 @@ export function buildGrowthRequestAcknowledgementEmail(data: ContentData): HbeeE
     {
       type: 'paragraph',
       text:
-        'Thanks for requesting a free Growth Review. Within 24 hours, we’ll review your store and send you ' +
-        'the top 3 things we’d fix first.',
+        'Thanks for requesting a free Growth Review. Our team will review your submission and contact you with ' +
+        'the top 3 things we’d fix first and the next steps.',
     },
     { type: 'heading', text: 'What you’ll receive' },
     {
@@ -55,7 +55,7 @@ export function buildGrowthRequestAcknowledgementEmail(data: ContentData): HbeeE
 
   return {
     subject: GROWTH_REQUEST_ACK_SUBJECT,
-    preheader: 'We’ll send your top 3 priorities within 24 hours.',
+    preheader: 'Our team will review your submission and contact you with the next steps.',
     status: { tone: 'received', label: 'Request received' },
     heading: 'Your Growth Review request is in.',
     blocks,

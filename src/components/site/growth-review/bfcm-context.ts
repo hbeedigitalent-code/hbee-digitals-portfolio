@@ -1,12 +1,13 @@
 /**
  * SEASONAL copy: the Black Friday / Cyber Monday context block on /growth-review.
  *
- * TO RETIRE AFTER THE CAMPAIGN: set BFCM_CONTEXT_ACTIVE to false (or delete the
- * <GrowthReviewBfcm /> line in growth-review/page.tsx). Nothing else depends on
- * it — the Growth Review offer itself is not Black-Friday-only.
+ * RETIRED (December 2026): BFCM_CONTEXT_ACTIVE is false, so <GrowthReviewBfcm />
+ * renders nothing. The copy below is kept dormant for a future campaign and must be
+ * refreshed before it is switched on again. Nothing else depends on it — the Growth
+ * Review offer itself is not Black-Friday-only.
  */
 
-export const BFCM_CONTEXT_ACTIVE = true
+export const BFCM_CONTEXT_ACTIVE = false
 
 export const GR_BFCM = {
   eyebrow: 'Black Friday and Cyber Monday',

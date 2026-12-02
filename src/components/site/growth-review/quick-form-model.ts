@@ -1,5 +1,5 @@
 /**
- * Quick Growth Review form model (BFCM sprint): copy, validation and
+ * Quick Growth Review form model: copy, validation and
  * attribution capture for the three-field campaign form. Pure — no React — so
  * the rules can be exercised directly in tests.
  *

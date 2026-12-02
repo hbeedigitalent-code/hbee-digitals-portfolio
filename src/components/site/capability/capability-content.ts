@@ -485,11 +485,11 @@ export const COMMERCE_EXPERIENCE: CapabilityDetail = {
   opportunity: {
     headline: 'A great product deserves a better buying experience.',
     copy:
-      'Traffic may already be reaching the store, but product pages that do not persuade, weak trust signals, mobile friction and a confusing purchase journey can leave shoppers without enough reason or confidence to convert.',
+      'Traffic may already be reaching the store, but product pages that do not persuade, weak trust signals, mobile friction and a confusing purchase journey can leave shoppers without enough reason or confidence to convert. Left unresolved, every extra visitor, ad click or email send meets the same hesitation: spend rises while orders stay flat, and the real constraint stays hidden behind traffic numbers.',
     bestFor:
       'Shopify and ecommerce businesses attracting visitors but seeing hesitation, abandonment or weak sales across product pages and the wider buying journey.',
     outcomes: [
-      { name: 'Conversion', text: 'Turn interest into action through a clearer, lower-friction buying journey.' },
+      { name: 'Conversion', text: 'Turn interest into action through a clearer, lower-friction buying journey, so the visitors you already attract are easier to convert.' },
       { name: 'Confidence', text: 'Give customers the information, reassurance and experience they need to move forward.' },
       {
         name: 'Customer Value',
@@ -505,7 +505,7 @@ export const COMMERCE_EXPERIENCE: CapabilityDetail = {
     steps: [
       {
         name: 'Map',
-        text: 'Understand the customer, current journey, friction points, questions, decision barriers and growth opportunities.',
+        text: 'Review the customer journey the way a first-time shopper meets it: friction points, questions and decision barriers. We start from your store link, the questions customers ask you and any reporting you already use.',
       },
       {
         name: 'Design',
@@ -513,7 +513,7 @@ export const COMMERCE_EXPERIENCE: CapabilityDetail = {
       },
       {
         name: 'Build',
-        text: 'Implement or improve the commerce experience across the relevant customer journey — from product discovery and product pages to cart, checkout and post-purchase touchpoints.',
+        text: 'Implement or improve the commerce experience across the relevant customer journey, from product discovery and product pages to cart, checkout and post-purchase touchpoints, limited to the changes you approve.',
       },
       {
         name: 'Optimize',
@@ -550,7 +550,7 @@ export const COMMERCE_EXPERIENCE: CapabilityDetail = {
     headline: 'Let’s turn more interest into customers.',
     copy:
       'Start with a focused Growth Review and get a clearer view of where your commerce experience is creating friction — and what deserves attention first.',
-    secondaryLabel: 'Discuss Conversion Optimization',
+    secondaryLabel: 'Discuss your store on a free call',
   },
   faq: [
     {

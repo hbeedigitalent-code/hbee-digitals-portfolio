@@ -6,7 +6,8 @@ import { ChecklistFinalCta, ChecklistHero, ChecklistList } from '@/components/si
 
 /**
  * Free 15-Point BFCM Readiness Checklist (/bfcm-readiness-checklist): the
- * destination promised by the BFCM campaign flyers. An interactive self-review
+ * destination promised by the BFCM campaign flyers, now kept as a reusable
+ * seasonal preparation resource (no dates, no countdown, no "upcoming" claims). An interactive self-review
  * checklist (tick state stays in the browser), an email-gated PDF copy
  * (POST /api/bfcm-checklist-request → contact_submissions), and a hand-off to the
  * Free Growth Review. Statically rendered: campaign utm_* parameters are read in
@@ -26,7 +27,7 @@ export const metadata: Metadata = pageMetadata({
 export default function BfcmReadinessChecklistPage() {
   const jsonLd = pageJsonLd({
     path: '/bfcm-readiness-checklist',
-    name: 'Is Your Store Ready for Black Friday Traffic? Free 15-Point BFCM Readiness Checklist',
+    name: 'Is Your Store Ready for Peak-Sale Traffic? Free 15-Point BFCM Readiness Checklist',
     description: DESCRIPTION,
     breadcrumb: 'BFCM Readiness Checklist',
   })

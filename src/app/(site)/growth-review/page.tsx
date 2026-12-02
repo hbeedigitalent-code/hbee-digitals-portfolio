@@ -11,6 +11,7 @@ import {
   GrowthReviewLook,
   GrowthReviewQuestions,
   GrowthReviewReceive,
+  GrowthReviewSymptoms,
 } from '@/components/site/growth-review/GrowthReviewSections'
 
 /**
@@ -27,7 +28,7 @@ import {
  */
 const TITLE = 'Free Shopify Growth Review: Find What to Fix First'
 const DESCRIPTION =
-  'Within 24 hours, we’ll review your Shopify store and send you the top 3 things we’d fix first. Free. No account needed. No obligation.'
+  'Our team will review your Shopify store and contact you with the top 3 things we’d fix first and the next steps. Free. No account needed. No obligation.'
 
 export const metadata: Metadata = pageMetadata({
   title: TITLE,
@@ -51,6 +52,7 @@ export default function GrowthReviewPage() {
       <GrowthReviewReceive />
       <GrowthReviewLook />
       <GrowthReviewHow />
+      <GrowthReviewSymptoms />
       <GrowthReviewBfcm />
       <GrowthReviewFinalCta />
       <GrowthReviewQuestions />

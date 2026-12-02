@@ -110,14 +110,15 @@ async function main() {
     assert.deepEqual(J(content.CHECKLIST_GROUPS.map((g) => g.name)), ['Mobile & Speed', 'Product Pages', 'Shipping, Delivery & Trust', 'Checkout', 'Offer, Recovery & Tracking'])
     assert.deepEqual(
       J(content.CHECKLIST_ITEMS.map((i) => i.title)),
-      ['Mobile load experience', 'Product discovery', 'Tap and navigation usability', 'First-screen clarity', 'Decision-making details', 'Trust proof', 'Shipping cost clarity', 'Delivery expectations', 'Policies & business trust', 'Guest checkout', 'Payment options', 'End-to-end checkout test', 'One clear BFCM offer', 'Abandoned-cart recovery', 'Conversion tracking'],
+      ['Mobile load experience', 'Product discovery', 'Tap and navigation usability', 'First-screen clarity', 'Decision-making details', 'Trust proof', 'Shipping cost clarity', 'Delivery expectations', 'Policies & business trust', 'Guest checkout', 'Payment options', 'End-to-end checkout test', 'One clear sale offer', 'Abandoned-cart recovery', 'Conversion tracking'],
     )
   })
 
   await check('1b. approved page copy', () => {
     assert.equal(content.CL_HERO.eyebrow, 'FREE BFCM READINESS CHECKLIST')
-    assert.equal(`${content.CL_HERO.headline} ${content.CL_HERO.headlineAccent}`, 'Is Your Store Ready for Black Friday Traffic?')
-    assert.equal(content.CL_HERO.lede, 'Use this 15-point checklist to catch common conversion problems before more visitors arrive.')
+    assert.equal(`${content.CL_HERO.headline} ${content.CL_HERO.headlineAccent}`, 'Is Your Store Ready for Peak-Sale Traffic?')
+    assert.equal(content.CL_HERO.lede, 'Built around Black Friday and Cyber Monday, and useful before any big sale. Use these 15 checks to catch common conversion problems before more visitors arrive.')
+    assert.ok(!/\b20(2[5-9]|3\d)\b|upcoming|countdown|days left/i.test(JSON.stringify([content.CL_HERO, content.CL_LIST, content.CL_FINAL, content.CHECKLIST_GROUPS])), 'no year, countdown or upcoming-event claim in the checklist copy')
     assert.equal(content.CL_HERO.trust, 'Free. Practical. Built for Shopify and e-commerce stores.')
     assert.equal(content.CL_HERO.cta, 'Get the Free Checklist')
     assert.equal(content.CL_HERO.secondaryCta, 'Get a Free Growth Review')
@@ -126,7 +127,7 @@ async function main() {
     assert.equal(content.CL_READY.download, 'Download Checklist')
     assert.equal(content.CL_READY.growthReview, 'Get My Free Growth Review')
     assert.equal(content.CL_FINAL.title, 'Not sure which of these is costing your store sales?')
-    assert.equal(content.CL_FINAL.copy, 'Get a Free Growth Review and we’ll identify the top 3 things we’d fix first — within 24 hours.')
+    assert.equal(content.CL_FINAL.copy, 'Get a Free Growth Review. Our team will review your submission and contact you with the top 3 things we’d fix first and the next steps.')
     assert.equal(content.CL_LIST.progress(9, 15), '9 of 15 checks completed')
     const page = read('src/app/(site)/bfcm-readiness-checklist/page.tsx')
     assert.match(page, /<ChecklistHero \/>[\s\S]*<ChecklistList \/>[\s\S]*<ChecklistFinalCta \/>/)

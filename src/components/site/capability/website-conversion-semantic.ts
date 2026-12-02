@@ -11,6 +11,8 @@ import type { CapabilitySemantic } from './capability-semantic'
 export const WEBSITE_CONVERSION_SEMANTIC: CapabilitySemantic = {
   h1: { lead: 'Shopify Website Design &', accent: 'Conversion Optimization' },
   serviceType: 'Shopify website design and conversion optimization',
+  deliverables: ['Written journey diagnosis', 'Prioritized changes with reasoning', 'Approved changes implemented', 'Measurement where tracking allows'],
+
   definition:
     'Website & Conversion is the work of designing and improving a Shopify storefront so qualified visitors can understand the offer, trust the brand and complete a purchase. It covers navigation, collection and product pages, product presentation, offer clarity, mobile usability, trust signals and the path to checkout. It is especially relevant when a store attracts traffic but too few visitors move from browsing to buying.',
 
@@ -126,7 +128,8 @@ export const WEBSITE_CONVERSION_SEMANTIC: CapabilitySemantic = {
         intent: 'Commercial',
         question: 'What should I expect from a conversion optimization engagement?',
         answer:
-          'Expect a diagnosis of the journey, a prioritized list of changes with the reasoning behind them, implementation of the changes you approve, and measurement of the result where tracking allows. Scope is agreed around the actual business problem. Hbee does not promise a specific conversion rate or revenue outcome.',
+          'You receive a written diagnosis of the buying journey, in the order a shopper experiences it; a prioritized list of changes with the reasoning behind each; implementation of the changes you approve; and measurement of the result where tracking allows. The aim is a store that converts the visitors it already has more reliably. Scope is agreed around the actual business problem, and Hbee does not promise a specific conversion rate, sales or revenue outcome.',
+        links: [{ label: 'Start with a free Growth Review', href: '/growth-review' }],
       },
       {
         intent: 'Diagnostic',
@@ -134,6 +137,37 @@ export const WEBSITE_CONVERSION_SEMANTIC: CapabilitySemantic = {
         answer:
           'Fix anything that stops a visitor from understanding the offer or completing a purchase: message match between the ad and landing page, product-page clarity, mobile usability, trust signals, checkout friction, and tracking so results can be read. Paying for more visitors before those are addressed multiplies the same loss.',
         links: [{ label: 'Explore Digital Systems & Analytics for tracking', href: '/services/digital-systems' }],
+      },
+      {
+        intent: 'Commercial',
+        question: 'What do you need from me to get started?',
+        answer:
+          'To request a Growth Review you only need your store URL, your email address and your biggest challenge. For project work we usually ask for the questions customers ask you, any analytics or reporting you already use, and one named decision-maker. Anything further depends on the agreed scope.',
+        links: [{ label: 'Request a free Growth Review', href: '/growth-review' }],
+      },
+      {
+        intent: 'Evaluation',
+        question: 'How is access to my store handled, and how is it kept secure?',
+        answer:
+          'Access follows least privilege: we ask only for what the agreed work requires, through the platform’s own permission settings, for example a staff or collaborator account limited to the areas involved, rather than the owner login. We do not ask you to share passwords. You can remove access when the work ends, and personal data is handled as described in the Privacy Policy.',
+        links: [{ label: 'Privacy Policy', href: '/privacy' }],
+      },
+      {
+        intent: 'Commercial',
+        question: 'How much does it cost, and how long does it take?',
+        answer:
+          'Cost and timelines depend on what the diagnosis finds, how many pages and systems are involved and how much of the work you want Hbee to carry out, so Hbee does not publish fixed prices or timelines. A free Growth Review shows what deserves attention before any commitment, and a free 30-minute discovery call lets you discuss scope.',
+        links: [{ label: 'Book a free discovery call', href: '/book-a-call' }],
+      },
+      {
+        intent: 'Evaluation',
+        question: 'Can I see examples of your work?',
+        answer:
+          'Yes. The Beautovia Essence case study describes the context, challenge and work involved in redesigning a Shopify store, and the Work page shows further Shopify projects. These pages describe the work delivered; results depend on each business.',
+        links: [
+          { label: 'Beautovia Essence case study', href: '/case-studies/beautovia-essence-transformation' },
+          { label: 'View selected work', href: '/work' },
+        ],
       },
     ],
   },

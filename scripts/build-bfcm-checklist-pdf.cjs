@@ -60,10 +60,10 @@ function wrap(text, font, size, maxWidth) {
 async function main() {
   const content = loadContent()
   const doc = await PDFDocument.create()
-  const fixed = new Date('2026-11-21T00:00:00Z')
+  const fixed = new Date('2026-12-02T00:00:00Z')
   doc.setTitle('15-Point BFCM Readiness Checklist — Hbee Digitals')
   doc.setAuthor('Hbee Digitals')
-  doc.setSubject('Free checklist: is your store ready for Black Friday traffic?')
+  doc.setSubject('Free checklist: is your store ready for peak-sale traffic?')
   doc.setCreator('Hbee Digitals')
   doc.setProducer('Hbee Digitals')
   doc.setCreationDate(fixed)

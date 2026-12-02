@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import { cn } from '@/lib/cn'
-import { CONTACT_HREF } from '@/lib/site/routes'
+import { BOOK_CALL_HREF, CONTACT_HREF } from '@/lib/site/routes'
 import { SiteReveal } from '../motion/SiteReveal'
 import { SiteButton, SiteLinkArrow } from '../primitives/SiteButton'
 import { SiteGrid } from '../primitives/SiteContainer'
@@ -230,6 +230,10 @@ export function GrowthReviewQuestions() {
             </SiteLinkArrow>
             <p className={styles.followContact}>
               {GR_FOLLOW.contactLead}{' '}
+              <a href={BOOK_CALL_HREF} className={styles.inlineLink}>
+                {GR_FOLLOW.book}
+              </a>{' '}
+              {GR_FOLLOW.contactJoin}{' '}
               <a href={CONTACT_HREF} className={styles.inlineLink}>
                 {GR_FOLLOW.contact}
               </a>

@@ -182,7 +182,7 @@ export default function ConsultationPopup({ isOpen, onClose }: ConsultationPopup
                     </div>
                     <h2 className="text-2xl md:text-3xl font-bold text-[var(--text-primary)]">Let's Talk Growth</h2>
                     <p className="mt-2 text-sm text-[var(--text-secondary)]">
-                      Tell us about your brand and goals. We'll review and get back to you within 24 hours.
+                      Tell us about your brand and goals. Our team will review your submission and contact you with the next steps.
                     </p>
                   </div>
 

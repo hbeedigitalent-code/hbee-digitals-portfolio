@@ -57,7 +57,7 @@ export async function sendContactConfirmation(
     },
     {
       type: 'paragraph',
-      text: 'Our team will review your details and get back to you within 24 hours.',
+      text: 'Our team will review your submission and contact you with the next steps.',
     },
   ]
 

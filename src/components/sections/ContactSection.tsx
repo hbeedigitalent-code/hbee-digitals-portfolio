@@ -124,8 +124,8 @@ export default function ContactSection() {
                   icon: 'strategy',
                 },
                 {
-                  label: 'Fast Response',
-                  text: 'You can expect a reply within 24 hours.',
+                  label: 'Personal Response',
+                  text: 'Our team will review your submission and contact you with the next steps.',
                   icon: 'messages',
                 },
               ].map((item) => (
@@ -314,8 +314,7 @@ export default function ContactSection() {
                 </h2>
 
                 <p className="mx-auto mt-5 max-w-md text-sm leading-7 text-[var(--text-secondary)] sm:text-base">
-                  Thank you for reaching out to Hbee Digitals. We'll review your inquiry and respond
-                  within the next 24 hours with the best next step.
+                  Thank you for reaching out to Hbee Digitals. Our team will review your submission and contact you with the next steps.
                 </p>
 
                 <button
