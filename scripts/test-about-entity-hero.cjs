@@ -231,7 +231,7 @@ assert.ok(!/\b(optimis|prioritis|organis|recognis|analys(e|ed|ing)\b|colour|beha
     ['src/components/site/about/AboutSections', 'AboutHero', { photos: [] }, 'Hbee Digitals is a Digital Growth Studio for Shopify and Ecommerce Brands'],
     ['src/components/site/how-we-work/HowWeWorkSections', 'HowWeWorkHero', {}, 'How Hbee Digitals Approaches Ecommerce Growth'],
     ['src/components/site/services/ServicesHero', 'ServicesHero', {}, 'Ecommerce growth services for Shopify and online brands.'],
-    ['src/components/site/bfcm-checklist/ChecklistSections', 'ChecklistHero', {}, 'Is Your Store Ready for Black Friday Traffic?'],
+    ['src/components/site/bfcm-checklist/ChecklistSections', 'ChecklistHero', {}, 'Is Your Store Ready for Peak-Sale Traffic?'],
     ['src/components/site/growth-review/GrowthReviewSections', 'GrowthReviewHero', {}, 'Find What to Fix First'],
   ]) {
     const html = renderToStaticMarkup(React.createElement(component(file)[name], props))
