@@ -243,3 +243,52 @@ export function trackChecklistRequested(
   window.gtag('event', 'bfcm_checklist_requested', checklistParams(context))
   return true
 }
+
+
+/* ── Growth Support Initiative (/growth-support) ───────────────────────────────
+ *
+ * Landing-page visits are the ordinary GA4 page_view. These three follow the
+ * campaign funnel behind the same consent gate. NO PII: only campaign labels and
+ * a CTA location — never a name, an email, a store URL or any answer.
+ */
+
+export type GrowthSupportEventName = 'growth_support_cta_clicked' | 'growth_support_application_started'
+
+let growthSupportStarted = false
+
+function growthSupportParams(context: RequestAnalyticsContext): Record<string, string> {
+  const params = requestParams(context)
+  params.form_name = 'growth_support_application'
+  params.conversion_type = 'growth_support_application'
+  return params
+}
+
+/** Clicks fire every time; "started" once per page view. Returns whether gtag was called. */
+export function trackGrowthSupportEvent(name: GrowthSupportEventName, context: RequestAnalyticsContext): boolean {
+  if (typeof window === 'undefined' || readCookieConsent() !== 'accepted') return false
+  if (typeof window.gtag !== 'function') return false
+  if (name === 'growth_support_application_started') {
+    if (growthSupportStarted) return false
+    growthSupportStarted = true
+  }
+  window.gtag('event', name, growthSupportParams(context))
+  return true
+}
+
+/** A NEW successful application only — a duplicate acknowledgement is never counted twice. */
+export function trackGrowthSupportSubmitted(
+  acknowledgement: SubmissionAcknowledgement,
+  submissionKey: string,
+  context: RequestAnalyticsContext,
+): boolean {
+  if (!isNewSuccessfulSubmission(acknowledgement)) return false
+  if (typeof window === 'undefined' || readCookieConsent() !== 'accepted') return false
+  if (typeof window.gtag !== 'function' || !UUID_RE.test(submissionKey)) return false
+  const receipt = `${RECEIPT_PREFIX}growth_support_application_submitted:${submissionKey}`
+  if (sentThisPage.has(receipt) || storageHas(window.localStorage, receipt) || storageHas(window.sessionStorage, receipt)) return false
+  sentThisPage.add(receipt)
+  storageMark(window.localStorage, receipt)
+  storageMark(window.sessionStorage, receipt)
+  window.gtag('event', 'growth_support_application_submitted', growthSupportParams(context))
+  return true
+}

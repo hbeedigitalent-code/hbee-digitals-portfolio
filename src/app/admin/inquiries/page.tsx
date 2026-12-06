@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { ArrowLeft, Mail } from 'lucide-react'
 import { supabase } from '@/lib/supabase'
-import { filterInquiries, growthReviewSource, inquiryCounts, inquiryPreview, isChecklistRequest, isGrowthReviewRequest, type Inquiry, type InquiryFilter } from '@/lib/admin/inquiries'
+import { filterInquiries, growthReviewSource, inquiryCounts, inquiryPreview, isChecklistRequest, isGrowthReviewRequest, mailtoHref, type Inquiry, type InquiryFilter } from '@/lib/admin/inquiries'
 import {
   AdminButton,
   AdminCallout,
@@ -193,7 +193,7 @@ export default function InquiriesPage() {
                 <div className="space-y-6">
                   <AdminFacts
                     items={[
-                      { label: 'Email', value: selected.email, href: selected.email ? `mailto:${selected.email}` : undefined },
+                      { label: 'Email', value: selected.email, href: mailtoHref(selected.email) },
                       { label: 'Phone', value: selected.phone },
                       { label: 'Company', value: selected.company },
                       { label: 'Website', value: selected.website, href: /^https?:\/\//i.test(selected.website || '') ? selected.website || undefined : undefined, external: true },
@@ -207,7 +207,7 @@ export default function InquiriesPage() {
                     <p className="whitespace-pre-line break-words rounded-xl bg-[var(--bg-section)] p-4 text-sm leading-relaxed text-[var(--text-primary)]">{selected.message}</p>
                   </div>
                   <div className="flex flex-wrap items-center gap-2 border-t border-[var(--border)] pt-4">
-                    <a href={`mailto:${selected.email}?subject=${encodeURIComponent(`Response to your inquiry about ${selected.service || 'your project'}`)}`} className={adminBtn('primary')}>
+                    <a href={mailtoHref(selected.email, `Response to your inquiry about ${selected.service || 'your project'}`)} className={adminBtn('primary')}>
                       <Mail aria-hidden="true" className="h-4 w-4" /> Reply by email
                     </a>
                     {!selected.is_read && (

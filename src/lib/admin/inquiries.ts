@@ -18,6 +18,17 @@ export interface Inquiry {
   created_at: string
 }
 
+/**
+ * A mailto: link for a stored, visitor-supplied address, or undefined when it is not one plain address.
+ * Everything but "@" is percent-encoded, so "?" or "&" in the address cannot add a subject, body or hidden copy.
+ */
+export function mailtoHref(email: string | null | undefined, subject?: string): string | undefined {
+  const address = (email || '').trim()
+  if (!/^[^\s@,;<>"]+@[^\s@,;<>"?&=%\/#:]+$/.test(address)) return undefined
+  const href = `mailto:${encodeURIComponent(address).replace('%40', '@')}`
+  return subject ? `${href}?subject=${encodeURIComponent(subject)}` : href
+}
+
 export type InquiryFilter = 'all' | 'unread' | 'read'
 
 export function inquiryCounts(items: Inquiry[]): Record<InquiryFilter, number> {

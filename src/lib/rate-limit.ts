@@ -61,6 +61,10 @@ export const RATE_LIMITS = {
   growth_request: { requests: 5, window: '10 m' },
   // BFCM Readiness Checklist request (POST /api/bfcm-checklist-request): same sizing as the other one-field public forms.
   checklist_request: { requests: 5, window: '10 m' },
+  // Growth Support Initiative application (POST /api/growth-support-application): sized like the other public forms.
+  growth_support: { requests: 5, window: '10 m' },
+  // Acknowledgements to one address (the address is unverified), keyed by a hash of it.
+  growth_support_ack: { requests: 2, window: '24 h' },
   // Admin TOTP attempts, keyed by the signed-in admin's user id (NOT by IP, so rotating addresses does not help).
   // 8 per 10 minutes leaves room for typos but caps guessing a 6-digit code at ~1,100 tries a day.
   adminTotp: { requests: 8, window: '10 m' },
@@ -174,6 +178,52 @@ export async function checkRateLimit(
       }`,
     )
     return { ok: true, degraded: true }
+  }
+}
+
+/**
+ * The caller's IP from the one source Vercel itself sets, or null.
+ *
+ * getClientIp() above trusts `cf-connecting-ip` first. hbeedigitals.com resolves
+ * straight to Vercel (no Cloudflare proxy), so any caller can set that header.
+ * This reads only `x-vercel-forwarded-for`, documented by Vercel as the client's
+ * public IP (https://vercel.com/docs/headers/request-headers), and only when
+ * running on Vercel; off Vercel nothing sets it, so nothing is trusted. If a
+ * proxy is ever put in front of Vercel, revisit this.
+ */
+export function getTrustedClientIp(request: Request): string | null {
+  if (process.env.VERCEL !== '1') return null
+  const value = request.headers.get('x-vercel-forwarded-for')?.split(',')[0]?.trim()
+  return value && /^[0-9a-f.:]{3,45}$/i.test(value) ? value.toLowerCase() : null
+}
+
+export interface StrictRateLimitResult {
+  /** False when the limit could not be checked at all: the caller must refuse. */
+  available: boolean
+  ok: boolean
+  retryAfterSeconds?: number
+}
+
+/**
+ * Fail-CLOSED variant for callers that must not run unlimited. Missing
+ * configuration, an error, and the library's own timeout (which resolves
+ * `success: true` after 5 s) all report `available: false`. A null identifier
+ * shares one bucket, which is a limit, not a bypass.
+ */
+export async function checkRateLimitStrict(name: RateLimitName, identifier: string | null): Promise<StrictRateLimitResult> {
+  try {
+    const limiter = getLimiter(name)
+    if (!limiter) return { available: false, ok: false }
+    const { success, reset, reason } = await limiter.limit(`${name}:${identifier || 'unknown-ip'}`)
+    if (reason === 'timeout') {
+      console.error(`[rate-limit] check timed out for "${name}" — refusing`)
+      return { available: false, ok: false }
+    }
+    if (success) return { available: true, ok: true }
+    return { available: true, ok: false, retryAfterSeconds: Math.max(1, Math.ceil((reset - Date.now()) / 1000)) }
+  } catch (error) {
+    console.error(`[rate-limit] check failed for "${name}" — refusing: ${error instanceof Error ? error.message : 'unknown error'}`)
+    return { available: false, ok: false }
   }
 }
 

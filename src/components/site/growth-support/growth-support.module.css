@@ -1,0 +1,157 @@
+/* Growth Support Initiative (/growth-support). Layout only: colour, type, radius and depth come from the --hb-* tokens,
+   surfaces from hbee-surface.module.css and form controls from growth-review.module.css. */
+
+.head { max-width: 44rem; }
+.link { font-weight: 600; color: var(--hb-link); text-decoration: underline; text-underline-offset: 3px; }
+.footnote { max-width: 40rem; margin-top: 1.5rem; font-size: 0.9375rem; line-height: 1.6; color: var(--hb-fg-body); }
+.subhead { margin-top: clamp(2.5rem, 1.5rem + 3vw, 4rem); font-size: var(--hb-text-h3); font-weight: 700; letter-spacing: -0.02em; }
+.itemTitle { font-family: var(--hb-font-display); font-size: 1.125rem; font-weight: 700; line-height: 1.3; letter-spacing: -0.01em; color: var(--hb-fg); }
+.itemText { margin-top: 0.375rem; font-size: 0.9375rem; line-height: 1.55; color: var(--hb-fg-body); }
+.num { font-family: var(--hb-font-display); font-size: 0.8125rem; font-weight: 700; color: var(--hb-link); }
+
+/* ── Hero ── */
+.period {
+  display: inline-block;
+  margin-top: 1.25rem;
+  padding: 0.375rem 0.875rem;
+  border: 1px solid var(--hb-structure-soft);
+  border-radius: 10px 10px 16px 10px;
+  background: var(--hb-white);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--hb-fg);
+}
+.heroTitle { display: block; font-size: clamp(2.75rem, 1.5rem + 4.4vw, 5.25rem); line-height: 1; letter-spacing: -0.045em; }
+.heroSubtitle {
+  display: block;
+  max-width: 34rem;
+  margin-top: 0.875rem;
+  font-size: clamp(1.375rem, 1.15rem + 1vw, 2rem);
+  line-height: 1.2;
+  letter-spacing: -0.025em;
+  color: var(--hb-blue);
+}
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; margin-top: 1.75rem; }
+.heroFacts { display: flex; flex-wrap: wrap; gap: 0.5rem 1.25rem; margin-top: 1.5rem; list-style: none; }
+.heroFacts li { display: inline-flex; align-items: center; gap: 0.5rem; font-size: 0.875rem; line-height: 1.4; color: var(--hb-fg-body); }
+.heroFacts li::before { content: ''; width: 0.5rem; height: 0.5rem; flex: none; border-radius: 2px 2px 4px 2px; background: var(--hb-blue); }
+.heroVisual { width: 100%; max-width: 34rem; }
+.price { max-width: 36rem; margin-top: 1.5rem; padding: 0.25rem 0 0.25rem 1.125rem; border-left: 4px solid var(--hb-blue); }
+.priceMain { font-family: var(--hb-font-display); font-size: clamp(1.25rem, 1.1rem + 0.6vw, 1.625rem); font-weight: 700; line-height: 1.25; letter-spacing: -0.02em; color: var(--hb-fg); }
+.priceDetail { margin-top: 0.5rem; font-size: 0.9375rem; line-height: 1.55; color: var(--hb-fg-body); }
+@media (max-width: 479px) {
+  .actions > * { width: 100%; }
+}
+
+/* ── Lists shared by several sections ── */
+.ticks { display: grid; gap: 0.4rem; list-style: none; font-size: 0.9375rem; line-height: 1.5; color: var(--hb-fg-body); }
+.ticks li { position: relative; padding-left: 1.1rem; }
+.ticks li::before { content: ''; position: absolute; left: 0; top: 0.65em; width: 0.5rem; height: 2px; background: var(--hb-structure); }
+
+/* ── Why now ── */
+.timeline { display: grid; gap: 1rem; margin-top: 2.5rem; list-style: none; }
+.stage { padding: 1.5rem 1.5rem 1.75rem; }
+.stageWhen { margin-bottom: 0.625rem; font-size: 0.75rem; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--hb-fg-body); }
+.situations { display: grid; gap: 0 var(--hb-grid-gap); margin-top: 1rem; list-style: none; }
+.situation { padding-block: 1.125rem; border-top: 1px solid var(--hb-border); }
+.situationName { font-family: var(--hb-font-display); font-size: 1rem; font-weight: 700; color: var(--hb-fg); }
+@media (min-width: 768px) {
+  .timeline { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .situations { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 1200px) {
+  .situations { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
+/* ── Six areas ── */
+.areaGrid { display: grid; gap: 1.25rem; margin-top: 3rem; list-style: none; }
+.area { display: flex; flex-direction: column; padding: 1.5rem 1.5rem 1.75rem; }
+.areaHead { display: flex; align-items: center; gap: 1rem; }
+.areaImage { width: 4.5rem; height: auto; flex: none; }
+.areaName { font-family: var(--hb-font-display); font-size: 1.25rem; font-weight: 700; line-height: 1.2; letter-spacing: -0.02em; color: var(--hb-fg); }
+.areaFacts { display: grid; gap: 1rem; margin-top: 1.25rem; }
+.areaFacts dt { margin-bottom: 0.25rem; font-size: 0.75rem; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--hb-fg); }
+.areaFacts dd { font-size: 0.9375rem; line-height: 1.55; color: var(--hb-fg-body); }
+.areaLink { align-self: flex-start; margin-top: auto; padding-top: 1rem; min-height: 44px; }
+@media (min-width: 768px) {
+  .areaGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 1200px) {
+  .areaGrid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+/* ── Examples: where you are → what the work could look like ── */
+.examples { margin-top: 2.5rem; list-style: none; }
+.example { display: grid; gap: 0.75rem; padding-block: 1.5rem; border-top: 1px solid var(--hb-border); }
+.exampleFrom { font-family: var(--hb-font-display); font-size: 1.0625rem; font-weight: 600; line-height: 1.35; color: var(--hb-blue); }
+.exampleTo .ticks { margin-top: 0.625rem; }
+@media (min-width: 900px) {
+  .example { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--hb-grid-gap); }
+}
+
+/* ── Investment ── */
+.investment { display: grid; gap: 1rem; padding: 1.75rem 1.5rem 2rem; line-height: 1.6; color: var(--hb-fg-body); }
+.investmentTotal { font-weight: 600; color: var(--hb-fg); }
+.investmentTerms { padding-top: 1.25rem; border-top: 1px solid var(--hb-border); }
+
+/* ── What selected merchants receive ── */
+.notCard { margin-top: 2rem; padding: 1.5rem; }
+.notList { display: grid; gap: 0.4rem; margin-top: 0.875rem; list-style: none; font-size: 0.9375rem; color: var(--hb-fg-body); }
+.notList li { position: relative; padding-left: 1.25rem; }
+.notList li::before { content: '×'; position: absolute; left: 0; color: var(--hb-orange); font-weight: 700; }
+.receive { list-style: none; }
+.receiveItem { display: grid; grid-template-columns: 2.75rem minmax(0, 1fr); padding-block: 1.25rem; border-top: 1px solid var(--hb-border); }
+.receiveItem .num { padding-top: 0.125rem; }
+
+/* ── Who should apply ── */
+.profiles { margin-top: 2rem; list-style: none; }
+.profiles li { display: flex; align-items: baseline; gap: 0.875rem; padding-block: 0.875rem; border-top: 1px solid var(--hb-border); font-weight: 600; line-height: 1.45; color: var(--hb-fg); }
+.profiles li::before { content: ''; width: 0.875rem; height: 0.5rem; flex: none; border-radius: 2px 999px 999px 2px; background: var(--hb-blue); }
+.criteria { padding: 1.75rem 1.5rem 2rem; }
+.criteria .ticks { margin-top: 1rem; }
+.criteriaNote { margin-top: 1.25rem; padding-top: 1.25rem; border-top: 1px solid var(--hb-border); font-size: 0.9375rem; line-height: 1.55; font-weight: 600; color: var(--hb-fg); }
+
+/* ── How it works ── */
+.steps { display: grid; gap: 0 var(--hb-grid-gap); margin-top: 2.5rem; list-style: none; }
+.step { padding-block: 1.25rem; border-top: 3px solid var(--hb-mist); }
+.step .itemTitle { margin-top: 0.5rem; }
+@media (min-width: 640px) {
+  .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 1024px) {
+  .steps { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+}
+.framework { display: grid; gap: 2rem; align-items: center; margin-top: clamp(2.5rem, 1.5rem + 3vw, 4.5rem); }
+.frameworkTitle { font-size: var(--hb-text-h3); font-weight: 700; line-height: 1.2; letter-spacing: -0.02em; }
+.frameworkVisual { width: 100%; min-width: 0; }
+@media (min-width: 1024px) {
+  .framework { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); }
+}
+
+/* ── Application ── */
+.applyPoints { margin-top: 1.75rem; }
+@media (min-width: 1024px) {
+  .applyAside { position: sticky; top: calc(var(--hb-header-height) + 1.5rem); }
+}
+.formCard {
+  display: grid;
+  gap: 1.5rem;
+  min-width: 0;
+  padding: clamp(1.25rem, 0.8rem + 2vw, 2rem);
+  border: 1px solid var(--hb-border);
+  border-radius: 20px 20px 36px 20px;
+  background: var(--hb-white);
+  box-shadow: var(--hb-shadow-2);
+}
+.fieldGrid { display: grid; gap: 1.25rem; }
+.choiceGrid { display: grid; gap: 0.625rem; margin-top: 0.875rem; }
+.choiceRow { min-height: 3rem; align-items: center; padding: 0.625rem 0.875rem; border-radius: 12px 12px 18px 12px; }
+.choiceRow > span:first-of-type { margin-top: 0; }
+@media (min-width: 640px) {
+  .fieldGrid, .choiceGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+.optional { font-weight: 400; color: var(--hb-fg-body); }
+.successTitle { font-family: var(--hb-font-display); font-size: var(--hb-text-h3); font-weight: 700; line-height: 1.2; color: var(--hb-fg); }
+.successTitle:focus { outline: none; }
+.successBody { font-size: 1.0625rem; line-height: 1.6; color: var(--hb-fg-body); }
+.successLinks { display: flex; flex-wrap: wrap; gap: 0.5rem 1.75rem; }

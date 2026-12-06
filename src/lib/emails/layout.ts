@@ -275,6 +275,8 @@ export interface EmailLayoutOptions {
   reason: string
   /** Support address shown in the footer. */
   supportEmail: string
+  /** Set false when the message has no reply-to, so the footer does not invite a reply. Default: unchanged wording. */
+  repliesMonitored?: boolean
 }
 
 // ---------------------------------------------------------------------------
@@ -445,7 +447,7 @@ ${'&#8199;&#65279;&#847; '.repeat(30)}
           options.reason,
         )}</p>
         <p style="margin:0 0 10px;font-family:${FONT};font-size:13px;line-height:1.6;color:${C.muted};">
-          Questions? Reply to this email or write to
+          ${options.repliesMonitored === false ? 'Questions? Write to' : 'Questions? Reply to this email or write to'}
           <a href="mailto:${escapeHtml(options.supportEmail)}" style="color:${C.orange};text-decoration:underline;">${escapeHtml(
             options.supportEmail,
           )}</a>.
@@ -513,7 +515,7 @@ export function renderEmailText(options: EmailLayoutOptions): string {
   lines.push('')
   lines.push('---')
   lines.push(stripTags(options.reason))
-  lines.push(`Questions? Reply to this email or write to ${options.supportEmail}.`)
+  lines.push(`${options.repliesMonitored === false ? 'Questions? Write to' : 'Questions? Reply to this email or write to'} ${options.supportEmail}.`)
   lines.push(requireEmailOrigin())
   return lines.join('\n').replace(/\n{3,}/g, '\n\n')
 }

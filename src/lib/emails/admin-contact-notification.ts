@@ -24,6 +24,7 @@ import {
   type EmailBlock,
   type EmailSendResult,
 } from '@/lib/emails/layout'
+import { BUDGET_SUMMARY_LABEL } from '@/lib/growth-support/application'
 
 const resendApiKey = process.env.RESEND_API_KEY
 const resend = resendApiKey ? new Resend(resendApiKey) : null
@@ -60,6 +61,20 @@ export interface AdminContactNotificationInput {
     source: string | null
     submittedAt: string
   }
+  /**
+   * Present only for a Growth Support Initiative application (POST /api/growth-support-application).
+   * The answers travel as separate rows (the email layout collapses line breaks, so one
+   * summary string would read as a run-on); `message` is then the applicant's optional
+   * free text only, and attribution travels separately as `source`.
+   */
+  growthSupport?: {
+    source: string | null
+    submittedAt: string
+    challenge: string
+    areas: string
+    timing: string
+    budget: string
+  }
   /** Present only for a BFCM Readiness Checklist request (POST /api/bfcm-checklist-request). */
   checklist?: {
     source: string | null
@@ -79,6 +94,34 @@ function checklistContent(input: AdminContactNotificationInput & { checklist: No
   return {
     subject: `New BFCM Readiness Checklist request — ${input.email}`,
     preheader: `BFCM Readiness Checklist request from ${input.email}`,
+    blocks,
+  }
+}
+
+/** Applicant text must not become a live link in a staff inbox: break the scheme and the dots in host names. */
+export function defangLinks(value: string): string {
+  return value.replace(/:\/\//g, '[:]//').replace(/([a-z0-9-])\.(?=[a-z]{2})/gi, '$1[.]')
+}
+
+function growthSupportContent(input: AdminContactNotificationInput & { growthSupport: NonNullable<AdminContactNotificationInput['growthSupport']> }) {
+  const g = input.growthSupport
+  const rows = [
+    { label: 'Name', value: defangLinks(input.fullName) },
+    { label: 'Email', value: input.email },
+    { label: 'Business', value: defangLinks(input.company || '') },
+    { label: 'Store URL (link disabled)', value: defangLinks(input.website || '') },
+    { label: 'Biggest challenge', value: g.challenge },
+    { label: 'Areas of support', value: g.areas },
+    { label: 'Preferred timing', value: g.timing },
+    { label: BUDGET_SUMMARY_LABEL, value: g.budget },
+    { label: 'Campaign source', value: defangLinks(g.source || '') },
+    { label: 'Submitted at', value: g.submittedAt },
+  ].filter((r) => r.value)
+  const blocks: EmailBlock[] = [{ type: 'facts', rows }]
+  if (input.message) blocks.push({ type: 'callout', title: 'Additional information', text: defangLinks(input.message) })
+  return {
+    subject: adminContactSubject(input),
+    preheader: `Growth Support application from ${defangLinks(input.fullName)}`,
     blocks,
   }
 }
@@ -159,6 +202,7 @@ export async function sendAdminContactNotification(
 }
 
 export function adminContactSubject(input: AdminContactNotificationInput): string {
+  if (input.growthSupport) return `New Growth Support application — ${defangLinks(input.company || input.fullName)}`
   if (input.checklist) return `New BFCM Readiness Checklist request — ${input.email}`
   if (input.growthReview) return `New Growth Review request — ${input.fullName}`
   if (input.enquiry) return `New contact enquiry — ${input.enquiry.enquiryType} — ${input.fullName}`
@@ -167,6 +211,21 @@ export function adminContactSubject(input: AdminContactNotificationInput): strin
 
 /** Subject and both bodies. Pure apart from the configured site origin. */
 export function renderAdminContactNotification(input: AdminContactNotificationInput) {
+  if (input.growthSupport) {
+    const { subject, preheader, blocks } = growthSupportContent({ ...input, growthSupport: input.growthSupport })
+    const { html, text } = renderEmail({
+      preheader,
+      eyebrow: 'New Growth Support application',
+      heading: 'New Growth Support application',
+      blocks,
+      cta: { label: 'Open the inbox', url: '/admin/inquiries' },
+      reason: 'You are receiving this because a visitor applied to the Growth Support Initiative. Reply to the applicant from the Admin inbox.',
+      supportEmail: supportEmail(),
+      // No reply-to is set on this message, so the footer must not invite a reply to it.
+      repliesMonitored: false,
+    })
+    return { subject, html, text }
+  }
   if (input.checklist) {
     const { subject, preheader, blocks } = checklistContent({ ...input, checklist: input.checklist })
     const { html, text } = renderEmail({
