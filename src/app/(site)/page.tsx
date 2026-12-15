@@ -29,9 +29,9 @@ import { getFeaturedWork, getHomepageInsights, getHomepageProof } from '@/lib/si
 export const revalidate = 300
 
 export const metadata: Metadata = pageMetadata({
-  absoluteTitle: 'Hbee Digitals — Digital Growth Studio',
+  absoluteTitle: 'Shopify & Ecommerce Growth Studio | Hbee Digitals',
   description:
-    'Hbee Digitals helps ambitious businesses diagnose what is limiting growth, then connect the right brand, digital, creative and commerce capabilities to move forward.',
+    'Hbee Digitals is a digital growth studio in Abuja for Shopify and ecommerce brands. We find what is limiting growth, then connect the right capabilities.',
   path: '/',
 })
 

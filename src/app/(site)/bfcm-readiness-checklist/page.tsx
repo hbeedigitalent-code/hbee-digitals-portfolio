@@ -16,7 +16,7 @@ import { ChecklistFinalCta, ChecklistHero, ChecklistList } from '@/components/si
 // Rendered through the root '%s | Hbee Digitals' template, so no suffix or year is needed here.
 const TITLE = '15-Point BFCM Readiness Checklist'
 const DESCRIPTION =
-  'Use Hbee Digitals’ free 15-point BFCM readiness checklist to review mobile experience, product clarity, shipping, checkout and conversion tracking before traffic increases.'
+  'Use Hbee Digitals’ free 15-point readiness checklist to review mobile experience, product clarity, shipping, checkout and tracking before traffic increases.'
 
 export const metadata: Metadata = pageMetadata({
   title: TITLE,

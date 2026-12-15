@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import { pageMetadata } from '@/lib/site/seo'
+import { generatedSocialImage } from '@/lib/site/social-image'
 import { pageJsonLd } from '@/lib/site/page-schema'
 
 import {
@@ -34,6 +35,7 @@ export const metadata: Metadata = pageMetadata({
   title: TITLE,
   description: DESCRIPTION,
   path: '/growth-review',
+  socialImage: generatedSocialImage('page', 'growth-review', 'Free Shopify Growth Review from Hbee Digitals: find what to fix first.', [TITLE]),
 })
 
 export default function GrowthReviewPage() {

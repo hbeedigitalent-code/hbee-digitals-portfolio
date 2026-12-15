@@ -29,11 +29,6 @@ export const metadata: Metadata = {
     template: `%s | ${siteName}`,
   },
   description: siteDescription,
-  keywords: [
-    'Hbee Digitals', 'digital growth studio', 'ecommerce growth', 'Shopify growth',
-    'brand positioning', 'Shopify conversion optimization', 'ecommerce analytics and tracking',
-    'UGC and creative', 'ecommerce SEO', 'retention marketing',
-  ],
   authors: [{ name: siteName, url: siteUrl }],
   creator: siteName,
   publisher: siteName,

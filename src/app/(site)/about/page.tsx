@@ -25,7 +25,7 @@ import { getAboutData } from '@/lib/site/about-data'
  */
 const TITLE = 'About Hbee Digitals | Digital Growth Studio for Shopify Brands'
 const DESCRIPTION =
-  'Hbee Digitals is a digital growth studio for Shopify and ecommerce brands. Meet the team and see how Hbee connects six capabilities around what is limiting growth.'
+  'Hbee Digitals is a digital growth studio for Shopify and ecommerce brands. Meet the team and see how six capabilities connect around what limits growth.'
 
 export const metadata: Metadata = pageMetadata({
   absoluteTitle: TITLE,

@@ -18,6 +18,7 @@
 import { ImageResponse } from 'next/og'
 
 import { SITE_URL } from '@/lib/blog-utils'
+import { pageCardTitle } from '@/lib/site/page-cards'
 import { getInsightSeo } from '@/lib/site/insights-data'
 import { loadOgAssets, renderTitleCard } from '@/lib/site/og-card'
 import { CARD_SLUG_PATTERN, DEFAULT_SOCIAL_IMAGE_PATH, SOCIAL_IMAGE_HEIGHT, SOCIAL_IMAGE_WIDTH, isCardKind } from '@/lib/site/social-image'
@@ -50,10 +51,11 @@ export async function GET(_request: Request, { params }: { params: { kind: strin
 
   try {
     // Published article / active project only: the same eligibility the pages use. Anything else has no card.
-    const title = kind === 'insights' ? (await getInsightSeo(slug))?.ogTitle : (await getWorkSeo(slug))?.title
+    const title =
+      kind === 'insights' ? (await getInsightSeo(slug))?.ogTitle : kind === 'page' ? pageCardTitle(slug) : (await getWorkSeo(slug))?.title
     if (!title) return notFound()
     const assets = await loadOgAssets()
-    return new ImageResponse(renderTitleCard(assets, { kicker: kind === 'insights' ? 'Insights' : 'Work', title }), {
+    return new ImageResponse(renderTitleCard(assets, { kicker: kind === 'insights' ? 'Insights' : kind === 'page' ? 'Hbee Digitals' : 'Work', title }), {
       width: SOCIAL_IMAGE_WIDTH,
       height: SOCIAL_IMAGE_HEIGHT,
       fonts: assets.fonts,

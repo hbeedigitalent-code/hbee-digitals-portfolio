@@ -2,7 +2,6 @@ import Image from 'next/image'
 import Link from 'next/link'
 
 import { cn } from '@/lib/cn'
-import { ProcessSystem } from '../how-we-work/ProcessSystem'
 import { HbeeModuleGlyph } from '../module/HbeeModule'
 import { SiteReveal } from '../motion/SiteReveal'
 import { siteButtonClasses, SiteLinkArrow } from '../primitives/SiteButton'
@@ -14,21 +13,21 @@ import { ServicesHeroSystem } from '../services/ServicesHeroSystem'
 import { GROWTH_SUPPORT_CAMPAIGN } from '@/lib/growth-support/application'
 import { GROWTH_REVIEW_HREF, CONTACT_HREF } from '@/lib/site/routes'
 import { ApplicationForm } from './ApplicationForm'
-import { ApplyCta } from './GrowthSupportLinks'
+import { ApplyCta, WhatsAppCta } from './GrowthSupportLinks'
 import {
   APPLY_ID,
   AREAS,
   CAPABILITY_SUPPORT,
   EXAMPLES,
+  FAQ,
   FINAL,
   FORM_COPY,
   HERO,
   HOW_ID,
   INVESTMENT,
+  NOMINATION,
   PROCESS,
-  RECEIVE,
-  WHO,
-  WHY_NOW,
+  PROOF,
 } from './growth-support-content'
 import homeStyles from '../home/home.module.css'
 import servicesStyles from '../services/services.module.css'
@@ -91,6 +90,9 @@ export function GrowthSupportHero() {
               {HERO.secondaryCta}
             </a>
           </div>
+          <p className={styles.whatsappLine}>
+            Prefer to chat? <WhatsAppCta location="hero" className={styles.link}>{HERO.whatsappCta}</WhatsAppCta>
+          </p>
           <ul className={styles.heroFacts}>
             {HERO.facts.map((fact) => (
               <li key={fact}>{fact}</li>
@@ -105,32 +107,30 @@ export function GrowthSupportHero() {
   )
 }
 
-/* ── B. Why now (White) ── */
+/* ── B. What the nomination means (White) ── */
 
-export function WhyNow() {
+export function NominationExplained() {
   return (
-    <SiteSection tone="white" aria-labelledby="gs-why-title">
-      <SectionHead id="gs-why-title" eyebrow={WHY_NOW.eyebrow} headline={WHY_NOW.headline} copy={WHY_NOW.copy} />
-      <SiteReveal motion="none" sequence="cards">
-        <ol className={styles.timeline}>
-          {WHY_NOW.stages.map((stage, i) => (
-            <li key={stage.when} data-motion="card" style={{ '--hb-motion-index': i } as React.CSSProperties} className={cn(surface.surface, i === 0 ? surface.blue : surface.soft, styles.stage)}>
-              <p className={styles.stageWhen}>{stage.when}</p>
-              <h3 className={styles.itemTitle}>{stage.title}</h3>
-              <p className={styles.itemText}>{stage.text}</p>
-            </li>
-          ))}
-        </ol>
-      </SiteReveal>
-      <h3 className={styles.subhead}>{WHY_NOW.situationsTitle}</h3>
-      <ul className={styles.situations}>
-        {WHY_NOW.situations.map((s) => (
-          <li key={s.name} className={styles.situation}>
-            <h4 className={styles.situationName}>{s.name}</h4>
-            <p className={styles.itemText}>{s.text}</p>
-          </li>
-        ))}
-      </ul>
+    <SiteSection tone="white" aria-labelledby="gs-nomination-title">
+      <SectionHead id="gs-nomination-title" eyebrow={NOMINATION.eyebrow} headline={NOMINATION.headline} copy={NOMINATION.copy} />
+      <div className={styles.isNot}>
+        <SiteReveal motion="card" className={cn(surface.surface, surface.blue, styles.isNotCard)}>
+          <h3 className={styles.itemTitle}>{NOMINATION.isTitle}</h3>
+          <ul className={styles.ticks}>
+            {NOMINATION.is.map((i) => (
+              <li key={i}>{i}</li>
+            ))}
+          </ul>
+        </SiteReveal>
+        <SiteReveal motion="card" className={cn(surface.surface, surface.soft, styles.isNotCard)}>
+          <h3 className={styles.itemTitle}>{NOMINATION.notTitle}</h3>
+          <ul className={styles.notList}>
+            {NOMINATION.not.map((n) => (
+              <li key={n}>{n}</li>
+            ))}
+          </ul>
+        </SiteReveal>
+      </div>
     </SiteSection>
   )
 }
@@ -153,11 +153,11 @@ export function SupportAreas() {
               </div>
               <dl className={styles.areaFacts}>
                 <div>
-                  <dt>The challenge</dt>
+                  <dt>When it helps</dt>
                   <dd>{support.challenge}</dd>
                 </div>
                 <div>
-                  <dt>Implementation may include</dt>
+                  <dt>Work may include</dt>
                   <dd>
                     <ul className={styles.ticks}>
                       {support.work.map((w) => (
@@ -165,10 +165,6 @@ export function SupportAreas() {
                       ))}
                     </ul>
                   </dd>
-                </div>
-                <div>
-                  <dt>Why it matters</dt>
-                  <dd>{support.value}</dd>
                 </div>
               </dl>
               <SiteLinkArrow href={entity.href} className={styles.areaLink}>{entity.linkLabel}</SiteLinkArrow>
@@ -180,7 +176,7 @@ export function SupportAreas() {
   )
 }
 
-/* ── D. Examples (White) ── */
+/* ── D. Starter projects (White) ── */
 
 export function ImplementationExamples() {
   return (
@@ -201,14 +197,12 @@ export function ImplementationExamples() {
           </SiteReveal>
         ))}
       </ul>
-      <p className={styles.footnote}>
-        {EXAMPLES.note} You can also browse <Link href="/work" className={styles.link}>selected Hbee work</Link>.
-      </p>
+      <p className={styles.footnote}>{EXAMPLES.note}</p>
     </SiteSection>
   )
 }
 
-/* ── Investment (Mist): the approved starting price, with conditional terms kept secondary ── */
+/* ── E. Investment (Mist): the approved starting price ── */
 
 export function Investment() {
   return (
@@ -222,81 +216,13 @@ export function Investment() {
             <p key={p}>{p}</p>
           ))}
           <p className={styles.investmentTotal}>{INVESTMENT.totalNote}</p>
-          <div className={styles.investmentTerms}>
-            <h3 className={styles.situationName}>{INVESTMENT.termsTitle}</h3>
-            <p className={styles.itemText}>{INVESTMENT.terms}</p>
-          </div>
         </SiteReveal>
       </SiteGrid>
     </SiteSection>
   )
 }
 
-/* ── E. How support is structured (Night) ── */
-
-export function SelectedReceive() {
-  return (
-    <SiteSection tone="night" aria-labelledby="gs-receive-title">
-      <SiteGrid className="gap-y-10">
-        <div className="col-span-4 md:col-span-8 lg:col-span-5">
-          <SectionHead id="gs-receive-title" eyebrow={RECEIVE.eyebrow} headline={RECEIVE.headline} copy={RECEIVE.copy} />
-          <div className={cn(surface.surface, surface.night, styles.notCard)}>
-            <h3 className={styles.itemTitle}>{RECEIVE.notTitle}</h3>
-            <ul className={styles.notList}>
-              {RECEIVE.not.map((n) => (
-                <li key={n}>{n}</li>
-              ))}
-            </ul>
-          </div>
-          <div className="mt-8">
-            <ApplyCta location="receive">{HERO.primaryCta}</ApplyCta>
-          </div>
-        </div>
-        <ol className={cn('col-span-4 md:col-span-8 lg:col-span-6 lg:col-start-7', styles.receive)}>
-          {RECEIVE.items.map((item, i) => (
-            <SiteReveal as="li" motion="item" key={item.name} className={styles.receiveItem}>
-              <span aria-hidden="true" className={styles.num}>{String(i + 1).padStart(2, '0')}</span>
-              <div>
-                <h3 className={styles.itemTitle}>{item.name}</h3>
-                <p className={styles.itemText}>{item.text}</p>
-              </div>
-            </SiteReveal>
-          ))}
-        </ol>
-      </SiteGrid>
-    </SiteSection>
-  )
-}
-
-/* ── F. Who should apply (Cloud) ── */
-
-export function WhoShouldApply() {
-  return (
-    <SiteSection tone="cloud" aria-labelledby="gs-who-title">
-      <SiteGrid className="gap-y-10">
-        <div className="col-span-4 md:col-span-8 lg:col-span-7">
-          <SectionHead id="gs-who-title" eyebrow={WHO.eyebrow} headline={WHO.headline} copy={WHO.copy} />
-          <ul className={styles.profiles}>
-            {WHO.profiles.map((p) => (
-              <li key={p}>{p}</li>
-            ))}
-          </ul>
-        </div>
-        <SiteReveal motion="card" className={cn('col-span-4 self-end md:col-span-8 lg:col-span-5', surface.surface, surface.base, styles.criteria)}>
-          <h3 className={styles.itemTitle}>{WHO.criteriaTitle}</h3>
-          <ul className={styles.ticks}>
-            {WHO.criteria.map((c) => (
-              <li key={c}>{c}</li>
-            ))}
-          </ul>
-          <p className={styles.criteriaNote}>{WHO.reviewNote}</p>
-        </SiteReveal>
-      </SiteGrid>
-    </SiteSection>
-  )
-}
-
-/* ── G. How it works (White), with the existing five-stage Hbee system ── */
+/* ── F. How it works (White) ── */
 
 export function HowItWorks() {
   return (
@@ -311,19 +237,52 @@ export function HowItWorks() {
           </SiteReveal>
         ))}
       </ol>
-      <div className={styles.framework}>
-        <div className={styles.frameworkText}>
-          <h3 className={styles.frameworkTitle}>{PROCESS.frameworkTitle}</h3>
-          <p className={styles.itemText}>{PROCESS.frameworkCopy}</p>
-          <SiteLinkArrow href="/how-we-work" className="mt-3 min-h-[44px]">{PROCESS.frameworkLink}</SiteLinkArrow>
-        </div>
-        <ProcessSystem className={styles.frameworkVisual} />
+      <p className={styles.footnote}>
+        {PROCESS.after} <Link href="/how-we-work" className={styles.link}>{PROCESS.frameworkLink}</Link>.
+      </p>
+    </SiteSection>
+  )
+}
+
+/* ── G. Genuine work (Cloud) ── */
+
+export function GenuineWork() {
+  return (
+    <SiteSection tone="cloud" aria-labelledby="gs-proof-title">
+      <SectionHead id="gs-proof-title" eyebrow={PROOF.eyebrow} headline={PROOF.headline} copy={PROOF.copy} />
+      <ul className={styles.proofGrid}>
+        {PROOF.items.map((item) => (
+          <SiteReveal as="li" motion="card" key={item.name} className={cn(surface.surface, surface.base, styles.proofCard)}>
+            <h3 className={styles.itemTitle}>{item.name}</h3>
+            <p className={styles.itemText}>{item.text}</p>
+            <SiteLinkArrow href={item.href} className={styles.areaLink}>{item.label}</SiteLinkArrow>
+          </SiteReveal>
+        ))}
+      </ul>
+      <p className={styles.footnote}>{PROOF.note}</p>
+    </SiteSection>
+  )
+}
+
+/* ── H. FAQ (White) ── */
+
+export function GrowthSupportFaq() {
+  return (
+    <SiteSection tone="white" aria-labelledby="gs-faq-title">
+      <SectionHead id="gs-faq-title" eyebrow={FAQ.eyebrow} headline={FAQ.headline} />
+      <div className={styles.faq}>
+        {FAQ.items.map((item) => (
+          <details key={item.q} className={styles.faqItem}>
+            <summary className={styles.faqQ}>{item.q}</summary>
+            <p className={styles.faqA}>{item.a}</p>
+          </details>
+        ))}
       </div>
     </SiteSection>
   )
 }
 
-/* ── H. Application (Mist) ── */
+/* ── I. Enquiry form (Mist) ── */
 
 export function Application() {
   return (
@@ -338,7 +297,8 @@ export function Application() {
           </ul>
           <p className={styles.footnote}>
             Not ready for a project? The <Link href={GROWTH_REVIEW_HREF} className={styles.link}>free Growth Review</Link> is a separate
-            offer, not part of this initiative or its application. Questions first? <Link href={CONTACT_HREF} className={styles.link}>Contact the team</Link>.
+            offer. Questions first? <Link href={CONTACT_HREF} className={styles.link}>Contact the team</Link> or{' '}
+            <WhatsAppCta location="application" className={styles.link}>message us on WhatsApp</WhatsAppCta>.
           </p>
         </div>
         <div className="col-span-4 md:col-span-8 lg:col-span-7">
@@ -349,7 +309,7 @@ export function Application() {
   )
 }
 
-/* ── I. Final conversion (Cloud, the Services CTA plane) ── */
+/* ── J. Final conversion (Cloud, the Services CTA plane) ── */
 
 export function FinalCta() {
   return (

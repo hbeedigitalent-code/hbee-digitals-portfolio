@@ -252,7 +252,7 @@ export function trackChecklistRequested(
  * a CTA location — never a name, an email, a store URL or any answer.
  */
 
-export type GrowthSupportEventName = 'growth_support_cta_clicked' | 'growth_support_application_started'
+export type GrowthSupportEventName = 'growth_support_cta_clicked' | 'growth_support_whatsapp_clicked' | 'growth_support_application_started'
 
 let growthSupportStarted = false
 

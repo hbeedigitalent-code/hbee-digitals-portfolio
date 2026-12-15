@@ -32,8 +32,8 @@ export function defaultSocialImage(alt: string = DEFAULT_SOCIAL_IMAGE_ALT): Soci
 }
 
 // ── generated cards ──────────────────────────────────────────────────────────────────────────────────────────────────────
-export type CardKind = 'insights' | 'work'
-export const CARD_KINDS: readonly CardKind[] = ['insights', 'work']
+export type CardKind = 'insights' | 'work' | 'page'
+export const CARD_KINDS: readonly CardKind[] = ['insights', 'work', 'page']
 /** Bump when the card design (og-card.tsx) changes, so previously cached cards are not reused. */
 export const CARD_DESIGN_VERSION = 'card-1'
 export const CARD_SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/

@@ -19,7 +19,7 @@ export const revalidate = 300
 
 const TITLE = 'Ecommerce Work & Case Studies'
 const DESCRIPTION =
-  'Selected Shopify and ecommerce projects by Hbee Digitals, with case studies on the business problem, the work and how brand, website, systems, creative, traffic and retention connect.'
+  'Selected Shopify and ecommerce projects by Hbee Digitals, with case studies on the business problem, the work done and how the capabilities connect.'
 
 export const metadata: Metadata = pageMetadata({
   title: TITLE,

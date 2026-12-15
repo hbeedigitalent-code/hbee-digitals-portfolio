@@ -16,7 +16,7 @@ import { getCaseStudies } from '@/lib/site/work-data'
  */
 export const revalidate = 300
 
-const DESCRIPTION = 'Selected Hbee projects told in depth: the context, the work and how the pieces connect.'
+const DESCRIPTION = 'Shopify and ecommerce case studies from Hbee Digitals: the business context, the work completed and how brand, website and systems connect.'
 
 export const metadata: Metadata = pageMetadata({
   title: 'Ecommerce Case Studies',

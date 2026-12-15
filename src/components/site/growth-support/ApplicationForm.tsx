@@ -36,6 +36,9 @@ const SUBMIT_URL = '/api/growth-support-application'
 const TERM_KEY = 'hbee.growthSupport.utmTerm.v1'
 const fid = (f: ApplicationField) => `gs-${f}`
 
+/** Timing and budget start on their non-committal answers, so a nominated merchant is not forced to decide either before talking to us. */
+const FORM_DEFAULTS: ApplicationAnswers = { ...EMPTY_APPLICATION, timing: 'Flexible', budget: BUDGETS[BUDGETS.length - 1] }
+
 /** utm_term is not part of the shared attribution record, so it is remembered for the tab session here. */
 function useUtmTerm() {
   const [term, setTerm] = useState<string>()
@@ -53,7 +56,7 @@ function useUtmTerm() {
 }
 
 export function ApplicationForm() {
-  const [v, setV] = useState<ApplicationAnswers>(EMPTY_APPLICATION)
+  const [v, setV] = useState<ApplicationAnswers>(FORM_DEFAULTS)
   const [errors, setErrors] = useState<Errors>({})
   const [hydrated, setHydrated] = useState(false)
   const [started, setStarted] = useState(false)
@@ -275,11 +278,12 @@ export function ApplicationForm() {
     type: 'radio' | 'checkbox',
     options: readonly string[],
     help?: string,
+    optional = false,
   ) => (
     <fieldset id={fid(f)} className={gr.group} aria-describedby={describedBy(f, Boolean(help))}>
       <legend className={gr.legend}>
         {legend}
-        {required}
+        {optional ? <span className={styles.optional}> (Optional)</span> : required}
       </legend>
       {help && <p id={`${fid(f)}-help`} className={gr.helper}>{help}</p>}
       <div className={f === 'timing' ? gr.chips : styles.choiceGrid}>{options.map((o) => choice(type, f, o))}</div>
@@ -292,7 +296,7 @@ export function ApplicationForm() {
       noValidate
       method="post"
       className={styles.formCard}
-      aria-label="Growth Support application"
+      aria-label="Growth Support enquiry"
       onFocus={start}
       onSubmit={(e) => {
         e.preventDefault()
@@ -313,12 +317,11 @@ export function ApplicationForm() {
 
       {group('challenge', 'Biggest current business challenge', 'radio', CHALLENGES)}
       {group('areas', 'Areas of support', 'checkbox', SUPPORT_AREAS, 'Choose any that apply, or ask us to guide you.')}
-      {group('timing', 'Preferred project timing', 'radio', TIMINGS, FORM_COPY.timingNote)}
+      {group('timing', 'Preferred project timing', 'radio', TIMINGS, FORM_COPY.timingNote, true)}
 
       <div className={gr.field}>
         <label htmlFor={fid('budget')} className={gr.label}>
-          What investment range are you considering for your first project?
-          {required}
+          What investment range are you considering for your first project? <span className={styles.optional}>(Optional)</span>
         </label>
         <select
           id={fid('budget')}

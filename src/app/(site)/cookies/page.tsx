@@ -3,10 +3,9 @@ import type { Metadata } from 'next'
 import { LegalDocument } from '@/components/site/legal/LegalDocument'
 import { pageMetadata } from '@/lib/site/seo'
 
-// Title and description are unchanged from the existing legal page.
 export const metadata: Metadata = pageMetadata({
   absoluteTitle: "Cookie Policy | Hbee Digitals",
-  description: "Cookie Policy for Hbee Digitals.",
+  description: "How the Hbee Digitals website uses cookies and similar technologies, including analytics, and how you can accept or decline them.",
   path: '/cookies',
 })
 

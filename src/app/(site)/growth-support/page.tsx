@@ -1,34 +1,40 @@
 import type { Metadata } from 'next'
 import { pageMetadata } from '@/lib/site/seo'
 import { pageJsonLd } from '@/lib/site/page-schema'
+import { generatedSocialImage } from '@/lib/site/social-image'
 import { GROWTH_SUPPORT_CAMPAIGN } from '@/lib/growth-support/application'
 
 import {
   Application,
   FinalCta,
+  GenuineWork,
+  GrowthSupportFaq,
   GrowthSupportHero,
   HowItWorks,
   ImplementationExamples,
   Investment,
-  SelectedReceive,
+  NominationExplained,
   SupportAreas,
-  WhoShouldApply,
-  WhyNow,
 } from '@/components/site/growth-support/GrowthSupportSections'
 
 /**
  * Growth Support Initiative (/growth-support): the commercial campaign page for
- * selective, paid implementation support. Applications go to
+ * selective, paid implementation support. Enquiries go to
  * POST /api/growth-support-application → contact_submissions. It is separate from
  * the Growth Review (/growth-review) and its assessment. Statically rendered:
  * campaign utm_* parameters are read in the browser. Page-level JSON-LD is
  * WebPage + BreadcrumbList only (no Offer, rating or review claims).
  */
-const TITLE = 'Ecommerce Growth Support Initiative 2027 | Hbee Digitals'
+const TITLE = 'Growth Support Initiative for Shopify Stores | Hbee Digitals'
 const DESCRIPTION =
-  'Paid ecommerce growth support for selected Shopify and online brands: website, creative, visibility and retention improvements. Apply for the 2027 initiative.'
+  'Nominated for Hbee Growth Support? Explore practical Shopify and ecommerce improvements. Suitable, clearly defined projects start from $75 USD.'
 
-export const metadata: Metadata = pageMetadata({ absoluteTitle: TITLE, description: DESCRIPTION, path: GROWTH_SUPPORT_CAMPAIGN.path })
+export const metadata: Metadata = pageMetadata({
+  absoluteTitle: TITLE,
+  description: DESCRIPTION,
+  path: GROWTH_SUPPORT_CAMPAIGN.path,
+  socialImage: generatedSocialImage('page', 'growth-support', 'Hbee Digitals Growth Support Initiative: practical improvements for your store.', [TITLE]),
+})
 
 export default function GrowthSupportPage() {
   const jsonLd = pageJsonLd({
@@ -43,13 +49,13 @@ export default function GrowthSupportPage() {
         <script key={i} type="application/ld+json" dangerouslySetInnerHTML={{ __html: block }} />
       ))}
       <GrowthSupportHero />
-      <WhyNow />
+      <NominationExplained />
       <SupportAreas />
       <ImplementationExamples />
       <Investment />
-      <SelectedReceive />
-      <WhoShouldApply />
       <HowItWorks />
+      <GenuineWork />
+      <GrowthSupportFaq />
       <Application />
       <FinalCta />
     </>

@@ -119,7 +119,7 @@
   .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (min-width: 1024px) {
-  .steps { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .steps { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
 .framework { display: grid; gap: 2rem; align-items: center; margin-top: clamp(2.5rem, 1.5rem + 3vw, 4.5rem); }
 .frameworkTitle { font-size: var(--hb-text-h3); font-weight: 700; line-height: 1.2; letter-spacing: -0.02em; }
@@ -155,3 +155,47 @@
 .successTitle:focus { outline: none; }
 .successBody { font-size: 1.0625rem; line-height: 1.6; color: var(--hb-fg-body); }
 .successLinks { display: flex; flex-wrap: wrap; gap: 0.5rem 1.75rem; }
+
+/* ── Nomination: what it is / is not ── */
+.isNot { display: grid; gap: 1.25rem; margin-top: 2.5rem; }
+.isNotCard { padding: 1.5rem 1.5rem 1.75rem; }
+.isNotCard .ticks, .isNotCard .notList { margin-top: 0.875rem; }
+@media (min-width: 768px) {
+  .isNot { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+.whatsappLine { margin-top: 1rem; font-size: 0.9375rem; color: var(--hb-fg-body); }
+.whatsappLine .link { display: inline-block; min-height: 44px; padding-block: 0.6rem; }
+
+/* ── Genuine work ── */
+.proofGrid { display: grid; gap: 1.25rem; margin-top: 2.5rem; list-style: none; }
+.proofCard { display: flex; flex-direction: column; padding: 1.5rem 1.5rem 1.5rem; }
+@media (min-width: 640px) {
+  .proofGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 1200px) {
+  .proofGrid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
+/* ── FAQ (native details: works without JavaScript) ── */
+.faq { max-width: 48rem; margin-top: 2.5rem; border-bottom: 1px solid var(--hb-border); }
+.faqItem { border-top: 1px solid var(--hb-border); }
+.faqQ {
+  display: flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-block: 1rem;
+  cursor: pointer;
+  list-style: none;
+  font-family: var(--hb-font-display);
+  font-size: 1.0625rem;
+  font-weight: 700;
+  line-height: 1.35;
+  color: var(--hb-fg);
+}
+.faqQ::-webkit-details-marker { display: none; }
+.faqQ::after { content: '+'; flex: none; font-size: 1.25rem; font-weight: 600; color: var(--hb-link); }
+.faqItem[open] > .faqQ::after { content: '\2212'; }
+.faqQ:focus-visible { outline: 2px solid var(--hb-link); outline-offset: 2px; }
+.faqA { padding-bottom: 1.25rem; max-width: 42rem; font-size: 1rem; line-height: 1.65; color: var(--hb-fg-body); }

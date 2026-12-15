@@ -288,19 +288,25 @@ async function main() {
   await check('page: sitemap, canonical path, internal links and commercial restrictions', () => {
     assert.match(read('src/app/sitemap.ts'), /route: '\/growth-support'/)
     const page = read('src/app/(site)/growth-support/page.tsx')
-    assert.match(page, /pageMetadata\(\{ absoluteTitle: TITLE, description: DESCRIPTION, path: GROWTH_SUPPORT_CAMPAIGN\.path \}\)/)
+    assert.match(page, /pageMetadata\(\{[\s\S]*absoluteTitle: TITLE,[\s\S]*description: DESCRIPTION,[\s\S]*path: GROWTH_SUPPORT_CAMPAIGN\.path/)
+    assert.ok(page.match(/const TITLE = '([^']+)'/)[1].length <= 60, 'title fits a search result')
     const description = page.match(/const DESCRIPTION =\s*'([^']+)'/)[1]
     assert.ok(description.length <= 160, `description is ${description.length} characters`)
     const copy = read('src/components/site/growth-support/growth-support-content.ts').split('export const APPLY_ID')[1]
     assert.ok(!/eCommerce/.test(copy), 'one spelling: ecommerce')
     assert.ok(!/What selected merchants receive|assess your store|invited to discuss|already delivered/.test(copy + read('src/components/site/growth-support/GrowthSupportSections.tsx')))
-    assert.match(copy, /How support is structured\./)
-    assert.match(copy, /not a free store audit/)
+    assert.match(copy, /Your Store Has Been Nominated for Growth Support/)
+    assert.match(copy, /not a cash grant|cash grant or a scholarship/i)
+    assert.ok(!/preferential/i.test(copy), 'no unexplained preferential terms')
+    assert.ok(!/Apply for Growth Support|Submit application/.test(copy), 'one primary CTA language: Discuss Your Store')
+    assert.match(copy, /PRIMARY_CTA = 'Discuss Your Store'/)
+    assert.match(copy, /wa\.me\/2348153153827/, 'the WhatsApp number is the one already published on /contact')
+    assert.equal((copy.match(/^\s+q: /gm) || []).length, 10, 'ten FAQ questions')
     for (const banned of [/25\s?%/, /lifetime/i, /24[ -]hours?/i, /black friday|cyber monday|bfcm/i, /free (implementation|service work)/i, /costs nothing/i, /limited (spots|slots)/i, /guaranteed (sales|growth|results)/i]) {
       assert.ok(!banned.test(copy), `copy contains ${banned}`)
     }
     assert.match(copy, /paid implementation/i)
-    assert.match(copy, /does not guarantee selection/i)
+    assert.match(copy, /guarantee a proposal/i)
     assert.deepEqual([...new Set(copy.match(/\$\d[\d,]*/g))], ['$75'], 'the only price in the page copy is the approved $75')
     const sections = read('src/components/site/growth-support/GrowthSupportSections.tsx')
     assert.equal((sections.match(/<h1\b/g) || []).length, 1)

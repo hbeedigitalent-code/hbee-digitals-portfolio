@@ -4,13 +4,13 @@ import { trackGrowthSupportEvent } from '@/lib/analytics'
 import { analyticsContext, useChecklistAttribution } from '../bfcm-checklist/useChecklistAttribution'
 import { siteButtonClasses } from '../primitives/SiteButton'
 import { SiteArrow } from '../primitives/SiteIcons'
-import { APPLY_ID } from './growth-support-content'
+import { APPLY_ID, WHATSAPP_HREF } from './growth-support-content'
 
 /**
- * The primary "Apply" button. A native in-page anchor (works before hydration)
- * that also records growth_support_cta_clicked with the CTA's location.
+ * The primary "Discuss Your Store" button. A native in-page anchor (works before
+ * hydration) that also records growth_support_cta_clicked with the CTA's location.
  */
-export function ApplyCta({ location, className, children }: { location: 'hero' | 'final_cta' | 'receive'; className?: string; children: React.ReactNode }) {
+export function ApplyCta({ location, className, children }: { location: 'hero' | 'final_cta'; className?: string; children: React.ReactNode }) {
   const attribution = useChecklistAttribution()
   return (
     <a
@@ -20,6 +20,25 @@ export function ApplyCta({ location, className, children }: { location: 'hero' |
     >
       <span>{children}</span>
       <SiteArrow size={16} />
+    </a>
+  )
+}
+
+/**
+ * Secondary contact path: the Hbee WhatsApp number already published on /contact.
+ * A plain link that records growth_support_whatsapp_clicked (location only, no personal data).
+ */
+export function WhatsAppCta({ location, className, children }: { location: 'hero' | 'application'; className?: string; children: React.ReactNode }) {
+  const attribution = useChecklistAttribution()
+  return (
+    <a
+      href={WHATSAPP_HREF}
+      target="_blank"
+      rel="noopener noreferrer"
+      className={className}
+      onClick={() => trackGrowthSupportEvent('growth_support_whatsapp_clicked', analyticsContext(attribution, location))}
+    >
+      {children}
     </a>
   )
 }

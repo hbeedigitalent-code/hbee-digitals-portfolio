@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import { pageMetadata } from '@/lib/site/seo'
+import { generatedSocialImage } from '@/lib/site/social-image'
 import { SITE_URL } from '@/lib/blog-utils'
 
 import { ServicesHero } from '@/components/site/services/ServicesHero'
@@ -25,12 +26,13 @@ import { getFeaturedWork } from '@/lib/site/home-data'
 export const revalidate = 300
 
 const DESCRIPTION =
-  'Hbee Digitals helps Shopify and e-commerce brands grow through six connected capabilities: brand, website and conversion, digital systems, creative, traffic and retention.'
+  'Hbee Digitals helps Shopify and e-commerce brands grow through six connected capabilities: brand, website, systems, creative, traffic and retention.'
 
 export const metadata: Metadata = pageMetadata({
   title: 'Ecommerce Growth Services for Shopify Brands',
   description: DESCRIPTION,
   path: '/services',
+  socialImage: generatedSocialImage('page', 'services', 'Hbee Digitals ecommerce growth services for Shopify brands.', [DESCRIPTION]),
 })
 
 const ldJson = (value: unknown) => JSON.stringify(value).replace(/</g, '\\u003c')

@@ -20,7 +20,7 @@ import {
  */
 const TITLE = 'How Hbee Approaches Ecommerce Growth'
 const DESCRIPTION =
-  'Hbee diagnoses an ecommerce business before recommending a service: assess, prioritize, build, activate and optimize, with only the capabilities the diagnosis requires.'
+  'Hbee diagnoses an ecommerce business before recommending a service: assess, prioritize, build, activate and optimize, using only the capabilities needed.'
 
 export const metadata: Metadata = pageMetadata({
   title: TITLE,
