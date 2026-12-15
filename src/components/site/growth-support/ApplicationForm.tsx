@@ -308,6 +308,7 @@ export function ApplicationForm() {
         <span className="sr-only">required</span> are required.
       </p>
 
+      <p className={styles.formGroup}>About you and your store</p>
       <div className={styles.fieldGrid}>
         {text('name', 'Full name', { type: 'text', autoComplete: 'name' })}
         {text('email', 'Business email', { type: 'email', inputMode: 'email', autoComplete: 'email', autoCapitalize: 'none', spellCheck: false })}
@@ -315,6 +316,7 @@ export function ApplicationForm() {
         {text('store', 'Store URL', { type: 'text', inputMode: 'url', autoComplete: 'url', autoCapitalize: 'none', spellCheck: false, placeholder: 'yourstore.com' })}
       </div>
 
+      <p className={styles.formGroup}>What you would like help with</p>
       {group('challenge', 'Biggest current business challenge', 'radio', CHALLENGES)}
       {group('areas', 'Areas of support', 'checkbox', SUPPORT_AREAS, 'Choose any that apply, or ask us to guide you.')}
       {group('timing', 'Preferred project timing', 'radio', TIMINGS, FORM_COPY.timingNote, true)}

@@ -28,132 +28,74 @@ export const WHATSAPP_HREF =
   'https://wa.me/2348153153827?text=' +
   encodeURIComponent('Hello Hbee Digitals, my store was nominated for the Growth Support Initiative and I would like to talk about it.')
 
-export const PRIMARY_CTA = 'Discuss Your Store'
+export const PRIMARY_CTA = 'Continue Your Nomination'
+
+/** Values of the non-personal cta_location parameter on growth_support_cta_clicked. */
+export type CtaLocation = 'hero' | 'nomination' | 'capabilities' | 'investment' | 'portfolio' | 'faq' | 'mobile_sticky'
+
+export const NOMINATION_ID = 'nomination'
 
 export const HERO = {
-  eyebrow: 'Hbee Digitals · Growth Support Initiative',
-  headline: 'Your Store Has Been Nominated for Growth Support',
-  subheadline: 'An invitation to explore practical improvements.',
-  lede:
-    'Hbee Digitals is inviting selected new and growing ecommerce businesses to explore practical improvements to their websites, customer experience, visibility and creative. Nomination is where the conversation starts.',
+  eyebrow: 'Q1 2027 Growth Support',
+  headline: 'Your Store Has Been Nominated',
+  subheadline: 'Now, Let’s Build What’s Next.',
+  lede: 'A tailored opportunity to strengthen your brand, website and growth systems.',
   price: 'Suitable, clearly defined projects start from $75 USD.',
-  priceDetail:
-    'Larger or more complex requirements are scoped and priced separately. Nothing begins until the scope, price and terms are agreed.',
   primaryCta: PRIMARY_CTA,
-  secondaryCta: 'See How It Works',
+  secondaryCta: 'Explore Growth Support',
   whatsappCta: 'Message us on WhatsApp',
-  facts: ['Paid implementation projects', 'No obligation after we talk'],
   visualLabel: 'The six Hbee capabilities connected as one system around the Hbee mark.',
 }
 
 export const NOMINATION = {
-  eyebrow: 'The initiative',
+  eyebrow: 'The nomination',
   headline: 'What your nomination means.',
-  copy:
-    'Hbee created the Growth Support Initiative to make practical digital improvements more accessible to new and growing ecommerce businesses. A nomination means we think your store could benefit from a conversation about suitable improvements. Found this page without a message from us? You are welcome to start the same conversation.',
+  copy: 'Hbee invites selected new and growing ecommerce businesses to explore practical improvements. It is where a conversation starts.',
   isTitle: 'It is',
-  is: [
-    'An invitation to talk through your store with Hbee',
-    'A way to explore suitable, clearly scoped improvements',
-    'A possible start to a paid implementation project, if it is a good fit',
-  ],
+  is: ['An invitation to explore improvements with Hbee', 'A possible start to a paid project, if it fits'],
   notTitle: 'It is not',
-  not: [
-    'A cash grant or a scholarship',
-    'A guaranteed award or automatic acceptance',
-    'A promise of free services, or of sales, traffic or revenue',
-  ],
+  not: ['A grant or a scholarship', 'A guaranteed award or automatic acceptance', 'A free service'],
 }
 
 export const AREAS = {
   eyebrow: 'What we can improve',
   headline: 'Practical improvements, shaped around your store.',
-  copy:
-    'These are Hbee’s six capabilities. You do not need all of them: the project is built around what your business actually needs, often just one.',
+  copy: 'Most projects focus on one area. You do not need all six.',
 }
 
-export const CAPABILITY_SUPPORT: Record<CapabilitySlug, { challenge: string; work: string[] }> = {
-  'brand-positioning': {
-    challenge: 'Shoppers cannot tell why to choose you, and the message changes from page to page.',
-    work: ['Clearer store messaging and value proposition', 'Product and audience positioning', 'Brand direction for a new store'],
-  },
-  'digital-systems': {
-    challenge: 'Performance data is incomplete or hard to trust, and tools do not work together.',
-    work: ['Analytics and tracking setup', 'Tracking repairs and funnel measurement', 'Integrations and automation'],
-  },
-  'creative-ugc': {
-    challenge: 'Product content does not show why the product is worth buying.',
-    work: ['Product video and UGC-style creative', 'Promotional graphics and campaign assets', 'Ad and landing-page creative'],
-  },
-  'discovery-traffic': {
-    challenge: 'The store is hard to find on Google or Bing, or the wrong people arrive.',
-    work: ['Google and Bing setup, including Search Console', 'Foundational SEO', 'Product and collection page optimization'],
-  },
-  'commerce-experience': {
-    challenge: 'Unclear pages, confusing navigation or a weak mobile experience make buying harder.',
-    work: ['Basic Shopify setup and theme configuration', 'Homepage, product-page and collection improvements', 'Mobile experience refinement'],
-  },
-  'retention-growth': {
-    challenge: 'Customers buy once and hear little afterwards.',
-    work: ['Email platform setup', 'Welcome and abandoned-cart flows', 'Post-purchase communication'],
-  },
+export const CAPABILITY_SUPPORT: Record<CapabilitySlug, { work: string[] }> = {
+  'brand-positioning': { work: ['Clearer store messaging', 'Value proposition and positioning', 'Brand direction for a new store'] },
+  'digital-systems': { work: ['Analytics and tracking setup', 'Tracking repairs and funnel measurement', 'Integrations and automation'] },
+  'creative-ugc': { work: ['Product video and UGC-style creative', 'Promotional graphics and campaign assets', 'Ad and landing-page creative'] },
+  'discovery-traffic': { work: ['Google and Bing setup, including Search Console', 'Foundational SEO', 'Product and collection optimization'] },
+  'commerce-experience': { work: ['Basic Shopify setup and theme configuration', 'Homepage, product-page and collection improvements', 'Mobile experience refinement'] },
+  'retention-growth': { work: ['Email platform setup', 'Welcome and abandoned-cart flows', 'Post-purchase communication'] },
 }
 
 export const EXAMPLES = {
-  eyebrow: 'Starter projects',
-  headline: 'The kind of project that can start small.',
-  copy:
-    'Examples of work that may suit a smaller, clearly defined project. They are not fixed packages or fixed prices, and whether a project fits the $75 starting price depends on its scope.',
-  items: [
-    {
-      from: 'A product page that leaves buyers with questions',
-      title: 'Refine one important page',
-      work: ['Reorder images, copy and key information around buying questions'],
-    },
-    {
-      from: 'A store that cannot be found on Google or Bing',
-      title: 'Search setup',
-      work: ['Connect Search Console and Bing, submit the sitemap, check the basics'],
-    },
-    {
-      from: 'Reports nobody fully trusts',
-      title: 'Analytics check and repair',
-      work: ['Check key tracking and fix what is broken or missing'],
-    },
-    {
-      from: 'No emails after checkout',
-      title: 'One essential email flow',
-      work: ['Set up a welcome or abandoned-cart flow'],
-    },
-    {
-      from: 'Content that does not explain the product',
-      title: 'A focused creative asset',
-      work: ['A product video or promotional graphic for one product or campaign'],
-    },
-  ],
-  note: 'Larger work, such as a full store build or a multi-part redesign, is scoped and priced separately.',
+  title: 'Starter projects might include',
+  items: ['Refining one important page', 'Search setup', 'Analytics check and repair', 'One essential email flow', 'A focused creative asset'],
 }
 
 export const INVESTMENT = {
   eyebrow: 'Investment',
   headline: 'Suitable projects start from $75 USD.',
   paragraphs: [
-    'Suitable, clearly defined implementation projects start from $75 USD. Larger or more complex requirements are scoped and priced separately.',
-    '$75 is a starting point, not a flat rate. It applies to small, well-defined pieces of work, not to every service.',
-    'Before any work begins, you receive the scope, deliverables, price, timeline and terms in writing. You decide whether to go ahead.',
+    'It applies to small, clearly defined pieces of work, not to every service. Larger or more complex requirements are scoped and priced separately.',
+    'Before any work begins, you receive the scope, deliverables, price, timeline and terms in writing, and you decide whether to go ahead.',
   ],
   totalNote:
-    'For a qualifying starter scope, the agreed amount is the total Hbee implementation fee for the defined work. It is not a deposit, hourly rate or application fee. Any applicable taxes or third-party costs will be disclosed separately before you decide.',
+    'For a qualifying starter scope, the agreed amount is the total Hbee implementation fee for the defined work, not a deposit, hourly rate or application fee. Any taxes or third-party costs are disclosed separately before you decide.',
 }
 
 export const PROCESS = {
   eyebrow: 'How it works',
-  headline: 'From nomination to a project you have agreed to.',
+  headline: 'Four steps to a project you have agreed to.',
   steps: [
-    { name: 'Tell us about your store', text: 'Share your store and what you would like to improve. It takes a few minutes.' },
-    { name: 'We talk it through', text: 'Where there seems to be a good fit and we have capacity, we contact you by email to discuss your priorities.' },
-    { name: 'Agree the scope', text: 'If a project makes sense, we send the scope, deliverables, price, timeline and terms. You are free to say no.' },
-    { name: 'Pay and implement', text: 'Once you approve and the payment arrangements are complete, work begins within the agreed scope.' },
+    { name: 'Continue your nomination', text: 'Share your store and what you would like to improve.' },
+    { name: 'We talk it through', text: 'Where there is a good fit and we have capacity, we contact you by email.' },
+    { name: 'Agree the scope', text: 'If a project makes sense, we send scope, price, timeline and terms. You can say no.' },
+    { name: 'Pay and implement', text: 'Once you approve and payment arrangements are complete, work begins.' },
   ],
   after:
     'Afterwards we ask for your feedback. A case study is only ever published with your permission.',
@@ -162,8 +104,8 @@ export const PROCESS = {
 
 export const PROOF = {
   eyebrow: 'Genuine work',
-  headline: 'See the work before you talk to us.',
-  copy: 'Hbee designs and optimizes Shopify stores. These are published projects you can look at.',
+  headline: 'Published Hbee projects.',
+  copy: 'Shopify design and optimization work you can look at first.',
   items: [
     {
       name: 'Beautovia Essence',
@@ -241,29 +183,30 @@ export const FAQ = {
 }
 
 export const FORM_COPY = {
-  eyebrow: 'Start the conversation',
-  headline: 'Discuss your store.',
-  copy: 'Tell us a little about your store and what you would like to improve. If there is a next step, we reply by email.',
+  eyebrow: 'Continue your nomination',
+  headline: 'Tell us about your store.',
+  copy: 'A few details so we can look at your nomination.',
+  afterTitle: 'What happens next',
   points: [
-    'No account is needed.',
-    'Sending this form does not buy a project, authorize any work or guarantee a proposal.',
-    'Any paid work has its scope, price and terms agreed before you commit.',
+    'We review your details. If there is a suitable next step, we reply by email.',
+    'Sending this form buys nothing and commits you to nothing.',
+    'Any paid work is agreed in writing, with scope, price and timeline, before you decide.',
   ],
   timingNote: 'Not a confirmed start date. Scheduling depends on scope and available capacity.',
   budgetNote: 'These ranges help us understand likely scope. They are not quotes, and choosing one commits you to nothing.',
-  submit: PRIMARY_CTA,
+  submit: 'Submit your details',
   busy: 'Sending…',
-  privacy: 'By submitting, you agree that Hbee Digitals may use these details to review your enquiry and contact you about it.',
+  privacy: 'By submitting, you agree that Hbee Digitals may use these details to review your nomination and contact you about it.',
   successTitle: 'We have your details.',
   successBody:
-    'Thank you. We will look at your store and reply by email if there is a next step to discuss. Nothing has been purchased or committed.',
+    'Thank you. We will look at your store and reply by email if there is a next step. Nothing has been purchased or committed.',
   closedTitle: 'This initiative is not taking new enquiries.',
   closedBody: 'You can still contact the Hbee team about a project.',
 }
 
 export const FINAL = {
-  headline: 'Ready to talk about your store?',
-  copy: 'If your store has opportunities worth addressing, start with a conversation. There is no obligation, and nothing begins until a scope is agreed.',
+  headline: 'Your nomination is waiting.',
+  copy: 'Share a few details about your store. There is no obligation, and nothing begins until a scope is agreed.',
   cta: PRIMARY_CTA,
   note: 'Suitable projects are selected based on fit and available capacity.',
 }

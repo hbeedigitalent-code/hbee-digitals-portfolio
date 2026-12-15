@@ -21,12 +21,12 @@
   font-weight: 600;
   color: var(--hb-fg);
 }
-.heroTitle { display: block; font-size: clamp(2.75rem, 1.5rem + 4.4vw, 5.25rem); line-height: 1; letter-spacing: -0.045em; }
+.heroTitle { display: block; font-size: clamp(2.375rem, 1.4rem + 4.2vw, 5.25rem); line-height: 1; letter-spacing: -0.045em; }
 .heroSubtitle {
   display: block;
   max-width: 34rem;
   margin-top: 0.875rem;
-  font-size: clamp(1.375rem, 1.15rem + 1vw, 2rem);
+  font-size: clamp(1.25rem, 1.1rem + 1vw, 2rem);
   line-height: 1.2;
   letter-spacing: -0.025em;
   color: var(--hb-blue);
@@ -168,7 +168,9 @@
 
 /* ── Genuine work ── */
 .proofGrid { display: grid; gap: 1.25rem; margin-top: 2.5rem; list-style: none; }
-.proofCard { display: flex; flex-direction: column; padding: 1.5rem 1.5rem 1.5rem; }
+.proofCard { display: flex; flex-direction: column; overflow: hidden; }
+.proofMedia { position: relative; aspect-ratio: 16 / 10; background: var(--hb-mist); }
+.proofBody { display: flex; flex: 1; flex-direction: column; padding: 1.25rem 1.5rem 1.25rem; }
 @media (min-width: 640px) {
   .proofGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
@@ -199,3 +201,37 @@
 .faqItem[open] > .faqQ::after { content: '\2212'; }
 .faqQ:focus-visible { outline: 2px solid var(--hb-link); outline-offset: 2px; }
 .faqA { padding-bottom: 1.25rem; max-width: 42rem; font-size: 1rem; line-height: 1.65; color: var(--hb-fg-body); }
+
+/* ── Conversion layout additions ── */
+.anchored { scroll-margin-top: calc(var(--hb-header-height, 4.5rem) + 0.5rem); }
+.heroPrice { margin-top: 1.25rem; font-family: var(--hb-font-display); font-size: 1rem; font-weight: 600; line-height: 1.4; color: var(--hb-fg); }
+.ctaBand { display: flex; justify-content: center; margin-top: clamp(2rem, 1.2rem + 2.5vw, 3rem); }
+.areaWork { margin-top: 1.25rem; }
+.starter { margin-top: 2rem; }
+.chips { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.875rem; list-style: none; }
+.chips li { padding: 0.4rem 0.875rem; border: 1px solid var(--hb-structure-soft); border-radius: 999px; background: var(--hb-mist); font-size: 0.875rem; font-weight: 600; line-height: 1.3; color: var(--hb-fg); }
+.bigPrice { font-family: var(--hb-font-display); font-size: clamp(3rem, 2rem + 4vw, 4.75rem); font-weight: 800; line-height: 1; letter-spacing: -0.04em; color: var(--hb-blue); }
+.bigPrice span { font-size: 1rem; font-weight: 600; letter-spacing: 0; color: var(--hb-fg-body); }
+.afterTitle { margin-top: 1.75rem; }
+
+/* ── Mobile sticky CTA: fixed, so it never shifts layout; clear of scroll-to-top and the safe area ── */
+.sticky {
+  position: fixed;
+  left: max(0.75rem, env(safe-area-inset-left));
+  right: calc(4.25rem + env(safe-area-inset-right));
+  bottom: calc(0.75rem + env(safe-area-inset-bottom));
+  z-index: 45;
+  visibility: hidden;
+  opacity: 0;
+  transform: translateY(1rem);
+  transition: opacity 180ms ease, transform 180ms ease, visibility 0s linear 180ms;
+}
+.sticky[data-visible='true'] { visibility: visible; opacity: 1; transform: none; transition-delay: 0s; }
+@media (min-width: 768px) {
+  .sticky { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sticky { transition: none; }
+}
+.formGroup { font-family: var(--hb-font-display); font-size: 0.8125rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--hb-fg); padding-top: 0.25rem; border-top: 1px solid var(--hb-border); padding-top: 1rem; }
+.formGroup:first-of-type { border-top: 0; padding-top: 0; }
