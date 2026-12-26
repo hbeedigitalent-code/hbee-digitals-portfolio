@@ -92,6 +92,7 @@ footerCss.walkRules(rule => {
 })
 const ambient = []; footerCss.walkDecls('animation', decl => { if (decl.parent.parent.type === 'root') ambient.push(decl.parent.selector) })
 assert.deepEqual(ambient, ['.crestLayer', '.mark', '.word::after'], 'only the decoration loops')
+assert.ok(footerCss.nodes.some(node => node.selector === ".newsletter input[type='email']" && node.nodes.some(decl => decl.prop === 'flex-basis' && decl.value === '13.75rem')), 'the email field fits its placeholder before sharing a row')
 const linkCss = footerCss.nodes.find(node => node.selector === '.link')
 for (const prop of ['min-height', 'min-width']) assert.ok(linkCss.nodes.some(node => node.prop === prop && node.value === '44px'), 'footer links are 44px touch targets')
 

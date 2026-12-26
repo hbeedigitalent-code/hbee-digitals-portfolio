@@ -123,6 +123,7 @@ const loops = [...fcss.matchAll(/@keyframes \w+ \{((?:[^{}]*\{[^{}]*\})+)\s*\}/g
 assert.equal(loops.length, 3); for (const [, body] of loops) assert.doesNotMatch(body.replace(/transform:[^;]*;/g, ''), /[a-z-]+:/, 'ambient loops move transforms only')
 assert.match(fcss, /\.decor, \.backdrop \{[^}]*pointer-events: none/, 'decoration never takes a click')
 assert.match(fcss, /:not\(\[data-scene-active\]\)[^{]*\{ animation-play-state: paused; \}/, 'loops pause off-screen')
+assert.match(fcss, /--signature-inset: max\(0px, 5\.5rem - max\(var\(--hb-gutter\), \(100vw - var\(--hb-container\)\) \/ 2\)\)/, 'the signature leaves room for the back-to-top button')
 const still = fcss.slice(fcss.indexOf('(prefers-reduced-motion: reduce)'))
 assert.match(still, /\.crestLayer, \.mark, \.word::after \{ animation: none; \}/); assert.match(still, /\.lean \{ transform: none; transition: none; \}/)
 const hidden = loadTs('src/components/site/layout/footer-cta.ts').footerBookingHidden

@@ -2,7 +2,8 @@
    background differs. Everything decorative lives in .decor, behind .content. */
 .footer {
   --mark: clamp(21rem, 43vw, 38rem);
-  --signature-inset: 0px;
+  /* Keeps the signature clear of the fixed back-to-top button (44px, 24px from the edge) at every width. Zero once the page margin is wide enough. */
+  --signature-inset: max(0px, 5.5rem - max(var(--hb-gutter), (100vw - var(--hb-container)) / 2));
   --signature: calc(min(100vw - 2 * var(--hb-gutter), var(--hb-container)) - var(--signature-inset));
   position: relative;
   z-index: 2;
@@ -42,7 +43,7 @@
 
 .decor :global([data-scene]):not([data-scene-active]) *, .signature:not([data-scene-active]) .word::after { animation-play-state: paused; }
 
-/* Phones: the mark sits off the edge, and the signature leaves room for the fixed back-to-top button. */
+/* Phones: the mark sits off the edge, and the button is closer to it (16px). */
 @media (max-width: 767px) {
   .footer { --signature-inset: 3.5rem; }
   .watermark { top: 44%; right: -8rem; }
@@ -76,7 +77,8 @@
 
 .newsletter { min-width: 0; }
 .newsletter section > p { margin-top: 0.5rem; font-size: 0.875rem; line-height: 1.6; }
-.newsletter input[type='email'] { background: var(--hb-white); color: var(--hb-ink); color-scheme: light; }
+/* Wide enough for its whole placeholder; when the row has less room, Subscribe moves to the next line. */
+.newsletter input[type='email'] { flex-basis: 13.75rem; background: var(--hb-white); color: var(--hb-ink); color-scheme: light; }
 .newsletter input[type='email']::placeholder { color: var(--hb-slate); opacity: 1; }
 .newsletter label:has(input[type='checkbox']) { min-height: 44px; }
 .newsletter > .link { margin-top: 0.75rem; }
