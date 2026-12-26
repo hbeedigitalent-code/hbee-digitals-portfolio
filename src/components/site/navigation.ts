@@ -20,11 +20,8 @@ export interface SiteLink {
   href: string
 }
 
-/**
- * /pricing is built in Stage 4; until then next.config.js still redirects it to /services. Set this to true together with
- * the new page and the removal of that redirect: Pricing then appears in the top menu and the footer.
- */
-export const PRICING_PUBLISHED = false
+/** Shows Pricing in the top menu and the footer. If the page is ever withdrawn, set this to false and redirect /pricing again. */
+export const PRICING_PUBLISHED = true
 const PRICING: SiteLink[] = PRICING_PUBLISHED ? [{ label: 'Pricing', href: '/pricing' }] : []
 
 export const PRIMARY_NAV: SiteLink[] = [

@@ -230,7 +230,6 @@ const nextConfig = {
       // ── Supporting legacy pages with no place in the final route plan ──
       { source: '/reviews', destination: '/work', permanent: true },
       { source: '/before-after', destination: '/work', permanent: true },
-      { source: '/pricing', destination: '/services', permanent: true },
       { source: '/faq', destination: '/contact', permanent: true },
     ];
   },

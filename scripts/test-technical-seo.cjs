@@ -94,16 +94,18 @@ async function main() {
     '@/lib/blog-utils': { insightCanonical },
     '@/lib/portfolio-creative': { portfolioCreativeEnabled: () => creativeOn },
     '@/lib/site/insight-publication': loadTypeScript('src/lib/site/insight-publication.ts', {}),
+    '@/lib/pricing/packages': loadTypeScript('src/lib/pricing/packages.ts', {}),
   })
   const sitemap = await sitemapModule.default()
   const byUrl = new Map(sitemap.map((entry) => [entry.url, entry]))
 
-  const staticPaths = ['', '/services', '/work', '/how-we-work', '/insights', '/about', '/growth-review', '/bfcm-readiness-checklist', '/contact', '/book-a-call', '/privacy', '/terms', '/cookies']
+  const staticPaths = ['', '/services', '/pricing', '/pricing/conversion-fix-sprint', '/pricing/store-fix-plan', '/work', '/how-we-work', '/insights', '/about', '/growth-review', '/bfcm-readiness-checklist', '/contact', '/book-a-call', '/privacy', '/terms', '/cookies']
   for (const route of staticPaths) {
     const entry = byUrl.get(`https://hbeedigitals.com${route}`)
     assert.ok(entry, `Sitemap includes ${route || '/'}`)
     assert.equal(entry.lastModified, undefined, 'Code-owned pages do not claim request-time freshness')
   }
+  assert.equal(sitemap.filter((entry) => entry.url.includes('/pricing')).length, 3, 'Package pages join the sitemap only once they are built')
   for (const slug of capabilitySlugs) {
     const entry = byUrl.get(`https://hbeedigitals.com/services/${slug}`)
     assert.ok(entry, `Sitemap includes capability ${slug}`)

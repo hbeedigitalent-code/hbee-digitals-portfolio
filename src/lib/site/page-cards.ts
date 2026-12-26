@@ -8,6 +8,9 @@ export const PAGE_CARD_TITLES: Record<string, string> = {
   'growth-programme': '2027 Store Growth Programme',
   'growth-support': 'Growth Support Initiative: practical improvements for your store',
   'growth-review': 'Free Shopify Growth Review: find what to fix first',
+  pricing: 'Shopify service pricing: know the price before you book a call',
+  'conversion-fix-sprint': 'Conversion Fix Sprint: fix what stops visitors buying',
+  'store-fix-plan': 'Store Fix Plan: know what to fix first, and why',
   services: 'Ecommerce growth services for Shopify brands',
 }
 

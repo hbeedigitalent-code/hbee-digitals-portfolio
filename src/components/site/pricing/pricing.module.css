@@ -1,0 +1,160 @@
+/* /pricing and its package pages. Lists, questions and actions reuse the Growth Support styles, surfaces the Hbee module;
+   colour, type and depth come from the --hb-* tokens. */
+
+/* ── Hero: Royal Blue, with the Night tone's light text roles ── */
+.hero { padding-block: clamp(2.5rem, 1.5rem + 4vw, 5rem); background: var(--hb-blue); }
+.second { display: flex; flex-wrap: wrap; align-items: center; gap: 0 0.5rem; margin-top: 0.75rem; font-size: 0.9375rem; color: var(--hb-fg-body); }
+.secondLink { min-height: 44px; }
+.back { margin-bottom: 0.75rem; font-size: 0.9375rem; font-weight: 600; }
+.back a { display: inline-flex; min-height: 44px; align-items: center; color: var(--hb-link); text-decoration: underline; text-underline-offset: 4px; }
+
+.problems { display: grid; gap: 0.625rem; list-style: none; }
+.problem {
+  display: flex;
+  min-height: 64px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.75rem 1.125rem;
+  border-radius: var(--hb-radius-xs) 999px 999px var(--hb-radius-xs);
+  background: var(--hb-white);
+  color: var(--hb-night);
+  transition: background-color var(--hb-dur-fast) var(--hb-ease);
+}
+.problem > :last-child { margin-right: 0.5rem; color: var(--hb-blue); }
+.problem:hover { background: var(--hb-ice); }
+.problemText { display: block; font-family: var(--hb-font-display); font-weight: 700; line-height: 1.3; }
+.problemPackage { display: block; margin-top: 0.125rem; font-size: 0.875rem; line-height: 1.4; color: var(--hb-slate); }
+
+/* ── Prices ── */
+.prices { display: grid; gap: 0.75rem; }
+.priceLabel { font-size: 0.875rem; font-weight: 600; line-height: 1.4; color: var(--hb-fg-body); }
+.amount { font-family: var(--hb-font-display); font-size: 2rem; font-weight: 700; line-height: 1.2; letter-spacing: -0.03em; color: var(--hb-fg); }
+.amount small { font-size: 1rem; font-weight: 600; letter-spacing: 0; }
+.caseStudy { padding: 0.875rem 1rem 1rem; border-radius: var(--hb-radius-md); background: var(--hb-mist); }
+.caseStudy .priceLabel { color: var(--hb-blue); }
+.priceNote { font-size: 0.875rem; line-height: 1.5; color: var(--hb-fg-body); }
+.caseStudy .priceNote { margin-top: 0.375rem; }
+.condition { font-size: 0.875rem; line-height: 1.55; color: var(--hb-fg-body); }
+.was { margin-right: 0.5rem; font-size: 1.125rem; color: var(--hb-fg-body); }
+.off { font-size: 0.9375rem; font-weight: 600; }
+.pricesPage .price:first-child { padding: 0.875rem 1rem 1rem; border: 1px solid var(--hb-border); border-radius: var(--hb-radius-md); }
+@media (min-width: 480px) {
+  .pricesPage { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .condition { grid-column: 1 / -1; }
+}
+
+.facts { display: grid; font-size: 0.9375rem; line-height: 1.5; }
+.facts > div { display: grid; grid-template-columns: 6.25rem minmax(0, 1fr); gap: 0.75rem; padding-block: 0.5rem; border-top: 1px solid var(--hb-border); }
+.facts dt { color: var(--hb-fg-body); }
+.facts dd { font-weight: 600; color: var(--hb-fg); }
+
+/* ── Package cards ── */
+.cards { display: grid; gap: var(--hb-grid-gap); margin-top: clamp(2rem, 1.5rem + 2vw, 3rem); list-style: none; }
+.card { display: flex; flex-direction: column; gap: 1.125rem; padding: 1.75rem 1.5rem 1.5rem; }
+.cardLead { border: 2px solid var(--hb-blue); }
+.caption { font-size: 0.9375rem; font-weight: 600; line-height: 1.4; color: var(--hb-fg-body); }
+.captionLead { color: var(--hb-blue); }
+.name { font-family: var(--hb-font-display); font-size: var(--hb-text-h3); font-weight: 700; line-height: 1.2; letter-spacing: -0.02em; color: var(--hb-fg); }
+.caption + .name { margin-top: -0.75rem; }
+.summary { margin-top: -0.625rem; line-height: 1.5; color: var(--hb-fg-body); }
+.includes { flex: 1; align-content: start; }
+.cardLink { min-height: 44px; align-self: flex-start; }
+@media (min-width: 768px) {
+  .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 1100px) {
+  .cards { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+/* ── Text blocks ── */
+.body { max-width: 38rem; margin-top: 0.875rem; line-height: 1.6; color: var(--hb-fg-body); }
+.body strong { color: var(--hb-fg); }
+.bodyList { margin-top: 1rem; gap: 0.625rem; font-size: 1rem; }
+.extraTitle { margin-top: 2rem; }
+.allPrices { min-height: 44px; }
+
+/* ── Steps and days on one orange line: down the side on phones, across the top on wide screens ── */
+.line { margin-top: clamp(2rem, 1.5rem + 2vw, 3rem); list-style: none; }
+.stop { position: relative; padding: 0 0 2rem 2rem; }
+.stop::before { content: ''; position: absolute; left: 0.4375rem; top: 0.4rem; bottom: -0.4rem; width: 3px; background: var(--hb-orange); }
+.stop::after { content: ''; position: absolute; left: 0; top: 0.2rem; width: 1.0625rem; height: 1.0625rem; border: 3px solid var(--hb-bg); border-radius: 50%; background: var(--hb-orange); }
+.stop:last-child { padding-bottom: 0; }
+.stop:last-child::before { bottom: 0; }
+@media (min-width: 1024px) {
+  .line { display: grid; }
+  .line4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .line5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .stop, .stop:last-child { padding: 2rem var(--hb-grid-gap) 0 0; }
+  .stop::before, .stop:last-child::before { left: 0; right: 0; top: 0.4375rem; bottom: auto; width: auto; height: 3px; }
+  .stop::after { top: 0; width: 1.125rem; height: 1.125rem; }
+}
+
+/* ── Package pages ── */
+/* A white card inside the dark hero: the light tone's text roles come back. */
+.panel {
+  --hb-fg: var(--hb-ink);
+  --hb-fg-body: var(--hb-slate);
+  --hb-border: var(--hb-border-soft);
+  --hb-link: var(--hb-blue);
+  --hb-focus: var(--hb-electric);
+  color: var(--hb-fg-body);
+}
+.panel { display: grid; gap: 1.25rem; padding: clamp(1.25rem, 0.8rem + 2vw, 2rem); border-radius: 20px 20px 36px 20px; background: var(--hb-white); box-shadow: var(--hb-shadow-2); }
+.signs { display: grid; gap: 1rem var(--hb-grid-gap); margin-top: 2rem; list-style: none; }
+.signs li { padding-top: 1.125rem; border-top: 3px solid var(--hb-orange); font-family: var(--hb-font-display); font-size: 1.1875rem; font-weight: 700; line-height: 1.4; color: var(--hb-fg); }
+@media (min-width: 768px) {
+  .signs { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+.not { padding: 1.5rem; border: 1px solid var(--hb-border); border-radius: 20px 20px 36px 20px; background: var(--hb-white); }
+.serviceLink { margin-top: 1.25rem; }
+.need { margin-top: clamp(2.5rem, 2rem + 2vw, 3.5rem); padding-left: 1.125rem; border-left: 4px solid var(--hb-blue); }
+.need .body { margin-top: 0.375rem; }
+.pair { display: grid; gap: var(--hb-grid-gap); margin-top: 2rem; }
+.shot { position: relative; overflow: hidden; aspect-ratio: 2 / 1; border: 1px solid var(--hb-border); border-radius: var(--hb-radius-md); background: var(--hb-white); }
+.shotLabel { margin-top: 0.625rem; font-weight: 600; color: var(--hb-fg); }
+.pair + .cardLink { margin-top: 1rem; }
+@media (min-width: 768px) {
+  .pair { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* ── Sample page of the plan ── */
+.sample { display: grid; gap: 1.25rem 2.5rem; margin-top: 2rem; padding: clamp(1.25rem, 0.8rem + 2vw, 2.25rem); }
+.sampleLabel { justify-self: start; padding: 0.375rem 0.875rem; border-radius: 999px; background: var(--hb-mist); font-size: 0.875rem; font-weight: 600; color: var(--hb-blue); }
+.phone { display: block; width: 100%; max-width: 13rem; height: auto; margin-inline: auto; }
+.marker circle { fill: var(--hb-white); stroke: var(--hb-blue); stroke-width: 2.5; }
+.marker text { fill: var(--hb-blue); font: 700 14px var(--hb-font-display); text-anchor: middle; }
+/* The open problem lights its marker on the drawing. */
+.sample:has([data-n='1'][open]) [data-marker='1'] circle,
+.sample:has([data-n='2'][open]) [data-marker='2'] circle,
+.sample:has([data-n='3'][open]) [data-marker='3'] circle,
+.sample:has([data-n='4'][open]) [data-marker='4'] circle { fill: var(--hb-blue); }
+.sample:has([data-n='1'][open]) [data-marker='1'] text,
+.sample:has([data-n='2'][open]) [data-marker='2'] text,
+.sample:has([data-n='3'][open]) [data-marker='3'] text,
+.sample:has([data-n='4'][open]) [data-marker='4'] text { fill: var(--hb-white); }
+.sampleList { display: grid; align-content: start; gap: 0.625rem; }
+.sampleItem { border: 1.5px solid var(--hb-border); border-radius: var(--hb-radius-md); background: var(--hb-white); transition: border-color var(--hb-dur-fast) var(--hb-ease); }
+.sampleItem[open] { border-color: var(--hb-blue); }
+.sampleItem summary { display: flex; min-height: 56px; align-items: center; gap: 0.875rem; padding: 0.75rem 1rem; cursor: pointer; list-style: none; }
+.sampleItem summary::-webkit-details-marker { display: none; }
+.sampleItem summary::after { content: '+'; margin-left: auto; font-size: 1.25rem; font-weight: 600; color: var(--hb-link); }
+.sampleItem[open] summary::after { content: '\2212'; }
+.rank { display: grid; width: 1.75rem; height: 1.75rem; flex: none; place-items: center; border-radius: 50%; background: var(--hb-mist); font-family: var(--hb-font-display); font-size: 0.875rem; font-weight: 700; color: var(--hb-blue); }
+.sampleItem[open] .rank { background: var(--hb-blue); color: var(--hb-white); }
+.sampleTitle { font-family: var(--hb-font-display); font-weight: 700; line-height: 1.35; color: var(--hb-fg); }
+.sampleItem dl { padding: 0 1rem 1rem 3.625rem; line-height: 1.55; }
+.sampleItem dt { font-size: 0.875rem; font-weight: 600; color: var(--hb-fg); }
+.sampleItem dd { color: var(--hb-fg-body); }
+.sampleItem dd + dt { margin-top: 0.625rem; }
+.leave { padding: 0.75rem 1rem; line-height: 1.55; color: var(--hb-fg-body); }
+.leave strong { color: var(--hb-fg); }
+@media (min-width: 900px) {
+  .sample { grid-template-columns: 15rem minmax(0, 1fr); }
+  .sampleLabel { grid-column: 1 / -1; }
+  /* Room for the open problem, so choosing another does not move the page. */
+  .sampleList { min-height: 31rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .problem, .sampleItem { transition: none; }
+}

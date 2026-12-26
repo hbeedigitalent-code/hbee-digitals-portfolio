@@ -5,6 +5,7 @@ import { isValidPortfolioSlug, text } from '@/lib/site/home-data'
 import { insightCanonical } from '@/lib/blog-utils'
 import { isPubliclyEligible } from '@/lib/site/insight-publication'
 import { portfolioCreativeEnabled } from '@/lib/portfolio-creative'
+import { PACKAGES, PRICING_PATH, publishedPath } from '@/lib/pricing/packages'
 
 const baseUrl = 'https://hbeedigitals.com'
 const insightSlugPattern = /^[a-z0-9_]+(?:-[a-z0-9_]+)*$/
@@ -17,12 +18,17 @@ function realDate(value: unknown): Date | undefined {
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // Final public routes only. Retired paths (/portfolio, /blog, /process,
-  // /growth-readiness, /assessment, /reviews, /before-after, /pricing, /faq) redirect and are deliberately absent;
+  // /growth-readiness, /assessment, /reviews, /before-after, /faq) redirect and are deliberately absent;
   // /growth-review/received is a noindex confirmation state and is absent too.
   const staticRoutes = [
     { route: '', priority: 1, changeFrequency: 'weekly' as const },
 
     { route: '/services', priority: 0.9, changeFrequency: 'monthly' as const },
+
+    { route: PRICING_PATH, priority: 0.9, changeFrequency: 'monthly' as const },
+
+    // Package pages join the sitemap when they are built (published in lib/pricing/packages).
+    ...PACKAGES.flatMap((pkg) => publishedPath(pkg) ?? []).map((route) => ({ route, priority: 0.88, changeFrequency: 'monthly' as const })),
 
     { route: '/work', priority: 0.88, changeFrequency: 'monthly' as const },
 
