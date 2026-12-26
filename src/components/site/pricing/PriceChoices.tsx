@@ -3,7 +3,7 @@ import { PRICING_RULES, PRICING_SETTINGS, caseStudyPrice, caseStudyTransition, m
 import styles from './pricing.module.css'
 
 /** "$770 a month" with the period set smaller. The text stays whole for screen readers and search. */
-function Amount({ value }: { value: string }) {
+export function Amount({ value }: { value: string }) {
   const [amount, ...rest] = value.split(' ')
   return (
     <span className={styles.amount}>

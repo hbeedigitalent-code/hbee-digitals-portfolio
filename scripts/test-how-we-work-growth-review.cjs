@@ -114,6 +114,10 @@ assert.ok(!/Digital Systems(?! & Analytics)/.test(both), 'Digital Systems is alw
 assert.ok(!('GROWTH_CONDITIONS' in HOW) && !('CONDITIONS_INTRO' in HOW), 'The condition model is removed from How We Work')
 assert.ok(!/\b(Clarity|Confidence|Capacity)\b/.test(howCopy), 'No Clarity/Confidence/Capacity conditions on How We Work')
 assert.ok(!/growth conditions|six key areas/i.test(howCopy), 'No "six growth conditions / key areas we assess" framing')
+// 2027 homepage (owner approved, guide chapter 2): the homepage's own conditions section moved here whole. The page's process and
+// capability copy above stays as it was, and there is one source for the conditions.
+assert.equal((howPage.match(/<HomeConditions \/>/g) || []).length, 1, 'The six conditions section moved here from the homepage')
+assert.ok(!/HomeConditions/.test(read('src/app/(site)/page.tsx')), 'and left the homepage')
 assert.equal(HOW.ISOLATED_INTRO.headline, 'Why isolated fixes fail')
 assert.equal(HOW.ISOLATED_EXAMPLES.length, 6, 'Six isolated-fix examples')
 

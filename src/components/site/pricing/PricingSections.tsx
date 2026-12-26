@@ -1,12 +1,12 @@
 import { cn } from '@/lib/cn'
-import { PACKAGES, PAYMENT_TERMS, PRICING_RULES, caseStudyTransition, getPackage, publishedPath, type PricingPackage } from '@/lib/pricing/packages'
+import { PACKAGES, PAYMENT_TERMS, PRICING_RULES, caseStudyTransition, getPackage, type PricingPackage } from '@/lib/pricing/packages'
 import { SiteReveal } from '../motion/SiteReveal'
 import { SiteLinkArrow } from '../primitives/SiteButton'
 import { SiteGrid } from '../primitives/SiteContainer'
 import { SiteActionArrow } from '../primitives/SiteIcons'
 import { SiteSection } from '../primitives/SiteSection'
 import { SiteDisplayHeading, SiteLede } from '../primitives/SiteTypography'
-import { CAPABILITIES } from '../navigation'
+import { packageLink } from './package-link'
 import { PriceChoices } from './PriceChoices'
 import { PricingActions } from './PricingParts'
 import { CARDS, CASE_STUDY, EVERY_PROJECT, HERO, HOW, PROBLEM_ORDER } from './pricing-content'
@@ -51,16 +51,12 @@ export function PricingHero() {
 
 /** A package's own page when it exists; until then, its service page. */
 function CardLink({ pkg }: { pkg: PricingPackage }) {
-  const page = publishedPath(pkg)
-  if (page) {
-    return (
-      <SiteLinkArrow href={page} className={styles.cardLink}>
-        {CARDS.detailsLink}<span className="sr-only"> in the {pkg.name}</span>
-      </SiteLinkArrow>
-    )
-  }
-  const service = pkg.services.length <= 2 ? CAPABILITIES.find((c) => c.href === `/services/${pkg.services[0]}`) : undefined
-  return <SiteLinkArrow href={service?.href ?? '/services'} className={styles.cardLink}>See {service?.label ?? 'all services'}</SiteLinkArrow>
+  const { href, label, ownPage } = packageLink(pkg)
+  return (
+    <SiteLinkArrow href={href} className={styles.cardLink}>
+      {label}{ownPage && <span className="sr-only"> in the {pkg.name}</span>}
+    </SiteLinkArrow>
+  )
 }
 
 function PackageCard({ pkg, caption, summary, lead }: { pkg: PricingPackage; caption?: string; summary?: string; lead?: boolean }) {

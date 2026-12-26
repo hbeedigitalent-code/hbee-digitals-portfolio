@@ -127,7 +127,8 @@ assert.match(fcss, /--signature-inset: max\(0px, 5\.5rem - max\(var\(--hb-gutter
 const still = fcss.slice(fcss.indexOf('(prefers-reduced-motion: reduce)'))
 assert.match(still, /\.crestLayer, \.mark, \.word::after \{ animation: none; \}/); assert.match(still, /\.lean \{ transform: none; transition: none; \}/)
 const hidden = loadTs('src/components/site/layout/footer-cta.ts').footerBookingHidden
-for (const p of ['/book-a-call', '/contact', '/contact/', '/services', '/services/digital-systems', '/growth-review/received']) assert.equal(hidden(p), true, p)
-for (const p of ['/', null, '/about', '/work', '/insights/a', '/growth-review', '/services-x', '/privacy']) assert.equal(hidden(p), false, String(p))
+// The homepage closes with its own booking button since the 2027 refinement.
+for (const p of ['/', '/book-a-call', '/contact', '/contact/', '/services', '/services/digital-systems', '/growth-review/received']) assert.equal(hidden(p), true, p)
+for (const p of [null, '/about', '/work', '/insights/a', '/growth-review', '/services-x', '/privacy']) assert.equal(hidden(p), false, String(p))
 
 console.log('PASS: motion scenes foundation + Growth System rail + Problem field + footer motion')

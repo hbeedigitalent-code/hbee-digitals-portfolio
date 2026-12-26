@@ -13,7 +13,7 @@
 import { supabase } from '@/lib/supabase'
 import { portfolioCreativeEnabled } from '@/lib/portfolio-creative'
 import { testimonialQuote, type ProofQuote } from '@/lib/testimonials'
-import { isFeatureEligible, isPublishedByDate } from './insight-publication'
+import { isPublishedByDate } from './insight-publication'
 export type { ProofQuote } from '@/lib/testimonials'
 
 /**
@@ -171,25 +171,22 @@ export interface InsightCard {
   image?: { src: string; alt: string }
 }
 
-const INSIGHT_FIELDS = 'id, title, slug, excerpt, featured_image, featured_image_alt, tags, read_time, published_at, is_featured'
+const INSIGHT_FIELDS = 'id, title, slug, excerpt, featured_image, featured_image_alt, tags, read_time, published_at'
 
-export async function getHomepageInsights(limit = 3): Promise<InsightCard[]> {
+/** The chosen articles, in the given order. One that is missing, unpublished or dated in the future is left out. */
+export async function getInsightsBySlug(slugs: string[]): Promise<InsightCard[]> {
   try {
     const { data, error } = await supabase
       .from('blog_posts')
       .select(INSIGHT_FIELDS)
       .eq('status', 'published')
-      .eq('is_featured', true)
-      .order('published_at', { ascending: false })
-      .limit(limit + 3)
+      .in('slug', slugs)
     if (error || !data) return []
 
-    // Same public rule as /insights: a future-dated row stays hidden, and a seasonal
-    // article past its editorial feature window no longer leads the homepage.
+    // Same public rule as /insights: a future-dated row stays hidden.
     const now = new Date()
     return (data as Row[])
-      .filter((row) => row.is_featured === true)
-      .filter((row) => isPublishedByDate(row, now) && isFeatureEligible(text(row.slug) ?? '', now))
+      .filter((row) => isPublishedByDate(row, now))
       .map((row): InsightCard | null => {
         const slug = text(row.slug)
         const title = text(row.title)
@@ -208,7 +205,7 @@ export async function getHomepageInsights(limit = 3): Promise<InsightCard[]> {
         }
       })
       .filter((p): p is InsightCard => p !== null)
-      .slice(0, limit)
+      .sort((a, b) => slugs.indexOf(a.slug) - slugs.indexOf(b.slug))
   } catch {
     return []
   }

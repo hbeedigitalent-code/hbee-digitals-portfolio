@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import { pageMetadata } from '@/lib/site/seo'
 import { pageJsonLd } from '@/lib/site/page-schema'
 
+import { HomeConditions } from '@/components/site/home/HomeConditions'
 import {
   ClientPortalSection,
   GrowthProcess,
@@ -44,6 +45,7 @@ export default function HowWeWorkPage() {
       <IsolatedFixes />
       <GrowthProcess />
       <ProcessCapabilities />
+      <HomeConditions />
       <WorkingTogether />
       <ClientPortalSection />
       <HowWeWorkQuestions />

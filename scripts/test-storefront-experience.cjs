@@ -150,8 +150,9 @@ assert.match(layout, /<SiteScrollToTop \/>/); assert.ok(!fs.readFileSync(path.jo
 const homeData = fs.readFileSync(path.join(root, 'src/lib/site/home-data.ts'), 'utf8')
 assert.ok(homeData.includes(".eq('featured', true)"), 'Homepage work query requires explicit featuring')
 assert.ok(homeData.includes('.filter((row) => row.featured === true)'), 'Homepage work defensively excludes unfeatured rows')
-assert.ok(homeData.includes(".eq('is_featured', true)"), 'Homepage insight query requires editorial featuring')
-assert.ok(homeData.includes('.filter((row) => row.is_featured === true)'), 'Homepage insights defensively exclude unfeatured rows')
+// 2027 homepage (owner approved): three named evergreen articles instead of whatever is featured, still published ones only.
+assert.ok(homeData.includes(".eq('status', 'published')") && homeData.includes(".in('slug', slugs)"), 'Homepage articles are chosen by name and must be published')
+assert.ok(homeData.includes('.filter((row) => isPublishedByDate(row, now))'), 'Homepage articles defensively exclude future-dated rows')
 assert.ok(!/row\.metric_(?:value|label)/.test(homeData), 'Homepage work does not publish unverified CMS metrics')
 const blogEditor = fs.readFileSync(path.join(root, 'src/components/admin/BlogPostEditor.tsx'), 'utf8')
 assert.ok(blogEditor.includes('https://hbeedigitals.com/growth-review'))

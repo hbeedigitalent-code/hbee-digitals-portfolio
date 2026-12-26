@@ -45,7 +45,6 @@ export const PROBLEM_ORDER: PackageSlug[] = [
 
 export const CARDS = {
   headline: 'Pick the step that fits',
-  detailsLink: 'See what’s included',
   /** The three main choices, with their approved captions and one-line summaries. The other three follow. */
   main: [
     { slug: 'store-fix-plan', caption: 'Know what to fix', summary: 'Up to 10 fixes, in order' },
