@@ -1,16 +1,16 @@
 /**
  * Public-site navigation.
  *
- * Final public routes: /services, /work, /how-we-work, /insights, /about,
- * /contact, with /growth-review as the primary call to action. The legacy
+ * Top menu: Services, Pricing, Work, Insights, About and the booking button.
+ * How We Work, Contact and Client Portal live in the footer. The legacy
  * /portfolio, /blog, /process, /growth-readiness and /assessment routes
- * redirect to these (next.config.js).
+ * redirect to the current ones (next.config.js).
  *
  * Client Portal points at the existing /client-login, which hands off to
  * /client-portal.
  */
 
-import { BOOK_CALL_LABEL } from '../../lib/site/booking'
+import { COMPANY } from '../../lib/site/company'
 import { INSIGHT_CAPABILITIES, insightCapabilityHref } from '../../lib/site/insight-capabilities'
 import { BOOK_CALL_HREF } from '../../lib/site/routes'
 import { SERVICE_GROUPS } from './services/services-content'
@@ -20,13 +20,19 @@ export interface SiteLink {
   href: string
 }
 
+/**
+ * /pricing is built in Stage 4; until then next.config.js still redirects it to /services. Set this to true together with
+ * the new page and the removal of that redirect: Pricing then appears in the top menu and the footer.
+ */
+export const PRICING_PUBLISHED = false
+const PRICING: SiteLink[] = PRICING_PUBLISHED ? [{ label: 'Pricing', href: '/pricing' }] : []
+
 export const PRIMARY_NAV: SiteLink[] = [
   { label: 'Services', href: '/services' },
+  ...PRICING,
   { label: 'Work', href: '/work' },
-  { label: 'How We Work', href: '/how-we-work' },
   { label: 'Insights', href: '/insights' },
   { label: 'About', href: '/about' },
-    { label: 'Contact', href: '/contact' },
 ]
 
 export const UTILITY_NAV: SiteLink = { label: 'Client Portal', href: '/client-login' }
@@ -49,7 +55,16 @@ function caseStudiesEnabled() {
 }
 const CASE_STUDIES_ENABLED = caseStudiesEnabled()
 
+/** The Growth Review action used inside pages and menus. */
 export const PRIMARY_CTA: SiteLink = { label: 'Start Growth Review', href: '/growth-review' }
+
+/** The header's one button, and the footer's booking row. */
+export const HEADER_CTA: SiteLink = { label: 'Book a free call', href: BOOK_CALL_HREF }
+export const FOOTER_BOOKING = {
+  lead: 'Bring your store link. We’ll tell you what we’d fix first.',
+  label: 'Book a free 30-minute call',
+  href: BOOK_CALL_HREF,
+} as const
 
 /* ── Mega-menus ──────────────────────────────────────────────────
    ONE navigation system, DIFFERENT content depths. Every primary item opens
@@ -70,7 +85,7 @@ export interface NavMenuColumn {
   /**
    * stack  name + description, one per row        (Services)
    * grid   names only, two per row                (Work, Insight topics)
-   * steps  numbered sequence across the panel     (How We Work)
+   * steps  numbered sequence across the panel
    * list   names only, one per row                (About, Latest)
    */
   layout: 'stack' | 'grid' | 'steps' | 'list'
@@ -167,24 +182,6 @@ export const NAV_MENUS: Record<string, NavMenu> = {
       text: 'Explore how Hbee approaches real business problems, from the first constraint to measurable progress.',
     },
   },
-  '/how-we-work': {
-    depth: 'compact',
-    columns: [
-      {
-        title: 'How Hbee works',
-        layout: 'steps',
-        links: [
-          { label: 'Assess', href: '/how-we-work#assess', description: 'Understand the business and current constraints.' },
-          { label: 'Prioritize', href: '/how-we-work#prioritize', description: 'Identify what deserves attention first.' },
-          { label: 'Build', href: '/how-we-work#build', description: 'Create the required systems, experiences or assets.' },
-          { label: 'Activate', href: '/how-we-work#activate', description: 'Put the work into motion.' },
-          { label: 'Optimize', href: '/how-we-work#optimize', description: 'Measure, learn and improve.' },
-        ],
-      },
-    ],
-    overview: { label: 'Explore How We Work', href: '/how-we-work' },
-    aside: { emphasis: 'quiet', text: 'We start with the business, not the service.' },
-  },
   '/insights': {
     depth: 'medium',
     columns: [
@@ -225,7 +222,7 @@ export const NAV_MENUS: Record<string, NavMenu> = {
   },
 }
 
-/** Footer links follow the approved six-capability system and its group order. */
+/** The six capabilities in their approved group order. */
 export const CAPABILITIES: SiteLink[] = SERVICE_GROUPS.flatMap((group) =>
   group.capabilities.map((capability) => ({ label: capability.name, href: `/services/${capability.slug}` })),
 )
@@ -235,16 +232,29 @@ export interface FooterColumn {
   links: SiteLink[]
 }
 
+/** Short service names, in the approved footer order. */
 export const FOOTER_COLUMNS: FooterColumn[] = [
-  // Contact lives under "Work with us" in the footer; the header keeps it in PRIMARY_NAV.
-  { title: 'Explore', links: PRIMARY_NAV.filter((link) => link.href !== '/contact') },
   {
-    title: 'Capabilities',
-    links: CAPABILITIES,
+    title: 'Services',
+    links: [
+      { label: 'Website & Conversion', href: '/services/commerce-experience' },
+      { label: 'Traffic & Visibility', href: '/services/discovery-traffic' },
+      { label: 'Systems & Analytics', href: '/services/digital-systems' },
+      { label: 'Creative & UGC', href: '/services/creative-ugc' },
+      { label: 'Retention', href: '/services/retention-growth' },
+      { label: 'Brand & Positioning', href: '/services/brand-positioning' },
+    ],
   },
   {
-    title: 'Work with us',
-    links: [PRIMARY_CTA, { label: BOOK_CALL_LABEL, href: BOOK_CALL_HREF }, { label: 'Contact', href: '/contact' }, UTILITY_NAV],
+    title: 'Company',
+    links: [
+      ...PRICING,
+      { label: 'Work', href: '/work' },
+      { label: 'How We Work', href: '/how-we-work' },
+      { label: 'Insights', href: '/insights' },
+      { label: 'About', href: '/about' },
+      { label: 'Contact', href: '/contact' },
+    ],
   },
 ]
 
@@ -254,5 +264,5 @@ export const LEGAL_LINKS: SiteLink[] = [
   { label: 'Cookies', href: '/cookies' },
 ]
 
-/** Existing public contact address (as published in the site's Organization JSON-LD). */
-export const CONTACT_EMAIL = 'contact@hbeedigitals.com'
+/** The public contact address (one source: lib/site/company). */
+export const CONTACT_EMAIL = COMPANY.email

@@ -3,6 +3,8 @@ import { SiteContainer } from '../primitives/SiteContainer'
 import { SiteSection } from '../primitives/SiteSection'
 import { SiteDisplayHeading, SiteEyebrow, SiteLede } from '../primitives/SiteTypography'
 
+import type { ReactNode } from 'react'
+
 export interface LegalSection {
   title: string
   body: string
@@ -11,6 +13,8 @@ export interface LegalSection {
 interface LegalDocumentProps {
   title: string
   intro: string
+  /** Who the document is with: shown at the top, before the sections. */
+  notice?: ReactNode
   sections: LegalSection[]
   closing: { title: string; body: string; href: string; cta: string }
 }
@@ -20,7 +24,7 @@ interface LegalDocumentProps {
  * legal copy, unchanged, inside the public site surface. Content comes from
  * the page files; this component only lays it out.
  */
-export function LegalDocument({ title, intro, sections, closing }: LegalDocumentProps) {
+export function LegalDocument({ title, intro, notice, sections, closing }: LegalDocumentProps) {
   return (
     <SiteSection tone="cloud" aria-labelledby="legal-title">
       <SiteContainer>
@@ -30,6 +34,7 @@ export function LegalDocument({ title, intro, sections, closing }: LegalDocument
             {title}
           </SiteDisplayHeading>
           <SiteLede className="mt-6">{intro}</SiteLede>
+          {notice && <p className="mt-6 border-l-[3px] border-hb-blue pl-4 text-base leading-7 text-hb-fg-body">{notice}</p>}
 
           <div className="mt-12 space-y-5">
             {sections.map((section) => (

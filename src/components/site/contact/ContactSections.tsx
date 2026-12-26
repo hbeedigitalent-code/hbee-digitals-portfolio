@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import { BOOK_CALL_LABEL } from '@/lib/site/booking'
+import { COMPANY, COMPANY_COPY } from '@/lib/site/company'
 import { BOOK_CALL_HREF } from '@/lib/site/routes'
 import { BarChart3, LayoutGrid, MessagesSquare, UserRound } from 'lucide-react'
 import { configuredReplyTo } from '@/lib/emails/layout'
@@ -70,6 +71,16 @@ export function ContactIntro() {
             <ContactForm supportEmail={support} />
           </div>
         </div>
+
+        <p className={`col-span-4 md:col-span-8 lg:col-span-12 ${styles.company}`}>
+          <strong>Company details.</strong> {COMPANY.legalName}, {COMPANY.registrationNumber}. Email:{' '}
+          <a href={`mailto:${COMPANY.email}`}>{COMPANY.email}</a>. WhatsApp:{' '}
+          <a href={COMPANY.whatsapp.href} target="_blank" rel="noopener noreferrer">
+            {COMPANY.whatsapp.display}
+            <span className="sr-only"> (opens in a new tab)</span>
+          </a>
+          . {COMPANY_COPY.replyTime}
+        </p>
       </SiteGrid>
     </SiteSection>
   )

@@ -114,11 +114,9 @@ const read = (f) => fs.readFileSync(path.join(root, f), 'utf8')
 
   // CTA -> footer separation: a deeper surface, an edge, a signal, more air; still night-toned.
   const footerCss = read('src/components/site/layout/site-footer.module.css')
-  assert.match(footerCss, /\.motion \{ --crest-navy: #030a15/, 'footer surface is deeper than the CTA Night (#061426)')
-  assert.match(footerCss, /\.footer \{[^}]*linear-gradient\(180deg, var\(--crest-navy\)/, 'the footer starts from the crest navy: no seam')
-  assert.match(footerCss, /\.crestNavy \{[^}]*stroke: var\(--hb-electric\)/, 'the crest carries the electric top edge (Phase 1 replaces the footer border line)')
-  assert.match(footerCss, /\.footer::before \{[^}]*background: var\(--hb-orange\)/, 'one orange signal on the divider')
-  assert.match(footerCss, /padding-block: clamp\(3\.75rem/, 'more air above the footer content')
+  assert.match(footerCss, /\.footer \{[^}]*background: var\(--hb-deep-blue\)/, 'the footer is the brand deep blue, distinct from the CTA Night (#061426)')
+  assert.match(footerCss, /\.crestBlue \{ fill: var\(--hb-deep-blue\)/, 'the edge starts from the footer colour: no seam')
+  assert.match(footerCss, /\.crestOrange \{ fill: var\(--hb-orange\)/, 'the top edge is orange')
   assert.match(read('src/components/site/layout/SiteFooter.tsx'), /data-tone="night"/)
 
   console.log('PASS: Phase H3 - motion families are gated, one-shot, compositor-only and mobile-reduced; headlines reveal by line; sequences ordered; final CTA visual held until reveal; CTA/footer separated.')

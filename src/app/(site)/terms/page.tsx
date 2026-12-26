@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 
 import { LegalDocument } from '@/components/site/legal/LegalDocument'
+import { COMPANY_COPY } from '@/lib/site/company'
 import { pageMetadata } from '@/lib/site/seo'
 
 export const metadata: Metadata = pageMetadata({
@@ -49,6 +50,7 @@ export default function TermsPage() {
     <LegalDocument
       title="Terms of Service"
       intro="These terms explain how our services, projects, payments, and responsibilities are handled."
+      notice={COMPANY_COPY.terms}
       sections={sections}
       closing={{ title: "Need clarification?", body: "Contact us before starting a project if you need any part of these terms explained.", href: "/contact", cta: "Contact Us" }}
     />

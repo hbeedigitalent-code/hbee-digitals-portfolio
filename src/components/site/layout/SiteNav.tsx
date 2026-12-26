@@ -4,7 +4,8 @@ import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useCallback, useEffect, useId, useRef, useState, type CSSProperties } from 'react'
 import { cn } from '@/lib/cn'
-import { NAV_MENUS, PRIMARY_CTA, PRIMARY_NAV, UTILITY_NAV, isNavActive, type NavMenu, type SiteLink } from '../navigation'
+import { BookingCta } from '../booking/BookingCta'
+import { HEADER_CTA, NAV_MENUS, PRIMARY_NAV, isNavActive, type NavMenu, type SiteLink } from '../navigation'
 import { SiteButton } from '../primitives/SiteButton'
 import { SiteArrow, SiteChevron } from '../primitives/SiteIcons'
 import { useReducedMotion } from '../motion/useReducedMotion'
@@ -17,7 +18,7 @@ const CLOSE_MS = 260
 const isActive = isNavActive
 
 /**
- * Desktop (≥1024px): inline primary nav · Client Portal utility · conversion CTA.
+ * Desktop (≥1024px): inline primary nav · booking CTA.
  * Below 1024px: CTA stays visible from ≥640px; everything else moves into a
  * full-height disclosure panel. Escape closes and returns focus to the toggle;
  * the panel closes on navigation; page scroll is locked while open.
@@ -111,15 +112,11 @@ export function SiteNav() {
       <SiteDesktopNav pathname={pathname} />
 
       <div className="flex shrink-0 items-center gap-2 lg:gap-5 lg:max-[1279px]:gap-3 lg:max-[1151px]:gap-2">
-        <Link
-          href={UTILITY_NAV.href}
-          className="hidden min-h-[44px] items-center whitespace-nowrap text-[0.875rem] font-medium text-hb-fg-body hover:text-hb-fg lg:inline-flex"
-        >
-          {UTILITY_NAV.label}
-        </Link>
-        <SiteButton href={PRIMARY_CTA.href} variant="conversion" className="hidden sm:inline-flex lg:max-[1279px]:px-4">
-          {PRIMARY_CTA.label}
-        </SiteButton>
+        <BookingCta location="header">
+          <SiteButton href={HEADER_CTA.href} variant="conversion" className="hidden sm:inline-flex lg:max-[1279px]:px-4">
+            {HEADER_CTA.label}
+          </SiteButton>
+        </BookingCta>
         <button
           ref={toggleRef}
           type="button"
@@ -183,16 +180,13 @@ export function SiteNav() {
               })}
             </ul>
             <div className="mt-auto flex flex-col gap-3 pt-10">
-              {/* FOCUS: the conversion CTA lands after the links; Client Portal follows. */}
+              {/* FOCUS: the booking CTA lands after the links. */}
               <div className={cn(styles.item, styles.focus)} style={{ '--i': PRIMARY_NAV.length + 1 } as CSSProperties}>
-                <SiteButton href={PRIMARY_CTA.href} variant="conversion" size="lg" arrow className="w-full">
-                  {PRIMARY_CTA.label}
-                </SiteButton>
-              </div>
-              <div className={styles.item} style={{ '--i': PRIMARY_NAV.length + 2 } as CSSProperties}>
-                <SiteButton href={UTILITY_NAV.href} variant="secondary" size="lg" className="w-full">
-                  {UTILITY_NAV.label}
-                </SiteButton>
+                <BookingCta location="mobile_menu">
+                  <SiteButton href={HEADER_CTA.href} variant="conversion" size="lg" arrow className="w-full">
+                    {HEADER_CTA.label}
+                  </SiteButton>
+                </BookingCta>
               </div>
             </div>
           </nav>

@@ -1,73 +1,70 @@
-/* The Growth Review CTA above and this footer are both dark. The footer is the closing layer, so it is a step DEEPER
-   than the CTA's Night, lit by a thin electric edge along its top, with more air above its content and one orange
-   Signal on the divider. Still the Hbee navy family; no new colours beyond a darker navy. */
+/* The approved footer: the brand's deep blue under an orange wave. Text uses the Night tone's light roles; only the
+   background differs. Everything decorative lives in .decor, behind .content. */
 .footer {
+  --mark: clamp(21rem, 43vw, 38rem);
+  --signature-inset: 0px;
+  --signature: calc(min(100vw - 2 * var(--hb-gutter), var(--hb-container)) - var(--signature-inset));
   position: relative;
-  isolation: isolate;
-  overflow: hidden;
-  padding-block: clamp(3.75rem, 6vw, 5.5rem) 1.5rem;
-  background: linear-gradient(180deg, var(--crest-navy) 0%, #04101f 40%, #030b17 100%);
+  z-index: 2;
+  padding-block: clamp(1.5rem, 3vw, 2.5rem) calc(var(--signature) * 0.177 + clamp(2rem, 4vw, 3.5rem));
+  background: var(--hb-deep-blue) linear-gradient(180deg, transparent 30%, rgba(6, 20, 38, 0.38) 100%);
 }
-/* Signal on the divider, aligned with the page content edge (same maths as .hb-container). */
-.footer::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: max(var(--hb-gutter), calc((100% - var(--hb-container)) / 2));
-  width: 4.5rem;
-  height: 3px;
-  border-radius: 0 999px 999px 0;
-  background: var(--hb-orange);
-  z-index: 1;
+.content { position: relative; }
+
+/* ── Decoration ─────────────────────────────────────────────────────────────────────────────────────────────────
+   Three parts sharing one slow rhythm. Transform and opacity only. Scroll movement reads --hb-p from the shared scene
+   controller; the ambient loops pause whenever the scene is not near the screen; reduced motion shows the resting state. */
+.decor, .backdrop { position: absolute; inset: 0; pointer-events: none; }
+
+/* The wave rises only into the bottom padding of the section above. Its front layer is the footer's own colour. */
+.crest { position: absolute; left: 0; bottom: calc(100% - 1px); width: 100%; height: clamp(44px, 6.5vw, 100px); overflow: hidden; }
+.crestLayer { position: absolute; left: 0; bottom: 0; display: block; width: max(200%, 72rem); max-width: none; height: 100%; transform-origin: 0 100%; animation: crestDrift 44s linear infinite; }
+.crestBack { animation-duration: 70s; animation-direction: reverse; }
+.crestSwell { fill: var(--hb-electric); fill-opacity: 0.4; }
+.crestOrange { fill: var(--hb-orange); }
+.crestBlue { fill: var(--hb-deep-blue); }
+@keyframes crestDrift { to { transform: translate3d(-50%, 0, 0); } }
+
+/* The watermark: scroll parallax (outer), pointer lean (middle), float (image). A soft light sits behind it. */
+.stage { position: absolute; inset: 0; overflow: hidden; }
+.watermark { position: absolute; top: calc((100% - var(--signature) * 0.177 - 3rem) / 2); right: max(-3rem, calc((100% - var(--hb-container)) / 2 - 3rem)); width: var(--mark); aspect-ratio: 473 / 450; margin-top: calc(var(--mark) * -0.476); transform: translate3d(0, calc((1 - var(--hb-p, 1)) * 9rem), 0) scale(calc(0.92 + 0.08 * var(--hb-p, 1))); }
+.watermark::before { content: ''; position: absolute; inset: -4%; background: radial-gradient(closest-side, rgba(29, 110, 255, 0.3), transparent); }
+.lean { position: relative; transform: translate3d(calc(var(--lean-x, 0) * 14px), calc(var(--lean-y, 0) * 10px), 0); transition: transform 1.4s var(--hb-ease); }
+.mark { display: block; width: 100%; height: auto; opacity: 0.075; animation: markFloat 11s var(--hb-ease-in-out) infinite alternate; }
+@keyframes markFloat { from { transform: translate3d(0, -10px, 0) rotate(-1.2deg); } to { transform: translate3d(0, 12px, 0) rotate(1.2deg); } }
+
+/* The signature: the wordmark's own shapes, two words rising one after the other, then a slow light passing through. */
+.signature { position: absolute; bottom: clamp(1rem, 2vw, 1.75rem); left: calc((100% - min(100% - 2 * var(--hb-gutter), var(--hb-container))) / 2); width: calc(min(100% - 2 * var(--hb-gutter), var(--hb-container)) - var(--signature-inset)); aspect-ratio: 1459 / 258; overflow: hidden; }
+.word { --k: clamp(0, var(--hb-p, 1) * 1.5, 1); position: absolute; inset: 0; overflow: hidden; clip-path: inset(0 54.6% 0 0); background: rgba(207, 224, 255, 0.16); -webkit-mask: url('/brand/hbee-wordmark-mask.webp') 0 0 / 100% 100% no-repeat; mask: url('/brand/hbee-wordmark-mask.webp') 0 0 / 100% 100% no-repeat; opacity: var(--k); transform: translate3d(0, calc((1 - var(--k)) * 55%), 0); }
+.word + .word { --k: clamp(0, var(--hb-p, 1) * 1.5 - 0.5, 1); clip-path: inset(0 0 0 45.4%); }
+.word::after { content: ''; position: absolute; inset: 0; width: 45%; background: linear-gradient(90deg, transparent, rgba(207, 224, 255, 0.14) 30%, rgba(252, 93, 28, 0.42) 58%, transparent); transform: translate3d(-110%, 0, 0); animation: signatureLight 16s var(--hb-ease-in-out) infinite; }
+@keyframes signatureLight { 0%, 25% { transform: translate3d(-110%, 0, 0); } 75%, 100% { transform: translate3d(235%, 0, 0); } }
+
+.decor :global([data-scene]):not([data-scene-active]) *, .signature:not([data-scene-active]) .word::after { animation-play-state: paused; }
+
+/* Phones: the mark sits off the edge, and the signature leaves room for the fixed back-to-top button. */
+@media (max-width: 767px) {
+  .footer { --signature-inset: 3.5rem; }
+  .watermark { top: 44%; right: -8rem; }
 }
 
-/* ── The crest: the surface that carries the page into the footer ───────────────────────────────────────────────
-   FooterMotion wraps the crest and the footer. The crest sits in a zero-height holder directly above the footer and rises
-   into the section before it (overlapping only that section's bottom padding). Its front layer is the footer's own navy, so
-   it joins the footer with no seam, and the footer no longer needs a border line: the crest's electric edge is the top light.
-   Motion is transform-only (a one-period drift of the 800-unit pattern, so the loop has no seam) and is context aware:
-   data-crest="full" (homepage), "calm" (marketing/editorial: slower), "static" (legal/utility). It pauses while the footer
-   is well off-screen (data-offscreen) and is completely still under reduced motion. */
-.motion { --crest-navy: #030a15; --crest-h: clamp(44px, 6.5vw, 96px); display: block; }
-.scene { display: block; }
-.crestHolder { position: relative; height: 0; z-index: 2; pointer-events: none; }
-.crest { position: absolute; left: 0; bottom: -1px; width: 100%; height: var(--crest-h); display: block; overflow: hidden; }
-.crestLayer { will-change: auto; }
-.crestBlue { fill: var(--hb-electric); fill-opacity: 0.2; stroke: var(--hb-electric); stroke-opacity: 0.45; stroke-width: 1; }
-.crestNavy { fill: var(--crest-navy); stroke: var(--hb-electric); stroke-opacity: 0.6; stroke-width: 1.25; }
-@media (prefers-reduced-motion: no-preference) {
-  .motion[data-crest='full'] .crestBack { animation: crestDrift 90s linear infinite; }
-  .motion[data-crest='full'] .crestFront { animation: crestDrift 140s linear infinite; }
-  .motion[data-crest='calm'] .crestBack { animation: crestDrift 200s linear infinite; }
-  .motion[data-crest='calm'] .crestFront { animation: crestDrift 310s linear infinite; }
-  .motion[data-offscreen] .crestLayer { animation-play-state: paused; }
-  .motion[data-crest='full'][data-scene-active] .crest { will-change: transform, opacity; }
-}
-@keyframes crestDrift { to { transform: translateX(-800px); } }
+.booking { display: flex; flex-direction: column; align-items: flex-start; gap: 1.25rem; padding-bottom: 2rem; margin-bottom: 2rem; border-bottom: 1px solid var(--hb-border); }
+.booking p { max-width: 34rem; font-family: var(--hb-font-display); font-size: var(--hb-text-h3); font-weight: 700; line-height: 1.25; letter-spacing: -0.025em; color: var(--hb-fg); }
 
-/* Homepage footer entrance (scroll-linked, reversible): driven by the scene's progress through --k. Only inside a scene, so
-   every other route renders these elements at rest. Small translate, a hint of scale, opacity floored so nothing vanishes. */
-:global([data-scene]) .rise {
-  opacity: calc(0.25 + 0.75 * var(--k, 1));
-  transform: translate(
-      calc(var(--lx, 0px) * (1 - var(--k, 1)) * var(--footer-lateral, 1)),
-      calc(18px * (1 - var(--k, 1)) * var(--hb-scene-travel, 1))
-    )
-    scale(calc(1 - 0.015 * (1 - var(--k, 1))));
-}
-:global([data-scene]) .crest { opacity: var(--k, 1); transform: translateY(calc(14px * (1 - var(--k, 1)) * var(--hb-scene-travel, 1))); }
-@media (max-width: 767px) { .motion { --footer-lateral: 0; --crest-h: 40px; } }
+.booking a { flex: none; }
+
 .top { display: grid; gap: 2rem; }
-.brand { display: flex; flex-direction: column; align-items: flex-start; gap: 1.25rem; min-width: 0; }
-.brand p { max-width: 22rem; font-size: 0.9375rem; line-height: 1.6; }
-.contact { font-size: 0.875rem; color: var(--hb-link); overflow-wrap: anywhere; transition: color 180ms ease; }
-.contact:hover, .contact:focus-visible { color: var(--hb-fg); }
-.newsletter { min-width: 0; border-top: 1px solid var(--hb-border); padding-top: 1.5rem; }
-.eyebrow { display: flex; align-items: center; gap: 0.625rem; font-size: 0.6875rem; font-weight: 600; line-height: 1.4; letter-spacing: 0.14em; text-transform: uppercase; color: var(--hb-fg-body); }
-.eyebrow span { width: 0.5rem; height: 0.5rem; border-radius: 50%; background: var(--hb-orange); }
-.newsletter h2 { margin-top: 1rem; font-family: var(--hb-font-display); font-size: clamp(1.375rem, 1rem + 0.6vw, 1.75rem); font-weight: 700; line-height: 1.2; letter-spacing: -0.025em; color: var(--hb-fg); }
-.newsletter > p:not(.eyebrow) { margin-top: 1rem; font-size: 0.875rem; line-height: 1.6; }
-.newsletter .comingSoon { color: var(--hb-fg-muted); }
+.brand { display: flex; flex-direction: column; align-items: flex-start; gap: 1rem; min-width: 0; }
+.brand > p { max-width: 22rem; font-size: 0.9375rem; line-height: 1.6; }
+.contacts { list-style: none; }
+.contacts .link { overflow-wrap: anywhere; }
+.social { display: flex; flex-wrap: wrap; gap: 0 1.25rem; list-style: none; }
+.title { font-family: var(--hb-font-display); font-size: 1rem; font-weight: 700; line-height: 1.4; letter-spacing: -0.01em; color: var(--hb-fg); }
+
+.link { display: inline-flex; align-items: center; min-width: 44px; min-height: 44px; font-size: 0.875rem; line-height: 1.4; color: var(--hb-fg-body); transition: color 180ms ease; }
+.link:hover, .link:focus-visible { color: var(--hb-fg); }
+.links { list-style: none; }
+
 .desktopNav { display: none; }
 .mobileNav details { border-block-start: 1px solid var(--hb-border); }
 .mobileNav details:last-child { border-block-end: 1px solid var(--hb-border); }
@@ -75,36 +72,34 @@
 .mobileNav summary::-webkit-details-marker { display: none; }
 .mobileNav summary svg { transition: transform 180ms ease; }
 .mobileNav details[open] summary svg { transform: rotate(180deg); }
-.mobileNav .links { padding-block: 0 1rem; }
-.links { display: grid; gap: 0.125rem; margin-top: 0.75rem; list-style: none; }
-.link { display: inline-flex; align-items: center; min-height: 2.5rem; font-size: 0.875rem; line-height: 1.4; color: var(--hb-fg-body); transition: color 180ms ease; }
-.link:hover, .link:focus-visible { color: var(--hb-fg); }
-.wordmark { margin-top: clamp(1.25rem, 2vw, 2rem); width: 100%; text-align: center; font-family: var(--hb-font-display); font-size: clamp(2rem, 11vw, 10rem); font-weight: 700; font-style: normal; line-height: 1.15; letter-spacing: -0.045em; color: var(--hb-orange); opacity: 0.4; white-space: nowrap; }
-.character { display: inline-block; white-space: pre; opacity: 1; transform: none; }
-:global([data-motion-ready]) .wordmark[data-wordmark='idle'] .character, .wordmark[data-wordmark='waiting'] .character { opacity: 0; transform: translateY(6px); }
-.wordmark[data-wordmark='revealed'] .character { animation: wordmark-letter 380ms var(--hb-ease) calc(var(--wordmark-index) * 42ms) both; }
-@keyframes wordmark-letter {
-  from { opacity: 0; transform: translateY(6px); }
-  to { opacity: 1; transform: none; }
-}
-.social { display: flex; flex-wrap: wrap; gap: 0.75rem; list-style: none; }
-.bottom { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem 2rem; margin-top: 2rem; padding-top: 1.25rem; border-top: 1px solid var(--hb-border); font-size: 0.75rem; color: var(--hb-fg-muted); }
-.bottom ul { display: flex; flex-wrap: wrap; gap: 1.25rem; list-style: none; }
-.bottom .link { font-size: 0.75rem; }
-.motif { position: absolute; pointer-events: none; right: -2rem; top: -2rem; width: min(24rem, 65%); z-index: -1; color: var(--hb-electric); opacity: 0.12; }
-@media (min-width: 768px) and (max-width: 1023px) {
-  .top { grid-template-columns: 1fr 1fr; }
-  .newsletter { border-top: 0; border-left: 1px solid var(--hb-border); padding: 0 0 0 2rem; }
-  .mobileNav { grid-column: 1 / -1; }
-}
-@media (min-width: 1024px) {
-  .top { grid-template-columns: minmax(0, 0.9fr) minmax(0, 1fr) minmax(0, 1.8fr); gap: 2rem; }
-  .newsletter { border-top: 0; border-left: 1px solid var(--hb-border); padding: 0 0 0 1.5rem; }
-  .desktopNav { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr) minmax(0, 1fr); gap: 1.25rem; border-left: 1px solid var(--hb-border); padding-left: 1.5rem; }
+.mobileNav .links { padding-bottom: 0.75rem; }
+
+.newsletter { min-width: 0; }
+.newsletter section > p { margin-top: 0.5rem; font-size: 0.875rem; line-height: 1.6; }
+.newsletter input[type='email'] { background: var(--hb-white); color: var(--hb-ink); color-scheme: light; }
+.newsletter input[type='email']::placeholder { color: var(--hb-slate); opacity: 1; }
+.newsletter label:has(input[type='checkbox']) { min-height: 44px; }
+.newsletter > .link { margin-top: 0.75rem; }
+
+.bottom { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem 2rem; margin-top: 1.5rem; padding-top: 1.25rem; border-top: 1px solid var(--hb-border); font-size: 0.8125rem; line-height: 1.6; color: var(--hb-fg-body); }
+.bottom > p { max-width: 46rem; }
+.bottom ul { display: flex; flex-wrap: wrap; gap: 0 1.25rem; list-style: none; }
+.bottom .link { font-size: 0.8125rem; }
+
+@media (min-width: 768px) {
+  .booking { flex-direction: row; align-items: center; justify-content: space-between; gap: 2rem; }
+  .top { grid-template-columns: minmax(0, 1.2fr) minmax(0, 2fr); gap: 2.5rem 2rem; }
+  .desktopNav { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2rem; }
   .mobileNav { display: none; }
+  .newsletter { grid-column: 1 / -1; }
+  .links { margin-top: 0.25rem; }
+}
+@media (min-width: 1152px) {
+  .top { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.5fr) minmax(0, 1.3fr); gap: 3rem; }
+  .newsletter { grid-column: auto; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .link, .contact, .character, .motif, .mobileNav summary svg { transition: none; }
-  .wordmark .character { animation: none !important; opacity: 1 !important; transform: none !important; }
-  .motif { transform: none !important; }
+  .crestLayer, .mark, .word::after { animation: none; }
+  .lean { transform: none; transition: none; }
+  .link, .mobileNav summary svg { transition: none; }
 }

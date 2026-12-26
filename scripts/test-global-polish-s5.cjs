@@ -131,7 +131,7 @@ const nav = {}
   new Function('exports', 'require', 'module', js)(m.exports, (n) => {
     if (n.endsWith('insight-capabilities')) return { INSIGHT_CAPABILITIES: [], insightCapabilityHref: (s) => `/insights?capability=${s}` }
     if (n.endsWith('services-content')) return { SERVICE_GROUPS: [] }
-    if (n.endsWith('/booking') || n.endsWith('/routes')) {
+    if (n.endsWith('/company') || n.endsWith('/routes')) {
       // Pure modules: load the real ones, with their sibling imports.
       const loadSibling = (name) => {
         const dep = { exports: {} }
@@ -146,8 +146,16 @@ const nav = {}
 }
 assert.equal(nav.isNavActive('/case-studies', '/work'), true); assert.equal(nav.isNavActive('/case-studies/beautovia-essence-transformation', '/work'), true)
 assert.equal(nav.isNavActive('/work/sobrii', '/work'), true); assert.equal(nav.isNavActive('/workshop', '/work'), false); assert.equal(nav.isNavActive('/insights', '/work'), false)
-assert.equal(PRIMARY_COUNT(nav.PRIMARY_NAV), 6, 'no new top-level navigation item')
-function PRIMARY_COUNT(list) { return list.length }
+// 2027 menu: Services, Pricing (only once the page exists), Work, Insights, About, plus the booking button.
+assert.deepEqual(nav.PRIMARY_NAV.map((l) => l.label), ['Services', ...(nav.PRICING_PUBLISHED ? ['Pricing'] : []), 'Work', 'Insights', 'About'])
+assert.equal(/source: '\/pricing',/.test(read('next.config.js')), !nav.PRICING_PUBLISHED, 'Pricing is linked only when /pricing no longer redirects away')
+assert.deepEqual({ ...nav.HEADER_CTA }, { label: 'Book a free call', href: '/book-a-call' })
+{
+  const company = nav.FOOTER_COLUMNS.find((c) => c.title === 'Company').links.map((l) => l.href)
+  for (const moved of ['/how-we-work', '/contact']) assert.ok(company.includes(moved), moved + ' moved to the footer')
+  assert.match(read('src/components/site/layout/SiteFooter.tsx'), /href=\{UTILITY_NAV\.href\}/, 'Client Portal is in the footer')
+  assert.doesNotMatch(read('src/components/site/layout/SiteNav.tsx'), /UTILITY_NAV|PRIMARY_CTA/, 'and no longer in the header')
+}
 const workMenu = nav.NAV_MENUS['/work']
 const workLabels = workMenu.columns.flatMap((c) => c.links.map((l) => l.label))
 assert.deepEqual(workLabels.filter((l) => l !== 'Case Studies'), ['All Work', 'Beauty', 'Beverage'], 'Work menu lists only categories that exist')
@@ -170,7 +178,7 @@ assert.equal(nav.PRIMARY_CTA.label, 'Start Growth Review')
 assert.equal(nav.CONTACT_EMAIL, 'contact@hbeedigitals.com')
 assert.doesNotMatch(read('src/lib/site/footer-data.ts'), /contactEmail:/, 'the CMS contact_email no longer overrides the public footer')
 assert.doesNotMatch(allSite, /hello@hbeedigitals\.com/, 'no hello@ on the public site components')
-assert.match(read('src/components/StructuredData.tsx'), /email: "contact@hbeedigitals\.com"/)
+assert.match(read('src/components/StructuredData.tsx'), /email: COMPANY\.email/); assert.match(read('src/components/StructuredData.tsx'), /legalName: COMPANY\.legalName/)
 assert.match(read('src/lib/emails/layout.ts'), /hello@hbeedigitals\.com/, 'internal reply-to fallback untouched')
 
 /* ── Structured data ──────────────────────────────────────────────── */

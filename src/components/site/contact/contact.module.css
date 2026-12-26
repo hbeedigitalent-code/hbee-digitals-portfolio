@@ -70,6 +70,11 @@
 .turnstile { margin-top: 1.25rem; }
 .turnstile > div { padding-block: 0; }
 
+/* Registered company line under the form. Stays visible after a send. */
+.company { padding-top: 1.25rem; border-top: 1px solid var(--hb-border); font-size: 0.9375rem; line-height: 1.7; color: var(--hb-fg-body); }
+.company strong { color: var(--hb-fg); }
+.company a { font-weight: 600; color: var(--hb-link); text-decoration: underline; text-underline-offset: 4px; overflow-wrap: anywhere; }
+
 /* After a successful send, nothing around the confirmation promotes a Growth Review. */
 .page[data-sent] .hideOnSent { display: none; }
 

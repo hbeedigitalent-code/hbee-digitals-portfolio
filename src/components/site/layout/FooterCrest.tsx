@@ -1,49 +1,46 @@
 import styles from './site-footer.module.css'
 
 /**
- * The Hbee crest: the surface that carries the page into the footer.
+ * The footer's top edge: a slow swell carrying a tapered orange ribbon, the way a brush stroke thickens and thins.
  *
- * Built from the same stepped, chamfered geometry as the Hbee module (45° steps, near-square corners), NOT a sine wave.
- * Two layered surfaces: a Royal/Electric Blue plane behind, and the footer's own navy in front with a thin electric edge.
- * Both repeat on an 800-unit period so a slow horizontal drift loops with no seam. The shape is filled, so it reads over
- * any preceding section (white, cloud, night or deep) without that section needing to be dark. It overhangs the section
- * above by a small, fixed height, so it only ever covers that section's bottom padding.
+ * Every profile is a sum of whole sine cycles over one PERIOD, so a one-period drift loops with no seam. Each drawing holds
+ * two periods. The ribbon and the footer blue in front of it travel together (the ribbon can never close up); a translucent
+ * electric swell behind them moves the other way for depth. The front fill is the footer's own colour: no seam below.
  *
- * Inline SVG, transform-only motion, no script. Decorative (aria-hidden). Static under reduced motion and on utility pages.
+ * Inline SVG, moved by CSS transforms only, no script. Decorative; the parent is aria-hidden.
  */
-const PERIOD = 800
-const PERIODS = 5 // covers x = -800 … 3200, so a one-period drift never reveals an end
-const BOTTOM = 130 // extends below the 120-unit viewBox so the shape always meets the footer edge
+const PERIOD = 1000
+const STEP = 50
+const TURN = (Math.PI * 2) / PERIOD
 
-/** One period of each profile, as [x, y] (y measured from the top; larger y = lower). Start and end heights match. */
-const NAVY: ReadonlyArray<readonly [number, number]> = [[0, 84], [120, 84], [152, 52], [330, 52], [362, 84], [520, 84], [544, 70], [640, 70], [664, 84], [800, 84]]
-const BLUE: ReadonlyArray<readonly [number, number]> = [[0, 66], [200, 66], [240, 32], [430, 32], [470, 66], [640, 66], [664, 50], [744, 50], [768, 66], [800, 66]]
+type Profile = (angle: number) => number
+const ribbon: Profile = (a) => 38 + 21 * Math.sin(a - 0.6) + 8 * Math.sin(2 * a + 0.9)
+const front: Profile = (a) => ribbon(a) + 10 + 7 * Math.sin(a + 1.1)
+const swell: Profile = (a) => 36 + 19 * Math.sin(a + 2.4) + 7 * Math.sin(2 * a + 0.3)
 
-function surface(profile: ReadonlyArray<readonly [number, number]>): string {
-  const points: string[] = []
-  for (let k = 0; k < PERIODS; k += 1) {
-    const offset = (k - 1) * PERIOD
-    profile.forEach(([x, y], i) => {
-      if (k > 0 && i === 0) return // shared with the previous period's last point
-      points.push(`${x + offset} ${y}`)
-    })
+/** Two periods as cubic curves through sampled points (slopes taken from the profile), closed along the bottom. */
+function surface(profile: Profile) {
+  const y = (x: number) => profile(x * TURN)
+  const slope = (x: number) => (y(x + 1) - y(x - 1)) / 2
+  const r = (value: number) => value.toFixed(1)
+  let path = `M0 ${r(y(0))}`
+  for (let x = 0; x < PERIOD * 2; x += STEP) {
+    const end = x + STEP
+    path += `C${r(x + STEP / 3)} ${r(y(x) + (slope(x) * STEP) / 3)} ${r(end - STEP / 3)} ${r(y(end) - (slope(end) * STEP) / 3)} ${end} ${r(y(end))}`
   }
-  return `M${points.join('L')}V${BOTTOM}H${-PERIOD}Z`
+  return `${path}V101H0Z`
 }
 
-const NAVY_PATH = surface(NAVY)
-const BLUE_PATH = surface(BLUE)
-
 export function FooterCrest() {
+  const drawing = { viewBox: `0 0 ${PERIOD * 2} 100`, preserveAspectRatio: 'none', focusable: 'false' as const }
   return (
-    <div className={styles.crestHolder} aria-hidden="true">
-      <svg className={styles.crest} data-layer="" style={{ '--s': 0, '--e': 0.35 } as React.CSSProperties} viewBox="0 0 2400 120" preserveAspectRatio="xMidYMax slice" focusable="false">
-        <g className={`${styles.crestLayer} ${styles.crestBack}`}>
-          <path d={BLUE_PATH} className={styles.crestBlue} />
-        </g>
-        <g className={`${styles.crestLayer} ${styles.crestFront}`}>
-          <path d={NAVY_PATH} className={styles.crestNavy} vectorEffect="non-scaling-stroke" />
-        </g>
+    <div className={styles.crest}>
+      <svg {...drawing} className={`${styles.crestLayer} ${styles.crestBack}`}>
+        <path d={surface(swell)} className={styles.crestSwell} />
+      </svg>
+      <svg {...drawing} className={styles.crestLayer}>
+        <path d={surface(ribbon)} className={styles.crestOrange} />
+        <path d={surface(front)} className={styles.crestBlue} />
       </svg>
     </div>
   )

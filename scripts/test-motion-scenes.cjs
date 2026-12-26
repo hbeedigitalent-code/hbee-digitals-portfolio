@@ -103,28 +103,30 @@ assert.match(problem, /HomeModuleField/); assert.match(problem, /SYMPTOMS\.map/,
 // Hero untouched by this phase.
 for (const file of ['HomeHero.tsx', 'HomeHeroSystem.tsx']) assert.doesNotMatch(read('src/components/site/home/' + file), /SiteScene|data-layer|--hb-p/, file + ' is untouched')
 
-// ── Footer crest + homepage choreography ──
-const mode = loadTs('src/components/site/layout/footer-motion-mode.ts').footerMotionMode
-assert.equal(mode('/'), 'full'); assert.equal(mode(null), 'calm')
-for (const path of ['/privacy', '/terms', '/cookies', '/unsubscribe', '/growth-review/received']) assert.equal(mode(path), 'static', path)
-for (const path of ['/insights', '/insights/some-article', '/services', '/services/brand-positioning', '/work', '/about', '/contact']) assert.equal(mode(path), 'calm', path)
+// ── Footer: wave, watermark and signature in one decorative layer (owner-approved motion) ──
 const footerSrc = read('src/components/site/layout/SiteFooter.tsx')
-assert.match(footerSrc, /<footer data-tone="night"/, 'semantic footer remains'); assert.match(footerSrc, /<FooterCrest \/>/, 'the shared crest renders on every public page')
-assert.match(footerSrc, /<details key=\{column\.title\}>/, 'mobile accordions are untouched')
+assert.match(footerSrc, /<footer data-tone="night"/, 'semantic footer remains'); assert.match(footerSrc, /<FooterCrest \/>/, 'the shared edge renders on every public page')
+assert.match(footerSrc, /<details key=\{column\.title\}>/, 'phone groups are native accordions')
 assert.match(footerSrc, /aria-label="Legal"/)
-const motionSrc = read('src/components/site/layout/FooterMotion.tsx')
-assert.match(motionSrc, /<SiteScene anchor="top" from=\{1\} to=\{0\.5\} settleAtEnd disabled=\{mode !== 'full'\}/, 'choreography is homepage-only, reversible and always settles at the page end')
-assert.match(motionSrc, /IntersectionObserver[\s\S]*data-offscreen/, 'crest drift pauses off-screen')
-const layers = footerSrc.match(/data-layer=""/g) || []
-assert.ok(layers.length >= 7, 'brand, newsletter, nav columns, contact, social and legal rows are layers')
-assert.match(footerSrc, /layer\(0\.55, 0\.95\)/, 'legal row settles last')
+assert.doesNotMatch(footerSrc, /SiteScene|data-layer|FooterMotion/, 'the content itself never moves')
+for (const gone of ['FooterMotion.tsx', 'footer-motion-mode.ts']) assert.ok(!fs.existsSync(path.join(root, 'src/components/site/layout', gone)), gone + ' is removed')
 const crestSrc = read('src/components/site/layout/FooterCrest.tsx')
-assert.match(crestSrc, /aria-hidden="true"/); assert.doesNotMatch(crestSrc, /Math\.sin|Math\.cos|\bQ\d|\bC\d|<canvas|webgl/i, 'stepped geometry, not a sine wave; no canvas/WebGL')
-assert.equal((crestSrc.match(/<path /g) || []).length, 2, 'two layered surfaces')
+assert.doesNotMatch(crestSrc, /use client|<animate|<canvas|webgl/i, 'a plain drawing, moved by CSS')
+assert.equal((crestSrc.match(/<path /g) || []).length, 3, 'a swell, an orange ribbon and the footer blue')
+const decorSrc = read('src/components/site/layout/FooterDecor.tsx')
+assert.match(decorSrc, /className=\{styles\.decor\} aria-hidden="true"/, 'all decoration is hidden from assistive technology'); assert.match(decorSrc, /alt=""/)
+assert.match(decorSrc, /SiteScene/, 'scroll movement uses the shared controller'); assert.doesNotMatch(decorSrc, /setInterval|addEventListener\('scroll'/, 'no loop or scroll listener of its own')
+assert.match(decorSrc, /prefers-reduced-motion: no-preference/, 'the pointer response also respects reduced motion')
+for (const image of ['hbee-mark-light', 'hbee-wordmark-mask']) assert.ok(fs.statSync(path.join(root, 'public/brand', image + '.webp')).size < 40_000, image + ' is a small file')
 const fcss = read('src/components/site/layout/site-footer.module.css')
-assert.match(fcss, /:global\(\[data-scene\]\) \.rise \{/, 'entrance styles exist only inside a scene')
-assert.match(fcss, /@media \(max-width: 767px\) \{ \.motion \{ --footer-lateral: 0;/, 'no lateral column motion on mobile')
-assert.doesNotMatch(fcss.slice(fcss.indexOf('/* Homepage footer entrance'), fcss.indexOf('@media (max-width: 767px) { .motion')), /transition\s*:/, 'no CSS transition on scene-driven properties')
-assert.ok(!/will-change/.test(fcss.replace(/\.crestLayer \{ will-change: auto; \}|\[data-scene-active\] \.crest \{ will-change: transform, opacity; \}/g, '')), 'no permanent will-change')
+const loops = [...fcss.matchAll(/@keyframes \w+ \{((?:[^{}]*\{[^{}]*\})+)\s*\}/g)]
+assert.equal(loops.length, 3); for (const [, body] of loops) assert.doesNotMatch(body.replace(/transform:[^;]*;/g, ''), /[a-z-]+:/, 'ambient loops move transforms only')
+assert.match(fcss, /\.decor, \.backdrop \{[^}]*pointer-events: none/, 'decoration never takes a click')
+assert.match(fcss, /:not\(\[data-scene-active\]\)[^{]*\{ animation-play-state: paused; \}/, 'loops pause off-screen')
+const still = fcss.slice(fcss.indexOf('(prefers-reduced-motion: reduce)'))
+assert.match(still, /\.crestLayer, \.mark, \.word::after \{ animation: none; \}/); assert.match(still, /\.lean \{ transform: none; transition: none; \}/)
+const hidden = loadTs('src/components/site/layout/footer-cta.ts').footerBookingHidden
+for (const p of ['/book-a-call', '/contact', '/contact/', '/services', '/services/digital-systems', '/growth-review/received']) assert.equal(hidden(p), true, p)
+for (const p of ['/', null, '/about', '/work', '/insights/a', '/growth-review', '/services-x', '/privacy']) assert.equal(hidden(p), false, String(p))
 
-console.log('PASS: motion scenes foundation + Growth System rail + Problem field + footer crest')
+console.log('PASS: motion scenes foundation + Growth System rail + Problem field + footer motion')

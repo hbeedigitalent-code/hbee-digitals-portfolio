@@ -17,7 +17,7 @@ assert.match(insights, /author: namedAuthor \? \{ '@type': 'Person', name: named
 const org = read('src/components/StructuredData.tsx')
 assert.ok(org.includes(SENTENCE), 'Organization description states the Shopify/e-commerce focus')
 assert.match(org, /"@id": "https:\/\/hbeedigitals\.com#organization"/)
-assert.match(org, /sameAs: \[\s*"https:\/\/facebook\.com\/thehbeedigitals",\s*"https:\/\/instagram\.com\/thehbeedigitals"\s*\]/, 'sameAs unchanged')
+assert.match(org, /sameAs: \[\s*"https:\/\/facebook\.com\/thehbeedigitals",\s*\.\.\.COMPANY_SOCIAL\.map\(\(profile\) => profile\.href\),\s*\]/, 'sameAs: Facebook plus the approved company profiles')
 for (const forbidden of ['founder', 'address', 'areaServed', 'contactPoint', 'aggregateRating', 'review']) {
   assert.ok(!org.includes(forbidden), `Organization does not add ${forbidden}`)
 }
@@ -33,4 +33,4 @@ assert.ok(
 const services = read('src/app/(site)/services/page.tsx')
 assert.match(services, /Shopify and e-commerce brands/, 'Services meta description states Shopify/e-commerce')
 
-console.log('PASS: entity clarity - Organization @id reused for publisher, author URL present, no duplicate Organization, copy updated, sameAs untouched.')
+console.log('PASS: entity clarity - Organization @id reused for publisher, author URL present, no duplicate Organization, copy updated, sameAs from the company profiles.')

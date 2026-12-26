@@ -157,6 +157,9 @@ async function main() {
   row = { ...model.NEWSLETTER_DEFAULTS, enabled: true, footer_enabled: true, popup_enabled: true }
   const publicFooter = await footerData.getFooterExperience()
   assert.equal(publicFooter.contactEmail, undefined, 'S5.2: the public footer address is the one canonical contact@ constant, not the CMS setting'); assert.equal(publicFooter.description, 'Stored plain description'); assert.equal(publicFooter.newsletter.popup_delay_seconds, 240)
+  assert.deepEqual(Array.from(publicFooter.social, item => item.href), ['https://instagram.com/thehbeedigitals', 'https://linkedin.com/company/hbee-digitals'])
+  const { withCompanyProfiles } = load('src/lib/site/company.ts')
+  assert.deepEqual(Array.from(withCompanyProfiles([{ label: 'LinkedIn', href: 'https://linkedin.com/company/hbeedigitals' }, { label: 'YouTube', href: 'https://youtube.com/x' }]), item => item.href), ['https://instagram.com/thehbeedigitals', 'https://linkedin.com/company/hbee-digitals', 'https://youtube.com/x'], 'a CMS entry cannot override the approved address; other networks stay CMS-driven')
 
   let client = freshClient(), failures = 0
   fetchImpl = async () => Response.json({ success: true, already_subscribed: false })
@@ -219,7 +222,7 @@ async function main() {
   assert.match(html, /data-newsletter-slot="active"/); assert.match(html, /type="email"/); assert.match(html, /type="checkbox" required=""/); assert.match(html, /linkedin.com/); assert.ok(!html.includes('instagram.com'))
   const disabledHtml = renderToStaticMarkup(React.createElement(SiteFooter, { newsletter: { ...row, enabled: false } }))
   assert.match(disabledHtml, /data-newsletter-slot="reserved"/); assert.ok(!disabledHtml.includes('type="email"'))
-  for (const part of ['class="crestHolder"', 'class="wordmark"', 'class="motif"', '<details', 'aria-label="Legal"']) assert.ok(html.includes(part))
+  for (const part of ['class="crest"', '<details', 'aria-label="Legal"']) assert.ok(html.includes(part))
   const css = postcss.parse(fs.readFileSync(path.join(root, 'src/components/site/layout/newsletter.module.css'), 'utf8'))
   assert.ok(css.nodes.some(node => node.selector === '.popup' && node.nodes.some(decl => decl.prop === 'max-height' && decl.value.includes('svh'))))
   assert.match(css.toString(), /safe-area-inset-bottom/)

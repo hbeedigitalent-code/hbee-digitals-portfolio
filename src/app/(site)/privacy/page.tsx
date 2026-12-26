@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 
 import { LegalDocument } from '@/components/site/legal/LegalDocument'
+import { COMPANY, COMPANY_COPY } from '@/lib/site/company'
 import { pageMetadata } from '@/lib/site/seo'
 
 export const metadata: Metadata = pageMetadata({
@@ -57,6 +58,15 @@ export default function PrivacyPage() {
     <LegalDocument
       title="Privacy Policy"
       intro="This policy explains how Hbee Digitals collects, uses, and protects information shared with us."
+      notice={
+        <>
+          {COMPANY_COPY.privacy}{' '}
+          <a href={`mailto:${COMPANY.email}`} className="font-semibold text-hb-link underline underline-offset-4">
+            {COMPANY.email}
+          </a>
+          .
+        </>
+      }
       sections={sections}
       closing={{ title: "Contact Us", body: "For privacy questions, contact us through our contact page.", href: "/contact", cta: "Contact Hbee Digitals" }}
     />

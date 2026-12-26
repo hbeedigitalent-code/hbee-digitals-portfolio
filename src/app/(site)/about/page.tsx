@@ -13,6 +13,7 @@ import {
   WhoWeWorkWith,
   WhyHbeeExists,
 } from '@/components/site/about/AboutSections'
+import { AboutCompany } from '@/components/site/about/AboutCompany'
 import { AboutTeam } from '@/components/site/about/AboutTeam'
 import { getAboutData } from '@/lib/site/about-data'
 
@@ -56,6 +57,7 @@ export default async function AboutPage() {
       <BringTogether />
       <MethodBridge />
       <AboutTeam team={data.team} />
+      <AboutCompany />
       <Principles />
       <AboutWork />
       <WhoWeWorkWith />
