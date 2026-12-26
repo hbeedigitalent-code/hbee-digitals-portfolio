@@ -5,7 +5,7 @@ import { useCallback, useEffect, useRef, useState, type CSSProperties, type Reac
 import { cn } from '@/lib/cn'
 import { NAV_MENUS, PRIMARY_NAV, isNavActive, type NavMenu, type NavMenuAside, type NavMenuColumn } from '../navigation'
 import { SiteButton } from '../primitives/SiteButton'
-import { SiteArrow, SiteChevron } from '../primitives/SiteIcons'
+import { SiteActionArrow, SiteChevron } from '../primitives/SiteIcons'
 import styles from './site-nav.module.css'
 
 const isActive = isNavActive
@@ -225,7 +225,7 @@ function MegaPanel({ id, menu, open }: { id: string; menu: NavMenu; open: boolea
             <div className={cn(styles.menuItem, 'mt-6 border-t border-hb-border pt-3')} style={{ '--i': plan.overview } as CSSProperties}>
               <Link href={menu.overview.href} className={styles.menuAction}>
                 {menu.overview.label}
-                <SiteArrow size={15} className={styles.menuActionArrow} />
+                <SiteActionArrow size={15} />
               </Link>
             </div>
           )}

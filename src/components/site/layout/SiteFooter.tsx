@@ -37,7 +37,7 @@ export function SiteFooter({ columns = FOOTER_COLUMNS, social = [], contactEmail
       <FooterBookingRow>
         <div className={styles.booking}>
           <p>{FOOTER_BOOKING.lead}</p>
-          <BookingCta location="footer"><SiteButton href={FOOTER_BOOKING.href} variant="conversion" size="lg">{FOOTER_BOOKING.label}</SiteButton></BookingCta>
+          <BookingCta location="footer"><SiteButton href={FOOTER_BOOKING.href} variant="conversion" size="lg" arrow>{FOOTER_BOOKING.label}</SiteButton></BookingCta>
         </div>
       </FooterBookingRow>
       <div className={styles.top}>

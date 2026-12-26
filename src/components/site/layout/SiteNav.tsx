@@ -7,7 +7,7 @@ import { cn } from '@/lib/cn'
 import { BookingCta } from '../booking/BookingCta'
 import { HEADER_CTA, NAV_MENUS, PRIMARY_NAV, isNavActive, type NavMenu, type SiteLink } from '../navigation'
 import { SiteButton } from '../primitives/SiteButton'
-import { SiteArrow, SiteChevron } from '../primitives/SiteIcons'
+import { SiteActionArrow, SiteChevron } from '../primitives/SiteIcons'
 import { useReducedMotion } from '../motion/useReducedMotion'
 import styles from './site-nav.module.css'
 import { SiteDesktopNav } from './SiteDesktopNav'
@@ -113,7 +113,7 @@ export function SiteNav() {
 
       <div className="flex shrink-0 items-center gap-2 lg:gap-5 lg:max-[1279px]:gap-3 lg:max-[1151px]:gap-2">
         <BookingCta location="header">
-          <SiteButton href={HEADER_CTA.href} variant="conversion" className="hidden sm:inline-flex lg:max-[1279px]:px-4">
+          <SiteButton href={HEADER_CTA.href} variant="conversion" arrow className="hidden sm:inline-flex lg:max-[1279px]:px-4">
             {HEADER_CTA.label}
           </SiteButton>
         </BookingCta>
@@ -257,15 +257,15 @@ function MobileAccordion({ item, menu, active }: { item: SiteLink; menu: NavMenu
               </div>
             ))}
             {menu.overview && (
-              <Link href={menu.overview.href} className="group/action mt-3 inline-flex min-h-[44px] items-center gap-2 font-semibold text-hb-link">
+              <Link href={menu.overview.href} className="mt-3 inline-flex min-h-[44px] items-center gap-2 font-semibold text-hb-link">
                 {menu.overview.label}
-                <SiteArrow size={16} className="transition-transform duration-[var(--hb-dur-base)] group-hover/action:translate-x-[3px]" />
+                <SiteActionArrow />
               </Link>
             )}
             {secondary && (
-              <Link href={secondary.href} className="group/action mt-1 inline-flex min-h-[44px] items-center gap-2 font-semibold text-hb-link">
+              <Link href={secondary.href} className="mt-1 inline-flex min-h-[44px] items-center gap-2 font-semibold text-hb-link">
                 {secondary.label}
-                <SiteArrow size={16} className="transition-transform duration-[var(--hb-dur-base)] group-hover/action:translate-x-[3px]" />
+                <SiteActionArrow />
               </Link>
             )}
           </div>

@@ -4,7 +4,7 @@ import Link from 'next/link'
 
 import { trackChecklistEvent } from '@/lib/analytics'
 import { siteButtonClasses, type SiteButtonVariant } from '../primitives/SiteButton'
-import { SiteArrow } from '../primitives/SiteIcons'
+import { SiteActionArrow } from '../primitives/SiteIcons'
 import { growthReviewHref } from './checklist-model'
 import { analyticsContext, useChecklistAttribution } from './useChecklistAttribution'
 
@@ -34,7 +34,7 @@ export function ChecklistGrowthReviewLink({
       onClick={() => trackChecklistEvent('bfcm_checklist_growth_review_clicked', analyticsContext(attribution, location))}
     >
       <span>{children}</span>
-      <SiteArrow size={16} />
+      <SiteActionArrow />
     </Link>
   )
 }

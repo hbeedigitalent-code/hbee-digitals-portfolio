@@ -33,7 +33,7 @@ export function NewsletterForm({ source }: { source: 'footer' | 'popup' }) {
     <label htmlFor={`${id}-email`} className="sr-only">Email address</label>
     <div className={styles.inputRow}>
       <input id={`${id}-email`} type="email" autoComplete="email" maxLength={254} required value={email} onChange={event => setEmail(event.target.value)} placeholder="Enter your email address" aria-describedby={`${id}-message`} disabled={phase === 'sending'} />
-      <SiteButton type="submit" variant="conversion" disabled={phase === 'sending'}>{phase === 'sending' ? 'Subscribing…' : 'Subscribe'}</SiteButton>
+      <SiteButton type="submit" variant="conversion" arrow={phase !== 'sending'} disabled={phase === 'sending'}>{phase === 'sending' ? 'Subscribing…' : 'Subscribe'}</SiteButton>
     </div>
     <label className={styles.consent}><input type="checkbox" required checked={consent} onChange={event => setConsent(event.target.checked)} disabled={phase === 'sending'} /><span>{NEWSLETTER_CONSENT}</span></label>
     {engaged && <TurnstileWidget key={challenge} onVerify={verified} onExpire={resetToken} onError={resetToken} size="compact" theme={source === 'footer' ? 'dark' : 'light'} />}

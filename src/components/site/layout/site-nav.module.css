@@ -197,7 +197,7 @@
 }
 .menuLink:hover { background: var(--hb-mist); color: var(--hb-fg); }
 
-/* Overview / action link with the SVG arrow; the arrow SHIFTs 3px on hover. */
+/* Overview / action link with the SVG arrow; the arrow is SiteActionArrow. */
 .menuAction {
   display: inline-flex;
   min-height: 44px;
@@ -208,9 +208,6 @@
   color: var(--hb-link);
 }
 .menuAction:hover { text-decoration: underline; text-underline-offset: 6px; }
-.menuActionArrow { transition: transform var(--hb-dur-base) var(--hb-ease); }
-.menuAction:hover .menuActionArrow,
-.menuAction:focus-visible .menuActionArrow { transform: translateX(3px); }
 
 /* Quiet supporting note (Work, How We Work, Insights, About). */
 .menuNote {

@@ -1,0 +1,17 @@
+/* SiteActionArrow. One approved SVG that turns: arrow-right.svg rotated -45deg is arrow-diagonal.svg. Only transform changes, so the
+   button never resizes and its label never moves. */
+.arrow { display: block; flex: none; line-height: 0; }
+.forward { transition: transform var(--hb-dur-base) var(--hb-ease); }
+
+:is(a, button):is(:hover, :focus-visible, :active) .forward,
+[data-arrow-host]:is(:hover, :focus-within) .forward { transform: rotate(-45deg); }
+
+/* Phones and touch screens have no hover, so the forward direction is the resting state. */
+@media (max-width: 767px), (hover: none) {
+  .forward { transform: rotate(-45deg); }
+}
+
+/* The direction still changes; it just does not animate. */
+@media (prefers-reduced-motion: reduce) {
+  .forward { transition: none; }
+}

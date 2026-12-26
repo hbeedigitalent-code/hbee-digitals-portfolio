@@ -491,7 +491,6 @@ async function main() {
       'src/lib/scoring',
       'src/lib/validators/assessment-payload.ts',
       'src/lib/validators/assessment-validation.ts',
-      'src/components/site/growth-review/GrowthReviewForm.tsx',
       'src/components/site/growth-review/form-model.ts',
     ]
     let base = 'origin/main'
@@ -502,6 +501,11 @@ async function main() {
     }
     const diff = execFileSync('git', ['diff', '--name-only', base, '--', ...watched], { cwd: root, encoding: 'utf8' }).trim()
     assert.equal(diff, '', `watched assessment files changed: ${diff}`)
+    // The full form may differ only by the arrow purpose on its two "move to the next step" buttons (SiteActionArrow).
+    const form = 'src/components/site/growth-review/GrowthReviewForm.tsx'
+    const text = (s) => s.replace(/\r\n/g, '\n').replaceAll(' purpose="next"', '')
+    const original = execFileSync('git', ['show', `${base}:${form}`], { cwd: root, encoding: 'utf8', maxBuffer: 1 << 24 })
+    assert.ok(text(fs.readFileSync(path.join(root, form), 'utf8')) === text(original), 'the full assessment form changed beyond its arrow purpose')
     // The quick form never posts to the assessment endpoint, and the full form never to the quick one.
     assert.ok(!/growth-assessment/.test(read('src/components/site/growth-review/GrowthReviewQuickForm.tsx') + read('src/components/site/growth-review/quick-form-model.ts')))
     assert.match(read('src/components/site/growth-review/GrowthReviewForm.tsx'), /SUBMIT_URL = '\/api\/growth-assessment'/)

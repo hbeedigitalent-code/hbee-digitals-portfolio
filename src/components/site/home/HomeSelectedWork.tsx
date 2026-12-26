@@ -9,7 +9,7 @@ import { SiteTag } from '../primitives/SiteCard'
 import { SiteImage } from '../primitives/SiteImage'
 import { SiteSection } from '../primitives/SiteSection'
 import { SiteDisplayHeading, SiteEyebrow } from '../primitives/SiteTypography'
-import { SiteArrow } from '../primitives/SiteIcons'
+import { SiteActionArrow } from '../primitives/SiteIcons'
 import styles from './home.module.css'
 
 /**
@@ -69,7 +69,7 @@ export function HomeSelectedWork({ work }: { work: FeaturedWork[] }) {
 
 function WorkCard({ item, lead }: { item: FeaturedWork; lead: boolean }) {
   return (
-    <article className={cn(styles.mediaHover, 'group relative flex h-full flex-col')}>
+    <article data-arrow-host="" className={cn(styles.mediaHover, 'group relative flex h-full flex-col')}>
       <div className={cn(styles.media, lead ? 'aspect-[16/11]' : 'aspect-[16/10]')}>
         {item.image ? (
           <SiteImage
@@ -121,7 +121,7 @@ function WorkCard({ item, lead }: { item: FeaturedWork; lead: boolean }) {
         )}
 
         <span aria-hidden="true" className="mt-5 inline-flex items-center gap-1.5 font-semibold text-hb-link group-hover:underline">
-          View case study <SiteArrow size={16} className="transition-transform duration-[var(--hb-dur-base)] group-hover:translate-x-[3px]" />
+          View case study <SiteActionArrow />
         </span>
       </div>
     </article>

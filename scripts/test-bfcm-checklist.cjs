@@ -412,8 +412,13 @@ async function main() {
       assert.ok(!/\.sql$|migration|supabase\/|proposal|invoice|commerce\/pdf/i.test(f), `unexpected file in the change set: ${f}`)
     }
     // The live Growth Review funnel and the assessment system are not changed by this work.
-    const watched = ['src/app/api/growth-review-request', 'src/app/api/growth-assessment', 'src/lib/scoring', 'src/components/site/growth-review/GrowthReviewQuickForm.tsx', 'src/components/site/growth-review/GrowthReviewForm.tsx', 'src/components/site/growth-review/ReceivedState.tsx']
+    const watched = ['src/app/api/growth-review-request', 'src/app/api/growth-assessment', 'src/lib/scoring', 'src/components/site/growth-review/GrowthReviewQuickForm.tsx', 'src/components/site/growth-review/ReceivedState.tsx']
     assert.equal(execFileSync('git', ['diff', '--name-only', base, '--', ...watched], { cwd: root, encoding: 'utf8' }).trim(), '')
+    // The full form may differ only by the arrow purpose on its two "next step" buttons (SiteActionArrow).
+    const form = 'src/components/site/growth-review/GrowthReviewForm.tsx'
+    const text = (s) => s.replace(/\r\n/g, '\n').replaceAll(' purpose="next"', '')
+    const original = execFileSync('git', ['show', `${base}:${form}`], { cwd: root, encoding: 'utf8', maxBuffer: 1 << 24 })
+    assert.ok(text(read(form)) === text(original), 'the full Growth Review form changed beyond its arrow purpose')
   })
 
   await check('17. existing Growth Review request, contact/inquiry and security suites still pass', () => {

@@ -6,7 +6,7 @@ import { cn } from '@/lib/cn'
 import { trackGrowthSupportEvent } from '@/lib/analytics'
 import { analyticsContext, useChecklistAttribution } from '../bfcm-checklist/useChecklistAttribution'
 import { siteButtonClasses } from '../primitives/SiteButton'
-import { SiteArrow } from '../primitives/SiteIcons'
+import { SiteActionArrow } from '../primitives/SiteIcons'
 import { APPLY_ID, PRIMARY_CTA, WHATSAPP_HREF, type CtaLocation } from './growth-support-content'
 import styles from './growth-support.module.css'
 
@@ -26,7 +26,7 @@ export function ApplyCta({ location, className, children }: { location: CtaLocat
       onClick={() => trackGrowthSupportEvent('growth_support_cta_clicked', analyticsContext(attribution, location))}
     >
       <span>{children ?? PRIMARY_CTA}</span>
-      <SiteArrow size={16} />
+      <SiteActionArrow purpose="section" />
     </a>
   )
 }
@@ -122,7 +122,7 @@ export function StickyNominationCta() {
         onClick={() => trackGrowthSupportEvent('growth_support_cta_clicked', analyticsContext(attribution, 'mobile_sticky'))}
       >
         <span>{PRIMARY_CTA}</span>
-        <SiteArrow size={16} />
+        <SiteActionArrow purpose="section" />
       </a>
     </div>
   )

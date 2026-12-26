@@ -162,6 +162,7 @@ async function main() {
     '/api/growth-assessment': 'public form: Turnstile + rate limit + payload validation',
     '/api/growth-review-request': 'public form: honeypot + Turnstile + rate limit + payload validation (BFCM Growth Review request)',
     '/api/bfcm-checklist-request': 'public form: honeypot + Turnstile + rate limit + payload validation (BFCM Readiness Checklist request)',
+    '/api/growth-programme-application': 'public form: honeypot + Turnstile + rate limit + payload validation (2027 Store Growth Programme application)',
     '/api/growth-support-application': 'public form: honeypot + Turnstile + rate limit + payload validation (Growth Support Initiative application)',
     '/api/contact': 'public form: Turnstile + rate limit', '/api/onboarding': 'public form: Turnstile + rate limit', '/api/subscribe': 'public form: Turnstile + rate limit',
     '/api/unsubscribe': 'signed token', '/api/track-click': 'signed email tracking', '/api/track-open': 'signed email tracking',

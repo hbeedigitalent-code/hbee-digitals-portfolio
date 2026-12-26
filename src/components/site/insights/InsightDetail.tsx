@@ -7,7 +7,7 @@ import { insightHref, SITE_URL } from '@/lib/blog-utils'
 import type { InsightDetail } from '@/lib/site/insights-data'
 import { SiteReveal } from '../motion/SiteReveal'
 import { SiteImage } from '../primitives/SiteImage'
-import { SiteArrow } from '../primitives/SiteIcons'
+import { SiteActionArrow, SiteArrow } from '../primitives/SiteIcons'
 import { SiteSection } from '../primitives/SiteSection'
 import { InsightCard, InsightMeta, InsightsCta, TopicLabel } from './InsightsSections'
 import styles from './insights.module.css'
@@ -128,7 +128,7 @@ function RelatedCapability({ detail }: { detail: InsightDetail }) {
       </p>
       <Link href={primary.href} className={styles.capabilityLink}>
         {primary.name}
-        <SiteArrow size={15} />
+        <SiteActionArrow size={15} />
       </Link>
       {others.length > 0 && (
         <p className={styles.capabilityAlso}>

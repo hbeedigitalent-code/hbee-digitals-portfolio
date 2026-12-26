@@ -8,7 +8,7 @@ import { SiteReveal } from '../motion/SiteReveal'
 import { SiteButton } from '../primitives/SiteButton'
 import { SiteGrid } from '../primitives/SiteContainer'
 import { SiteImage } from '../primitives/SiteImage'
-import { SiteArrow } from '../primitives/SiteIcons'
+import { SiteActionArrow, SiteArrow } from '../primitives/SiteIcons'
 import { SiteSection } from '../primitives/SiteSection'
 import { SiteDisplayHeading, SiteEyebrow, SiteLede } from '../primitives/SiteTypography'
 import { WorkFilter } from './WorkFilter'
@@ -239,7 +239,7 @@ function WorkFeatured({ item }: { item: WorkItem }) {
 
 export function WorkCard({ item, priority }: { item: WorkItem; priority?: boolean }) {
   return (
-    <article className={cn(homeStyles.mediaHover, styles.card, 'group')}>
+    <article data-arrow-host="" className={cn(homeStyles.mediaHover, styles.card, 'group')}>
       <Media item={item} sizes="(min-width: 1152px) 30vw, (min-width: 768px) 45vw, 100vw" priority={priority} />
       <div className="flex flex-1 flex-col p-5 md:p-6">
         <Meta item={item} />
@@ -252,7 +252,7 @@ export function WorkCard({ item, priority }: { item: WorkItem; priority?: boolea
         {item.description && <p className="mt-3 line-clamp-3 text-[0.9375rem] leading-relaxed text-hb-fg-body">{item.description}</p>}
         <ContextLine item={item} />
         <span aria-hidden="true" className="mt-auto inline-flex items-center gap-1.5 pt-5 font-semibold text-hb-link group-hover:underline">
-          {itemCta(item)} <SiteArrow size={16} className="transition-transform duration-[var(--hb-dur-base)] group-hover:translate-x-[3px]" />
+          {itemCta(item)} <SiteActionArrow />
         </span>
       </div>
     </article>

@@ -6,7 +6,7 @@ import { HbeeModuleGlyph } from '../module/HbeeModule'
 import { SiteReveal } from '../motion/SiteReveal'
 import { GROWTH_REVIEW_HREF } from '@/lib/site/routes'
 import { SiteButton } from '../primitives/SiteButton'
-import { SiteArrow } from '../primitives/SiteIcons'
+import { SiteActionArrow } from '../primitives/SiteIcons'
 import { SiteSection } from '../primitives/SiteSection'
 import { SiteEyebrow } from '../primitives/SiteTypography'
 import { CaseStudyContextStrip, EvidenceImage, WorkApproach, WorkDetailHero, WorkNarrative, WorkOutcome, ProjectMedia, WorkVideos } from './WorkDetail'
@@ -60,7 +60,7 @@ function CaseStudyCard({ item, lead, reverse, label }: { item: WorkItem; lead?: 
   const caps = item.creative?.capabilities.slice(0, 3).map((c) => c.name).join(' · ')
   const meta = [item.category, item.projectType].filter(Boolean).join(' · ')
   return (
-    <article className={cn(styles.csCard, lead && styles.csCardLead, lead && reverse && styles.csCardReverse, 'group')}>
+    <article data-arrow-host="" className={cn(styles.csCard, lead && styles.csCardLead, lead && reverse && styles.csCardReverse, 'group')}>
       <Media
         item={item}
         caseStudyBadge={false}
@@ -85,7 +85,7 @@ function CaseStudyCard({ item, lead, reverse, label }: { item: WorkItem; lead?: 
           </p>
         )}
         <span aria-hidden="true" className="mt-auto inline-flex items-center gap-1.5 pt-6 font-semibold text-hb-link group-hover:underline">
-          Read case study <SiteArrow size={16} className="transition-transform duration-[var(--hb-dur-base)] group-hover:translate-x-[3px]" />
+          Read case study <SiteActionArrow />
         </span>
         <span className="sr-only">: {item.client}</span>
       </div>

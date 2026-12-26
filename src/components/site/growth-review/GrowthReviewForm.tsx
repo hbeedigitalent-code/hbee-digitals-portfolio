@@ -556,7 +556,7 @@ export function GrowthReviewForm() {
         </p>
         <p className={styles.helper}>{DRAFT_BANNER.note}</p>
         <div className={styles.actions}>
-          <SiteButton variant="conversion" onClick={continueDraft} arrow>
+          <SiteButton variant="conversion" onClick={continueDraft} arrow purpose="next">
             {DRAFT_BANNER.continue}
           </SiteButton>
           <SiteButton variant="secondary" onClick={startOver}>
@@ -988,7 +988,7 @@ export function GrowthReviewForm() {
             </SiteButton>
           )}
           {section < GR_SECTIONS.length - 1 ? (
-            <SiteButton type="submit" variant="conversion" arrow className={styles.primaryAction}>
+            <SiteButton type="submit" variant="conversion" arrow purpose="next" className={styles.primaryAction}>
               Next
             </SiteButton>
           ) : (

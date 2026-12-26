@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import type { ButtonHTMLAttributes, ReactNode } from 'react'
-import { SiteArrow } from './SiteIcons'
+import { SiteActionArrow, type ActionPurpose } from './SiteIcons'
 import { cn } from '@/lib/cn'
 
 /**
@@ -12,7 +12,9 @@ import { cn } from '@/lib/cn'
  *               full round right edge). Text is Night, not white: white on
  *               #FC5D1C is 3.1:1 and fails WCAG AA at button sizes; Night is 5.9:1.
  *   secondary   Outlined, tone-aware
- *   tertiary    Text link with a shifting arrow
+ *   tertiary    Text link with an arrow
+ *
+ * The arrow follows the button's purpose (SiteActionArrow): links move forward, submit and on-page buttons stay level.
  *
  * Independent of the shared components/ui/Button used by Admin/Portal.
  */
@@ -20,7 +22,7 @@ export type SiteButtonVariant = 'brand' | 'conversion' | 'secondary' | 'tertiary
 type SiteButtonSize = 'md' | 'lg'
 
 const BASE =
-  'group/btn inline-flex items-center justify-center gap-2 whitespace-nowrap font-hb-body font-semibold leading-none ' +
+  'inline-flex items-center justify-center gap-2 whitespace-nowrap font-hb-body font-semibold leading-none ' +
   'transition-[background-color,color,border-color,box-shadow,transform] duration-[var(--hb-dur-fast)] ease-[var(--hb-ease)] ' +
   'active:translate-y-px disabled:pointer-events-none disabled:opacity-50'
 
@@ -44,6 +46,8 @@ interface CommonProps {
   size?: SiteButtonSize
   /** Trailing arrow (always on for tertiary). */
   arrow?: boolean
+  /** What the button does. Worked out from href and type; set it when they do not tell the whole story (a "Next" step). */
+  purpose?: ActionPurpose
   className?: string
   children: ReactNode
 }
@@ -57,13 +61,10 @@ export function siteButtonClasses(variant: SiteButtonVariant = 'brand', size: Si
   return cn(BASE, VARIANT[variant], variant === 'tertiary' ? 'min-h-[44px] text-[0.9375rem]' : SIZE[size], className)
 }
 
-function Arrow() {
-  return (
-    <SiteArrow
-      size={16}
-      className="transition-transform duration-[var(--hb-dur-base)] ease-[var(--hb-ease)] group-hover/btn:translate-x-[3px] group-focus-visible/btn:translate-x-[3px]"
-    />
-  )
+/** A link moves the visitor on; a submit button sends a form; any other button acts on this page. */
+function defaultPurpose(props: { href?: string; type?: string }): ActionPurpose {
+  if (props.href !== undefined) return props.href.startsWith('#') ? 'section' : 'page'
+  return props.type === 'submit' ? 'submit' : 'action'
 }
 
 export function SiteButton(props: SiteButtonProps) {
@@ -73,7 +74,7 @@ export function SiteButton(props: SiteButtonProps) {
   const inner = (
     <>
       <span>{children}</span>
-      {showArrow && <Arrow />}
+      {showArrow && <SiteActionArrow purpose={props.purpose ?? defaultPurpose(props)} />}
     </>
   )
 
@@ -92,7 +93,7 @@ export function SiteButton(props: SiteButtonProps) {
     )
   }
 
-  const { variant: _v, size: _s, arrow: _a, className: _c, children: _ch, href: _h, ...buttonProps } = props
+  const { variant: _v, size: _s, arrow: _a, purpose: _p, className: _c, children: _ch, href: _h, ...buttonProps } = props
   return (
     <button type="button" {...buttonProps} className={classes}>
       {inner}
@@ -100,18 +101,18 @@ export function SiteButton(props: SiteButtonProps) {
   )
 }
 
-/** Inline "learn more" style link with the SHIFT arrow. */
+/** Inline "learn more" style link with the forward arrow. */
 export function SiteLinkArrow({ href, className, children }: { href: string; className?: string; children: ReactNode }) {
   return (
     <Link
       href={href}
       className={cn(
-        'group/btn inline-flex items-center gap-1.5 font-semibold text-hb-link underline-offset-[6px] hover:underline',
+        'inline-flex items-center gap-1.5 font-semibold text-hb-link underline-offset-[6px] hover:underline',
         className,
       )}
     >
       <span>{children}</span>
-      <Arrow />
+      <SiteActionArrow purpose={defaultPurpose({ href })} />
     </Link>
   )
 }

@@ -8,7 +8,7 @@ import { SiteReveal } from '../motion/SiteReveal'
 import { SiteButton } from '../primitives/SiteButton'
 import { SiteGrid } from '../primitives/SiteContainer'
 import { SiteImage } from '../primitives/SiteImage'
-import { SiteArrow } from '../primitives/SiteIcons'
+import { SiteActionArrow } from '../primitives/SiteIcons'
 import { SiteSection } from '../primitives/SiteSection'
 import { SiteDisplayHeading, SiteEyebrow, SiteLede } from '../primitives/SiteTypography'
 import { InsightsBrowser } from './InsightsBrowser'
@@ -83,7 +83,7 @@ export function InsightsHero({ lead }: { lead: InsightsData['lead'] }) {
           {lead && (
             <a href="#insights-collection" className={cn(styles.jump, 'mt-8')}>
               Browse all insights
-              <SiteArrow size={16} className="rotate-90" />
+              <SiteActionArrow purpose="section" />
             </a>
           )}
         </div>
@@ -99,7 +99,7 @@ export function InsightsHero({ lead }: { lead: InsightsData['lead'] }) {
 
 function LeadCard({ item, reason }: { item: InsightSummary; reason: 'featured' | 'latest' }) {
   return (
-    <article className={cn(styles.lead, !item.image && styles.leadNoImage)}>
+    <article data-arrow-host="" className={cn(styles.lead, !item.image && styles.leadNoImage)}>
       {item.image && (
         <div className={styles.leadMedia}>
           <SiteImage src={item.image.src} alt={item.image.alt} sizes="(min-width: 1024px) 45vw, 100vw" priority className={styles.mediaImage} />
@@ -116,7 +116,7 @@ function LeadCard({ item, reason }: { item: InsightSummary; reason: 'featured' |
         {item.excerpt && <p className="mt-3 max-w-[34rem] leading-relaxed text-[#c3cfe2]">{item.excerpt}</p>}
         <InsightMeta item={item} className={styles.metaOnDark} />
         <span aria-hidden="true" className="mt-5 inline-flex items-center gap-1.5 font-semibold text-white">
-          Read article <SiteArrow size={16} />
+          Read article <SiteActionArrow />
         </span>
       </div>
     </article>
@@ -230,7 +230,7 @@ export function InsightsCapabilityBridge() {
           <SiteReveal as="li" key={capability.slug} motion="item">
             <Link href={`/services/${capability.slug}`} className={styles.bridgeLink}>
               <span>{capability.name}</span>
-              <SiteArrow size={15} />
+              <SiteActionArrow size={15} />
             </Link>
           </SiteReveal>
         ))}

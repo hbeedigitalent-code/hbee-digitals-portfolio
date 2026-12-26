@@ -65,6 +65,9 @@ export const RATE_LIMITS = {
   growth_support: { requests: 5, window: '10 m' },
   // Acknowledgements to one address (the address is unverified), keyed by a hash of it.
   growth_support_ack: { requests: 2, window: '24 h' },
+  // 2027 Store Growth Programme application (POST /api/growth-programme-application) and its confirmations: same sizing.
+  growth_programme: { requests: 5, window: '10 m' },
+  growth_programme_ack: { requests: 2, window: '24 h' },
   // Admin TOTP attempts, keyed by the signed-in admin's user id (NOT by IP, so rotating addresses does not help).
   // 8 per 10 minutes leaves room for typos but caps guessing a 6-digit code at ~1,100 tries a day.
   adminTotp: { requests: 8, window: '10 m' },

@@ -5,6 +5,7 @@
 // Titles are fixed editorial text: no request data reaches the image.
 
 export const PAGE_CARD_TITLES: Record<string, string> = {
+  'growth-programme': '2027 Store Growth Programme',
   'growth-support': 'Growth Support Initiative: practical improvements for your store',
   'growth-review': 'Free Shopify Growth Review: find what to fix first',
   services: 'Ecommerce growth services for Shopify brands',

@@ -10,7 +10,7 @@ import { SiteTag } from '../primitives/SiteCard'
 import { SiteImage } from '../primitives/SiteImage'
 import { SiteSection } from '../primitives/SiteSection'
 import { SiteDisplayHeading, SiteEyebrow } from '../primitives/SiteTypography'
-import { SiteArrow } from '../primitives/SiteIcons'
+import { SiteActionArrow } from '../primitives/SiteIcons'
 import { WORK_INTRO } from './services-content'
 import homeStyles from '../home/home.module.css'
 import styles from './services.module.css'
@@ -89,7 +89,7 @@ export function ServicesWork({ work }: { work: FeaturedWork[] }) {
 
 function WorkCard({ item }: { item: FeaturedWork }) {
   return (
-    <article className={cn(homeStyles.mediaHover, styles.workCard, 'group relative flex w-full flex-col')}>
+    <article data-arrow-host="" className={cn(homeStyles.mediaHover, styles.workCard, 'group relative flex w-full flex-col')}>
       <div className={cn(homeStyles.media, 'aspect-[16/10]')}>
         {item.image ? (
           <SiteImage src={item.image.src} alt={item.image.alt} sizes="(min-width: 1280px) 22vw, (min-width: 768px) 45vw, 100vw" />
@@ -125,7 +125,7 @@ function WorkCard({ item }: { item: FeaturedWork }) {
         )}
 
         <span aria-hidden="true" className="mt-auto inline-flex items-center gap-1.5 pt-5 font-semibold text-hb-link group-hover:underline">
-          View project <SiteArrow size={16} className="transition-transform duration-[var(--hb-dur-base)] group-hover:translate-x-[3px]" />
+          View project <SiteActionArrow />
         </span>
       </div>
     </article>
