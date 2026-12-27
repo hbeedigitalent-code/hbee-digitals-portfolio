@@ -5,6 +5,7 @@ import { CaseStudiesCollection, CaseStudiesHero } from '@/components/site/work/C
 import { WorkCta } from '@/components/site/work/WorkSections'
 import { portfolioCreativeEnabled } from '@/lib/portfolio-creative'
 import { pageMetadata } from '@/lib/site/seo'
+import { pageCard } from '@/lib/site/page-cards'
 import { pageJsonLd } from '@/lib/site/page-schema'
 import { getCaseStudies } from '@/lib/site/work-data'
 
@@ -22,6 +23,7 @@ export const metadata: Metadata = pageMetadata({
   title: 'Ecommerce Case Studies',
   description: DESCRIPTION,
   path: '/case-studies',
+  socialImage: pageCard('case-studies'),
 })
 
 export default async function CaseStudiesPage() {

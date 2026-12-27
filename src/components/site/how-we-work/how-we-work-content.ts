@@ -83,7 +83,7 @@ export const CAPABILITIES_INTRO = {
   headline: ['Capabilities enter', 'the process where needed.'],
   copy:
     'You do not need every Hbee capability. The relevant capabilities enter where the diagnosis calls for them, and what does not apply is left out.',
-  railNote: 'Each capability joins at the stage the diagnosis calls for. None is a fixed package.',
+  railNote: 'Each capability joins at the stage the diagnosis calls for. You never have to buy all six together. When the job is clear, our packages have a fixed scope and price.',
 }
 
 export const WORKING_INTRO = {
@@ -148,7 +148,7 @@ export const HOW_QUESTIONS: { question: string; answer: string }[] = [
   {
     question: 'Do I need every Hbee capability?',
     answer:
-      'No. The six capabilities are not a package. Each enters the work only where the diagnosis calls for it, and what does not apply is left out.',
+      'No. The six capabilities are not sold as one compulsory bundle. Each enters the work only where the diagnosis calls for it, and what does not apply is left out.',
   },
   {
     question: 'How does Hbee decide what to fix first?',

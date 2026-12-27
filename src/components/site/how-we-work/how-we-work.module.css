@@ -436,7 +436,7 @@
 .portalMilestones li { display: flex; align-items: center; gap: 0.5rem; }
 .portalMilestones li::before { content: ''; width: 8px; height: 8px; border: 1.5px solid var(--hb-structure-soft); border-radius: 2px; }
 .portalMilestones li[data-done]::before { border-color: var(--hb-blue); background: var(--hb-blue); }
-.portalNote { padding: 0.5rem 1rem; border-top: 1px solid var(--hb-border); font-size: 0.75rem; color: var(--hb-fg-muted); text-align: right; }
+.portalNote { padding: 0.5rem 1rem; border-top: 1px solid var(--hb-border); font-size: 0.75rem; color: var(--hb-fg-body); text-align: right; }
 @media (max-width: 639px) {
   .portalBody { grid-template-columns: minmax(0, 1fr); }
   .portalNav { flex-direction: row; overflow: hidden; border-right: 0; border-bottom: 1px solid var(--hb-border); white-space: nowrap; }

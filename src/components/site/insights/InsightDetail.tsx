@@ -4,6 +4,8 @@ import { InsightArticleBody } from './InsightArticleBody'
 import { InsightReadingProgress } from './InsightReadingProgress'
 import { cn } from '@/lib/cn'
 import { insightHref, SITE_URL } from '@/lib/blog-utils'
+import { insightPackage, packageFacts, withPackageLink } from '@/lib/site/insight-package'
+import { packagePath } from '@/lib/pricing/packages'
 import type { InsightDetail } from '@/lib/site/insights-data'
 import { SiteReveal } from '../motion/SiteReveal'
 import { SiteImage } from '../primitives/SiteImage'
@@ -25,6 +27,7 @@ import styles from './insights.module.css'
 const ARTICLE_ID = 'insight-article'
 
 export function InsightDetailPage({ detail }: { detail: InsightDetail }) {
+  const pkg = insightPackage(detail.slug)
   const hasToc = detail.toc.length > 0
   const hasRelated = detail.related.length > 0
   return (
@@ -36,7 +39,8 @@ export function InsightDetailPage({ detail }: { detail: InsightDetail }) {
           <div className={cn(styles.articleGrid, hasToc && styles.articleGridToc, hasRelated && styles.articleGridRelated, !hasToc && !hasRelated && styles.articleGridLean)}>
             {hasToc && <ArticleToc detail={detail} />}
             <div className={styles.articleMain}>
-              {detail.html ? <InsightArticleBody html={detail.html} id={ARTICLE_ID} /> : null}
+              {detail.html ? <InsightArticleBody html={withPackageLink(detail.html, pkg, styles.packageLine)} id={ARTICLE_ID} /> : null}
+              <RelatedPackage pkg={pkg} />
               {detail.capabilityLinks.length > 0 && (
                 <SiteReveal motion="soft">
                   <RelatedCapability detail={detail} />
@@ -115,6 +119,24 @@ function ArticleToc({ detail }: { detail: InsightDetail }) {
         ))}
       </ol>
     </nav>
+  )
+}
+
+/* Where the article leads: the matching package, from the shared price data. */
+function RelatedPackage({ pkg }: { pkg: ReturnType<typeof insightPackage> }) {
+  return (
+    <aside aria-labelledby="insight-package" className={styles.packageBlock}>
+      <p id="insight-package" className={styles.capabilityLabel}>
+        Related package
+      </p>
+      <Link href={packagePath(pkg.slug)} className={styles.capabilityLink}>
+        {pkg.name}
+        <SiteActionArrow size={15} />
+      </Link>
+      <p className={styles.capabilityAlso}>
+        {pkg.problem}? {packageFacts(pkg)}
+      </p>
+    </aside>
   )
 }
 

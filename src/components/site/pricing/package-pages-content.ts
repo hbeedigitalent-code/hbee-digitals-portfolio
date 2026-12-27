@@ -121,7 +121,7 @@ export const PACKAGE_PAGES: Record<PackagePageSlug, PackagePageCopy> = {
     },
     headline: 'One useful improvement after another, every month',
     text: 'Your store keeps changing, and so do your customers. You get up to 10 hours of work a month across your website, search, emails and creative. We agree the priority together each month.',
-    signs: ['You want steady improvements every month.', 'Your store keeps changing, and so do your customers.', 'You’ve finished a sprint, so we already know your store.'],
+    signs: ['You want steady improvements every month.', 'Your store keeps changing, and so do your customers.', 'You want to keep improving after a sprint.'],
     get: ['A monthly priority call.', 'The agreed work.', 'A short report on what changed and what comes next.'],
     goodToKnow: [
       `${standardPrice(monthly)}, or ${caseStudyPrice(monthly)} for the first ${monthly.caseStudyMonths} months with a case study agreement.`,

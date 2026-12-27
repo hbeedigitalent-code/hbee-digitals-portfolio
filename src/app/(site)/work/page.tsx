@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import { MediaShowcase } from '@/components/site/media/MediaShowcase'
 import { getShowcase } from '@/lib/site/showcase-data'
 import { pageMetadata } from '@/lib/site/seo'
+import { pageCard } from '@/lib/site/page-cards'
 import { pageJsonLd } from '@/lib/site/page-schema'
 
 import { WorkCollection, WorkCta, WorkHero } from '@/components/site/work/WorkSections'
@@ -25,6 +26,7 @@ export const metadata: Metadata = pageMetadata({
   title: TITLE,
   description: DESCRIPTION,
   path: '/work',
+  socialImage: pageCard('work'),
 })
 
 export default async function WorkPage() {

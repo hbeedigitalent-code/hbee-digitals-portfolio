@@ -162,7 +162,7 @@ export function GrowthProcess() {
   )
 }
 
-/* ── 04 — Capabilities enter where needed: WHAT may enter the process (not a package) ── */
+/* ── 04 — Capabilities enter where needed: WHAT may enter the process (never one compulsory bundle; packages with fixed prices are on /pricing) ── */
 
 export function ProcessCapabilities() {
   return (

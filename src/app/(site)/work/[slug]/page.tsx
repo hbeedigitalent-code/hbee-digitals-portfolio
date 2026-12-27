@@ -29,7 +29,8 @@ export async function generateMetadata({ params }: { params: { slug: string } })
 export default async function CaseStudyPage({ params }: { params: { slug: string } }) {
   const detail = await getWorkDetail(params.slug)
   if (!detail) notFound()
-  // A Case Study has exactly one canonical page; never render a second copy here.
+  // A Case Study has exactly one canonical page; never render a second copy here. Temporary, because the mark can be removed in
+  // Admin; Beautovia Essence, whose address is settled, is redirected permanently in next.config.js.
   if (detail.creative?.caseStudy) redirect(`/case-studies/${params.slug}`)
   // Next-project navigation belongs to the creative experience only (flag on).
   const next = detail.creative ? await getNextWork(params.slug) : null

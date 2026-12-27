@@ -25,8 +25,8 @@ import {
   HERO,
   HOW_ID,
   INVESTMENT,
-  NOMINATION,
-  NOMINATION_ID,
+  OVERVIEW,
+  OVERVIEW_ID,
   PROCESS,
   PROOF,
   type CtaLocation,
@@ -85,20 +85,15 @@ export function GrowthSupportHero() {
             <span className="min-w-0 flex-1 leading-relaxed">{HERO.eyebrow}</span>
           </p>
           <h1 id="gs-title" className="mt-4 font-hb-display font-bold text-hb-fg">
-            <span className={styles.heroTitle}>
-              {HERO.headline}
-              <span className={homeStyles.stop}>.</span>
-            </span>{' '}
-            <span className={styles.heroSubtitle}>{HERO.subheadline}</span>
+            <span className={styles.heroTitle}>{HERO.headline}</span>
           </h1>
           <SiteLede className="mt-4 max-w-[34rem]">{HERO.lede}</SiteLede>
           <div className={styles.actions}>
             <ApplyCta location="hero" />
-            <a href={`#${NOMINATION_ID}`} className={siteButtonClasses('secondary', 'lg')}>
+            <a href={`#${OVERVIEW_ID}`} className={siteButtonClasses('secondary', 'lg')}>
               {HERO.secondaryCta}
             </a>
           </div>
-          <p className={styles.heroPrice}>{HERO.price}</p>
           <p className={styles.whatsappLine}>
             Prefer to chat? <WhatsAppCta location="hero" className={styles.link}>{HERO.whatsappCta}</WhatsAppCta>
           </p>
@@ -111,31 +106,31 @@ export function GrowthSupportHero() {
   )
 }
 
-/* ── 2. What the nomination means (White) ── */
+/* ── 2. What this is (White) ── */
 
-export function NominationExplained() {
+export function Overview() {
   return (
-    <SiteSection tone="white" id={NOMINATION_ID} aria-labelledby="gs-nomination-title" className={styles.anchored}>
-      <SectionHead id="gs-nomination-title" eyebrow={NOMINATION.eyebrow} headline={NOMINATION.headline} copy={NOMINATION.copy} />
+    <SiteSection tone="white" id={OVERVIEW_ID} aria-labelledby="gs-overview-title" className={styles.anchored}>
+      <SectionHead id="gs-overview-title" eyebrow={OVERVIEW.eyebrow} headline={OVERVIEW.headline} copy={OVERVIEW.copy} />
       <div className={styles.isNot}>
         <SiteReveal motion="card" className={cn(surface.surface, surface.blue, styles.isNotCard)}>
-          <h3 className={styles.itemTitle}>{NOMINATION.isTitle}</h3>
+          <h3 className={styles.itemTitle}>{OVERVIEW.isTitle}</h3>
           <ul className={styles.ticks}>
-            {NOMINATION.is.map((i) => (
+            {OVERVIEW.is.map((i) => (
               <li key={i}>{i}</li>
             ))}
           </ul>
         </SiteReveal>
         <SiteReveal motion="card" className={cn(surface.surface, surface.soft, styles.isNotCard)}>
-          <h3 className={styles.itemTitle}>{NOMINATION.notTitle}</h3>
+          <h3 className={styles.itemTitle}>{OVERVIEW.notTitle}</h3>
           <ul className={styles.notList}>
-            {NOMINATION.not.map((n) => (
+            {OVERVIEW.not.map((n) => (
               <li key={n}>{n}</li>
             ))}
           </ul>
         </SiteReveal>
       </div>
-      <CtaBand location="nomination" />
+      <CtaBand location="overview" />
     </SiteSection>
   )
 }

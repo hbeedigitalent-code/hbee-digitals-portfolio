@@ -157,6 +157,7 @@ const exampleAndReading = {
 const page = loadTypeScript('src/app/(site)/services/[capability]/page.tsx', {
   'react/jsx-runtime': require('react/jsx-runtime'),
   '@/lib/site/seo': { pageMetadata },
+  '@/lib/site/page-cards': { pageCard: (slug) => ({ url: `https://hbeedigitals.com/og/page/${slug}` }) },
   '@/lib/site/insights-data': { getInsightsData: async () => ({ items: [], topics: [] }) },
   '@/lib/site/portfolio-creative-data': { getCapabilityWork: async () => [] },
   '@/lib/site/showcase-data': { getShowcase: async () => [] },
@@ -181,6 +182,7 @@ async function resolvedInsights(slug, publishedSlugs) {
   const resolver = loadTypeScript('src/app/(site)/services/[capability]/page.tsx', {
     'react/jsx-runtime': require('react/jsx-runtime'),
     '@/lib/site/seo': { pageMetadata },
+    '@/lib/site/page-cards': { pageCard: (slug) => ({ url: `https://hbeedigitals.com/og/page/${slug}` }) },
     '@/lib/site/insights-data': { getInsightsData: async () => ({ items, topics: [] }) },
     '@/lib/site/portfolio-creative-data': { getCapabilityWork: async () => [] },
     '@/lib/site/showcase-data': { getShowcase: async () => [] },

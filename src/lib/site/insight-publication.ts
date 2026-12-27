@@ -35,6 +35,12 @@ export const FEATURE_UNTIL: Readonly<Record<string, string>> = {
   'november-2026-e-commerce-readiness': '2026-11-30',
 }
 
+/**
+ * Black Friday / Cyber Monday articles. They stay published, searchable and linked, but never lead the hub:
+ * an evergreen article does.
+ */
+export const isSeasonalInsight = (slug: string): boolean => /black-friday|cyber-monday|bfcm/.test(slug)
+
 /** True when the slug has no feature window, or its last featured day has not passed. */
 export function isFeatureEligible(slug: string, now: Date = new Date()): boolean {
   const until = FEATURE_UNTIL[slug]

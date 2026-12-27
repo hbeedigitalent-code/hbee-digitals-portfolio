@@ -11,7 +11,7 @@ import { APPLY_ID, PRIMARY_CTA, WHATSAPP_HREF, type CtaLocation } from './growth
 import styles from './growth-support.module.css'
 
 /**
- * The primary "Continue Your Nomination" button. A native in-page anchor to the one
+ * The primary "Tell us what you need" button. A native in-page anchor to the one
  * enquiry form (#apply): it works before hydration, and the page's global smooth
  * scrolling (reduced-motion aware) applies. It records growth_support_cta_clicked
  * once per click with a non-personal cta_location.
@@ -51,7 +51,7 @@ export function WhatsAppCta({ location, className, children }: { location: 'hero
 }
 
 /**
- * Mobile-only sticky "Continue Your Nomination". Fixed (no layout shift), clear of the
+ * Mobile-only sticky "Tell us what you need". Fixed (no layout shift), clear of the
  * scroll-to-top button and the safe area. It is shown only while none of these is true,
  * decided by IntersectionObserver (no scroll listeners):
  *   - the hero CTA is on screen (it would repeat it),
@@ -60,7 +60,7 @@ export function WhatsAppCta({ location, className, children }: { location: 'hero
  * and it is also hidden while the on-screen keyboard is open or the cookie notice is up.
  * Hidden means visibility:hidden, so it is out of the tab order and the accessibility tree.
  */
-export function StickyNominationCta() {
+export function StickyApplyCta() {
   const attribution = useChecklistAttribution()
   const [visible, setVisible] = useState(false)
 

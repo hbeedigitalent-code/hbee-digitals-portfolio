@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import { pageMetadata } from '@/lib/site/seo'
+import { pageCard } from '@/lib/site/page-cards'
 
 import { ContactBooking, ContactIntro, ContactOtherWays } from '@/components/site/contact/ContactSections'
 import styles from '@/components/site/contact/contact.module.css'
@@ -14,9 +15,10 @@ const DESCRIPTION =
   'Contact Hbee Digitals about a project, service, partnership or question. Not sure what to fix first? Start with a Growth Review instead.'
 
 export const metadata: Metadata = pageMetadata({
-  absoluteTitle: 'Contact Hbee Digitals | Start a Conversation',
+  absoluteTitle: 'Contact Hbee Digitals | Reply Within 24 Hours',
   description: DESCRIPTION,
   path: '/contact',
+  socialImage: pageCard('contact'),
 })
 
 export const dynamic = 'force-dynamic'

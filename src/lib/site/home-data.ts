@@ -77,6 +77,14 @@ function stringList(value: unknown, max: number): string[] {
 
 /* ── Selected work ──────────────────────────────────────────── */
 
+/**
+ * Owner-approved corrections to a project's stored category (guide, chapter 2: Seed To Surf is Food). Display only: the CMS row is
+ * unchanged, and the entry can go once the row itself is corrected in Admin.
+ */
+const CATEGORY_CORRECTIONS: Readonly<Record<string, string>> = { 'seed-to-surf': 'Food' }
+export const correctedCategory = (slug: unknown): string | undefined =>
+  typeof slug === 'string' && Object.prototype.hasOwnProperty.call(CATEGORY_CORRECTIONS, slug) ? CATEGORY_CORRECTIONS[slug] : undefined
+
 export interface FeaturedWork {
   id: string
   slug: string
@@ -109,7 +117,7 @@ function toFeaturedWork(row: Row): FeaturedWork | null {
     href: portfolioCreativeEnabled() && row.is_case_study === true ? `/case-studies/${slug}` : `/work/${slug}`,
     client,
     title: title && title.toLowerCase() !== client.toLowerCase() ? title : undefined,
-    industry: text(row.industry) ?? text(row.category),
+    industry: correctedCategory(slug) ?? text(row.industry) ?? text(row.category),
     context: truncate(text(row.challenge) ?? text(row.brief) ?? text(row.description), 170),
     services: stringList(row.technologies_used, 3),
     image: image ? { src: image, alt: `${client} — project preview` } : undefined,

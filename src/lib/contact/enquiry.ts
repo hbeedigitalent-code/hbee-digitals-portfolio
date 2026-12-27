@@ -16,8 +16,9 @@ export const ENQUIRY_TYPES = [
   'Something else',
 ] as const
 
-/** No "Under $500" option, and no default selection. */
+/** "Under $500" is for Store Fix Plan buyers. No default selection. */
 export const BUDGETS = [
+  'Under $500',
   '$500 – $1,000',
   '$1,000 – $2,500',
   '$2,500 – $5,000',

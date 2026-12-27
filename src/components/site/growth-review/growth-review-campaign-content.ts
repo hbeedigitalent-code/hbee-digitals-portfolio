@@ -2,10 +2,11 @@
  * Copy for the Free Shopify Growth Review offer.
  *
  * The OFFER copy below is evergreen. The (now retired) seasonal block lives in
- * bfcm-context.ts so it can be switched on and off on its own. No response-time
- * guarantee is made anywhere on this page: the team reviews each submission and
- * contacts the visitor with the next steps.
+ * bfcm-context.ts so it can be switched on and off on its own. The reply time is the
+ * company-wide one (COMPANY_COPY.replyTime): beside the form button and in the confirmation.
  */
+
+import { COMPANY_COPY } from '../../../lib/site/company'
 
 export const GR_OFFER_HERO = {
   eyebrow: 'FREE SHOPIFY GROWTH REVIEW',
@@ -26,6 +27,8 @@ export const GR_RECEIVE = {
     },
     { title: 'What to do next', text: 'A practical next step for each priority.' },
   ],
+  /** Keeps the free review shorter than the paid plan. The limit itself comes from the shared package data. */
+  scope: 'The free review covers the top 3 fixes. If you want a longer written list, look at the',
 } as const
 
 export const GR_LOOK = {
@@ -68,7 +71,7 @@ export const GR_REQUEST_RECEIVED = {
   eyebrow: 'Free Growth Review',
   status: 'Request received',
   title: 'Your Growth Review request is in.',
-  body: 'Our team will review your submission and contact you with the next steps. That includes the top 3 things we’d fix first.',
+  body: `Our team will review your submission and contact you with the next steps. That includes the top 3 things we’d fix first. ${COMPANY_COPY.replyTime}`,
   stepsTitle: 'What happens now',
   steps: [
     'Check the email address you submitted — we’ve sent a confirmation.',

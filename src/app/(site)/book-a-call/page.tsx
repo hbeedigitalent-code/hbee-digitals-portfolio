@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import { pageMetadata } from '@/lib/site/seo'
+import { pageCard } from '@/lib/site/page-cards'
 import { pageJsonLd } from '@/lib/site/page-schema'
 import { BOOK_CALL_HREF } from '@/lib/site/routes'
 
@@ -14,7 +15,7 @@ const TITLE = 'Book a Growth Discovery Call | Hbee Digitals'
 const DESCRIPTION =
   'Schedule a free 30-minute discovery call to discuss your business, website, customer experience and growth objectives.'
 
-export const metadata: Metadata = pageMetadata({ absoluteTitle: TITLE, description: DESCRIPTION, path: BOOK_CALL_HREF })
+export const metadata: Metadata = pageMetadata({ absoluteTitle: TITLE, description: DESCRIPTION, path: BOOK_CALL_HREF, socialImage: pageCard('book-a-call') })
 
 const jsonLd = pageJsonLd({ path: BOOK_CALL_HREF, name: 'Book a Growth Discovery Call', description: DESCRIPTION, breadcrumb: 'Book a call' })
 

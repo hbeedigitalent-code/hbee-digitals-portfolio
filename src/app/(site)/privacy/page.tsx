@@ -3,11 +3,16 @@ import type { Metadata } from 'next'
 import { LegalDocument } from '@/components/site/legal/LegalDocument'
 import { COMPANY, COMPANY_COPY } from '@/lib/site/company'
 import { pageMetadata } from '@/lib/site/seo'
+import { pageCard } from '@/lib/site/page-cards'
+
+const DESCRIPTION =
+  "How Hbee Digitals collects, uses and protects personal information when you use its website, contact forms and call-booking tools."
 
 export const metadata: Metadata = pageMetadata({
   absoluteTitle: "Privacy Policy | Hbee Digitals",
-  description: "How Hbee Digitals collects, uses and protects personal information when you use its website, contact forms and call-booking tools.",
+  description: DESCRIPTION,
   path: '/privacy',
+  socialImage: pageCard('privacy'),
 })
 
 const sections = [
@@ -56,6 +61,8 @@ const sections = [
 export default function PrivacyPage() {
   return (
     <LegalDocument
+      path="/privacy"
+      description={DESCRIPTION}
       title="Privacy Policy"
       intro="This policy explains how Hbee Digitals collects, uses, and protects information shared with us."
       notice={

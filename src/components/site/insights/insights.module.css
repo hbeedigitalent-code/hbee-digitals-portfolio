@@ -380,7 +380,7 @@
 /* Share row (ArticleShareActions): quiet, outlined, one line where it fits and a clean wrap where it does not. Focus uses the site's global
    [data-surface='site'] :focus-visible ring; nothing here removes it. */
 .share { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.875rem; margin-top: 1.5rem; max-width: 100%; }
-.shareLabel { margin: 0; font-size: 0.8125rem; font-weight: 600; line-height: 1.4; color: var(--hb-fg-muted); }
+.shareLabel { margin: 0; font-size: 0.8125rem; font-weight: 600; line-height: 1.4; color: var(--hb-fg-body); }
 .shareList { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0; padding: 0; list-style: none; }
 .shareBtn {
   display: inline-flex;
@@ -406,6 +406,11 @@
 
 /* Reading column wrapper: article body, then the quiet capability context. */
 .articleMain { min-width: 0; }
+.packageBlock { margin-top: 3rem; padding: 1.25rem 1.5rem; border-left: 3px solid var(--hb-orange); border-radius: 0 12px 12px 0; background: var(--hb-mist); }
+.packageBlock + * .capabilityBlock { margin-top: 1rem; }
+/* The same link once in the middle of the article (added to the sanitized HTML by withPackageLink). */
+.prose .packageLine { margin: 2.5rem 0 0; padding: 1rem 1.25rem; border-left: 3px solid var(--hb-orange); border-radius: 0 12px 12px 0; background: var(--hb-mist); }
+.prose .packageLine a { display: block; min-height: 32px; font-family: var(--hb-font-display); font-weight: 700; }
 .capabilityBlock { margin-top: 3rem; padding: 1.25rem 1.5rem; border-left: 3px solid var(--hb-blue); border-radius: 0 12px 12px 0; background: var(--hb-mist); }
 .capabilityLabel { font-size: var(--hb-text-eyebrow); font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--hb-fg-body); }
 .capabilityLink { display: inline-flex; min-height: 44px; align-items: center; gap: 0.5rem; margin-top: 0.25rem; font-family: var(--hb-font-display); font-size: 1.125rem; font-weight: 700; color: var(--hb-link); text-underline-offset: 6px; }

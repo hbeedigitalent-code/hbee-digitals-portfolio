@@ -7,6 +7,7 @@
  * to do with the scored Growth Assessment (form-model.ts / GrowthReviewForm).
  */
 
+import { COMPANY_COPY } from '../../../lib/site/company'
 import { isValidWebsite } from './form-model'
 
 export const QUICK_SUBMIT_URL = '/api/growth-review-request'
@@ -20,7 +21,8 @@ export const QUICK_COPY = {
   challengePlaceholder: 'For example: plenty of visitors, but very few first orders.',
   cta: 'Get My Free Growth Review',
   busy: 'Sending…',
-  timeNote: 'Takes under a minute.',
+  /** Shown directly under the button. */
+  timeNote: `${COMPANY_COPY.replyTime} Takes under a minute.`,
   privacy: 'We only use this to review your store and send your Growth Review.',
 } as const
 

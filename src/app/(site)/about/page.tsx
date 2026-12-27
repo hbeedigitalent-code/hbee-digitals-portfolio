@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import { pageMetadata } from '@/lib/site/seo'
+import { pageCard } from '@/lib/site/page-cards'
 import { pageJsonLd } from '@/lib/site/page-schema'
 
 import {
@@ -24,7 +25,7 @@ import { getAboutData } from '@/lib/site/about-data'
  * organization is referenced by @id (no duplicate Organization, no Person, no
  * FAQPage — the questions are visible HTML).
  */
-const TITLE = 'About Hbee Digitals | Digital Growth Studio for Shopify Brands'
+const TITLE = 'About Hbee Digitals | Ecommerce Growth Studio in Abuja'
 const DESCRIPTION =
   'Hbee Digitals is a digital growth studio for Shopify and ecommerce brands. Meet the team and see how six capabilities connect around what limits growth.'
 
@@ -32,6 +33,7 @@ export const metadata: Metadata = pageMetadata({
   absoluteTitle: TITLE,
   description: DESCRIPTION,
   path: '/about',
+  socialImage: pageCard('about'),
 })
 
 export const revalidate = 60

@@ -1,5 +1,6 @@
 /**
- * Growth Support Initiative (/growth-support) — page copy.
+ * Small store projects (/growth-support) — page copy. The page is for people the team sends there: live, but unlisted
+ * (nothing links to it, it is out of the sitemap and it carries noindex, follow). Keep it separate from the 2027 programme.
  *
  * Commercial rules for edits: the only approved price is "selected small, clearly
  * defined implementation projects from $75 USD in total" (not a deposit, hourly
@@ -11,11 +12,7 @@
  * publishes. Proof is limited to genuine published Hbee work, with no invented
  * outcomes, metrics or testimonials.
  *
- * Audience: merchants who received the outreach message "Your store has been
- * nominated for our Growth Support Initiative", and anyone who finds the page
- * through search. The page must make sense to both.
- *
- * One primary action ("Discuss Your Store") is used on every CTA and the submit button.
+ * One primary action (PRIMARY_CTA) is used on every CTA.
  */
 
 import type { CapabilitySlug } from '../services/capability-entities'
@@ -26,35 +23,33 @@ export const HOW_ID = 'how-it-works'
 /** The Hbee WhatsApp number already published on /contact and in the floating button. */
 export const WHATSAPP_HREF =
   'https://wa.me/2348153153827?text=' +
-  encodeURIComponent('Hello Hbee Digitals, my store was nominated for the Growth Support Initiative and I would like to talk about it.')
+  encodeURIComponent('Hello Hbee Digitals, I would like to talk about a small project for my store.')
 
-export const PRIMARY_CTA = 'Continue Your Nomination'
+export const PRIMARY_CTA = 'Tell us what you need'
 
 /** Values of the non-personal cta_location parameter on growth_support_cta_clicked. */
-export type CtaLocation = 'hero' | 'nomination' | 'capabilities' | 'investment' | 'portfolio' | 'faq' | 'mobile_sticky'
+export type CtaLocation = 'hero' | 'overview' | 'capabilities' | 'investment' | 'portfolio' | 'faq' | 'mobile_sticky'
 
-export const NOMINATION_ID = 'nomination'
+export const OVERVIEW_ID = 'overview'
 
 export const HERO = {
-  eyebrow: 'Q1 2027 Growth Support',
-  headline: 'Your Store Has Been Nominated',
-  subheadline: 'Now, Let’s Build What’s Next.',
-  lede: 'A tailored opportunity to strengthen your brand, website and growth systems.',
-  price: 'Suitable, clearly defined projects start from $75 USD.',
+  eyebrow: 'Small store projects',
+  headline: 'A smaller way to improve your store',
+  lede: 'If a full package isn’t right for your budget, we can fix one small, clearly defined thing. Suitable projects start from $75, and you’ll see the scope and price before you decide.',
   primaryCta: PRIMARY_CTA,
-  secondaryCta: 'Explore Growth Support',
+  secondaryCta: 'See how it works',
   whatsappCta: 'Message us on WhatsApp',
   visualLabel: 'The six Hbee capabilities connected as one system around the Hbee mark.',
 }
 
-export const NOMINATION = {
-  eyebrow: 'The nomination',
-  headline: 'What your nomination means.',
-  copy: 'Hbee invites selected new and growing ecommerce businesses to explore practical improvements. It is where a conversation starts.',
+export const OVERVIEW = {
+  eyebrow: 'What this is',
+  headline: 'One small fix, clearly agreed.',
+  copy: 'For new and growing ecommerce businesses that want one practical improvement. It starts with a conversation.',
   isTitle: 'It is',
-  is: ['An invitation to explore improvements with Hbee', 'A possible start to a paid project, if it fits'],
+  is: ['A small, clearly defined piece of paid work', 'A scope and price you see before you decide'],
   notTitle: 'It is not',
-  not: ['A grant or a scholarship', 'A guaranteed award or automatic acceptance', 'A free service'],
+  not: ['A grant or a scholarship', 'Automatic acceptance of every request', 'A free service'],
 }
 
 export const AREAS = {
@@ -92,7 +87,7 @@ export const PROCESS = {
   eyebrow: 'How it works',
   headline: 'Four steps to a project you have agreed to.',
   steps: [
-    { name: 'Continue your nomination', text: 'Share your store and what you would like to improve.' },
+    { name: 'Tell us what you need', text: 'Share your store and what you would like to improve.' },
     { name: 'We talk it through', text: 'Where there is a good fit and we have capacity, we contact you by email.' },
     { name: 'Agree the scope', text: 'If a project makes sense, we send scope, price, timeline and terms. You can say no.' },
     { name: 'Pay and implement', text: 'Once you approve and payment arrangements are complete, work begins.' },
@@ -140,15 +135,15 @@ export const FAQ = {
   headline: 'Straight answers.',
   items: [
     {
-      q: 'What does it mean that my store was nominated?',
-      a: 'Hbee selects ecommerce businesses it believes could benefit from practical improvements and invites them to talk. A nomination is an invitation to a conversation. It is not an approval, an award or a commitment from either side.',
+      q: 'Who is this for?',
+      a: 'Ecommerce businesses that could use a practical improvement but do not need, or cannot fit, a full package right now. Getting in touch starts a conversation. It is not an approval or a commitment from either side.',
     },
     {
       q: 'Is this a free service or a grant?',
       a: 'No. Growth Support is paid implementation work. It is not a cash grant, a scholarship or a free service. Suitable, clearly defined projects start from $75 USD.',
     },
     {
-      q: 'What can I receive from the initiative?',
+      q: 'What can I receive?',
       a: 'Practical implementation work in one or more of the six areas above, agreed as a defined project with its own deliverables. Reviews, advice and ongoing support are included only when the agreed scope says so.',
     },
     {
@@ -161,7 +156,7 @@ export const FAQ = {
     },
     {
       q: 'Can a new Shopify store take part?',
-      a: 'Yes. Newer live stores are welcome, and we look at the opportunity and your readiness rather than size or revenue. If you have not launched yet, tell us where you are and we will say honestly whether the initiative fits.',
+      a: 'Yes. Newer live stores are welcome, and we look at the opportunity and your readiness rather than size or revenue. If you have not launched yet, tell us where you are and we will say honestly whether this fits.',
     },
     {
       q: 'What happens after I express interest?',
@@ -183,9 +178,9 @@ export const FAQ = {
 }
 
 export const FORM_COPY = {
-  eyebrow: 'Continue your nomination',
+  eyebrow: 'Tell us what you need',
   headline: 'Tell us about your store.',
-  copy: 'A few details so we can look at your nomination.',
+  copy: 'A few details so we can look at what would help.',
   afterTitle: 'What happens next',
   points: [
     'We review your details. If there is a suitable next step, we reply by email.',
@@ -196,16 +191,16 @@ export const FORM_COPY = {
   budgetNote: 'These ranges help us understand likely scope. They are not quotes, and choosing one commits you to nothing.',
   submit: 'Submit your details',
   busy: 'Sending…',
-  privacy: 'By submitting, you agree that Hbee Digitals may use these details to review your nomination and contact you about it.',
+  privacy: 'By submitting, you agree that Hbee Digitals may use these details to review your request and contact you about it.',
   successTitle: 'We have your details.',
   successBody:
     'Thank you. We will look at your store and reply by email if there is a next step. Nothing has been purchased or committed.',
-  closedTitle: 'This initiative is not taking new enquiries.',
+  closedTitle: 'We are not taking new small projects right now.',
   closedBody: 'You can still contact the Hbee team about a project.',
 }
 
 export const FINAL = {
-  headline: 'Your nomination is waiting.',
+  headline: 'Start with one useful fix',
   copy: 'Share a few details about your store. There is no obligation, and nothing begins until a scope is agreed.',
   cta: PRIMARY_CTA,
   note: 'Suitable projects are selected based on fit and available capacity.',

@@ -121,7 +121,7 @@ assert.match(block, /pointer-events: none/)
 assert.ok(!/transition|animation/.test(block), 'no motion to disable: reduced-motion users still get accurate updates')
 const detail = read('src/components/site/insights/InsightDetail.tsx')
 assert.match(detail, /<InsightReadingProgress articleId=\{ARTICLE_ID\} \/>/)
-assert.match(detail, /<InsightArticleBody html=\{detail\.html\} id=\{ARTICLE_ID\} \/>/)
+assert.match(detail, /<InsightArticleBody html=\{withPackageLink\(detail\.html, pkg, styles\.packageLine\)\} id=\{ARTICLE_ID\} \/>/)
 assert.ok(!read('src/components/site/layout/SiteHeader.tsx').includes('Progress'), 'global header untouched')
 
 console.log('PASS: Insight reading progress - article-bounded 0-100% clamp, related/footer independence, dynamic-height recalculation, rAF coalescing, listener/observer cleanup, decorative a11y, token/offset guards.')

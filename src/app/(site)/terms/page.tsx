@@ -3,11 +3,16 @@ import type { Metadata } from 'next'
 import { LegalDocument } from '@/components/site/legal/LegalDocument'
 import { COMPANY_COPY } from '@/lib/site/company'
 import { pageMetadata } from '@/lib/site/seo'
+import { pageCard } from '@/lib/site/page-cards'
+
+const DESCRIPTION =
+  "The terms that apply when you use the Hbee Digitals website and its services, including how Hbee Digitals handles enquiries and engagements."
 
 export const metadata: Metadata = pageMetadata({
   absoluteTitle: "Terms of Service | Hbee Digitals",
-  description: "The terms that apply when you use the Hbee Digitals website and its services, including how Hbee Digitals handles enquiries and engagements.",
+  description: DESCRIPTION,
   path: '/terms',
+  socialImage: pageCard('terms'),
 })
 
 const sections = [
@@ -48,6 +53,8 @@ const sections = [
 export default function TermsPage() {
   return (
     <LegalDocument
+      path="/terms"
+      description={DESCRIPTION}
       title="Terms of Service"
       intro="These terms explain how our services, projects, payments, and responsibilities are handled."
       notice={COMPANY_COPY.terms}

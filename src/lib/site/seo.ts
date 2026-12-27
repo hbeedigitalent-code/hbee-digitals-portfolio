@@ -50,6 +50,9 @@ export function pageMetadata({ title, absoluteTitle, description, path, socialIm
   }
 }
 
+/** Live, unlisted pages: no search listing, but links on the page may still be followed. */
+export const UNLISTED: Pick<Metadata, 'robots'> = { robots: { index: false, follow: true } }
+
 /** Pages that must stay out of search results (confirmation states). */
 export const NOINDEX: Pick<Metadata, 'robots'> = {
   robots: { index: false, follow: false, nocache: true, googleBot: { index: false, follow: false } },

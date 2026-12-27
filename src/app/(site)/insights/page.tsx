@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import { pageMetadata } from '@/lib/site/seo'
+import { pageCard } from '@/lib/site/page-cards'
 
 import { InsightsCapabilityBridge, InsightsCollection, InsightsCta, InsightsHero } from '@/components/site/insights/InsightsSections'
 import { buildInsightsHubLd, getInsightsData } from '@/lib/site/insights-data'
@@ -18,6 +19,7 @@ export const metadata: Metadata = pageMetadata({
   title: 'Ecommerce Growth Insights for Shopify Brands',
   description: HUB_DESCRIPTION,
   path: '/insights',
+  socialImage: pageCard('insights'),
 })
 
 export default async function InsightsPage() {

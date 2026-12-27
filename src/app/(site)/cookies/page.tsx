@@ -2,11 +2,16 @@ import type { Metadata } from 'next'
 
 import { LegalDocument } from '@/components/site/legal/LegalDocument'
 import { pageMetadata } from '@/lib/site/seo'
+import { pageCard } from '@/lib/site/page-cards'
+
+const DESCRIPTION =
+  "How the Hbee Digitals website uses cookies and similar technologies, including analytics, and how you can accept or decline them."
 
 export const metadata: Metadata = pageMetadata({
   absoluteTitle: "Cookie Policy | Hbee Digitals",
-  description: "How the Hbee Digitals website uses cookies and similar technologies, including analytics, and how you can accept or decline them.",
+  description: DESCRIPTION,
   path: '/cookies',
+  socialImage: pageCard('cookies'),
 })
 
 const sections = [
@@ -43,6 +48,8 @@ const sections = [
 export default function CookiesPage() {
   return (
     <LegalDocument
+      path="/cookies"
+      description={DESCRIPTION}
       title="Cookie Policy"
       intro="This page explains how Hbee Digitals may use cookies and similar technologies."
       sections={sections}

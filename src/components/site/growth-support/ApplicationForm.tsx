@@ -36,7 +36,7 @@ const SUBMIT_URL = '/api/growth-support-application'
 const TERM_KEY = 'hbee.growthSupport.utmTerm.v1'
 const fid = (f: ApplicationField) => `gs-${f}`
 
-/** Timing and budget start on their non-committal answers, so a nominated merchant is not forced to decide either before talking to us. */
+/** Timing and budget start on their non-committal answers, so a merchant is not forced to decide either before talking to us. */
 const FORM_DEFAULTS: ApplicationAnswers = { ...EMPTY_APPLICATION, timing: 'Flexible', budget: BUDGETS[BUDGETS.length - 1] }
 
 /** utm_term is not part of the shared attribution record, so it is remembered for the tab session here. */

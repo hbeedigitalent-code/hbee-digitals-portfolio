@@ -203,6 +203,9 @@ const nextConfig = {
       // Replaced public content: permanent. Detail redirects pass the slug through.
       { source: '/projects', destination: '/work', permanent: true },
       { source: '/portfolio', destination: '/work', permanent: true },
+      // Beautovia Essence has one address, /case-studies. Both older ones go there in a single step (before the general rule).
+      { source: '/work/beautovia-essence-transformation', destination: '/case-studies/beautovia-essence-transformation', permanent: true },
+      { source: '/portfolio/beautovia-essence-transformation', destination: '/case-studies/beautovia-essence-transformation', permanent: true },
       { source: '/portfolio/:slug', destination: '/work/:slug', permanent: true },
       { source: '/blog', destination: '/insights', permanent: true },
       { source: '/blog/:slug', destination: '/insights/:slug', permanent: true },

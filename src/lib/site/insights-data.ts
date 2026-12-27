@@ -25,7 +25,7 @@ import { absoluteUrl, addHeadingIds, cleanBlogHtml, estimateReadTime, insightCan
 import { sanitizeBlogHtml } from '@/lib/sanitize-blog-html'
 import { imageUrl, text, truncate, type Row } from './home-data'
 import { insightCapabilitiesFor, GROWTH_REVIEW_CTA_SLUGS, insightCapabilityName, type InsightCapabilitySlug } from './insight-capabilities'
-import { isFeatureEligible, isPubliclyEligible } from './insight-publication'
+import { isFeatureEligible, isPubliclyEligible, isSeasonalInsight } from './insight-publication'
 
 if (typeof window !== 'undefined') {
   throw new Error('src/lib/site/insights-data.ts is server-only')
@@ -188,22 +188,24 @@ const byNewest = (a: InsightSummary, b: InsightSummary) => Date.parse(b.publishe
 
 /**
  * Pure: PUBLIC rows → landing data. Callers pass rows already filtered by the public
- * publication rule. Items are newest-first. The lead is the first explicitly featured
+ * publication rule. Evergreen items come first, then seasonal ones, each newest-first. The lead is the first explicitly featured
  * article that is still inside its editorial feature window, otherwise the newest
- * article inside its window; an expired seasonal article stays in the archive but
+ * article inside its window. A Black Friday / Cyber Monday article stays in the archive but
  * never leads.
  */
 export function buildInsightsData(rows: Row[], now: Date = new Date()): InsightsData {
   const pairs = rows.map((row) => ({ row, item: toSummary(row) })).filter((p): p is { row: Row; item: InsightSummary } => p.item !== null)
-  const items = pairs.map((p) => p.item).sort(byNewest)
+  const items = pairs.map((p) => p.item).sort((a, b) => Number(isSeasonalInsight(a.slug)) - Number(isSeasonalInsight(b.slug)) || byNewest(a, b))
   const topics = groupTopics(
     pairs.map((p) => p.row),
     items,
   )
-  const eligible = items.filter((i) => isFeatureEligible(i.slug, now))
+  const eligible = items.filter((i) => isFeatureEligible(i.slug, now) && !isSeasonalInsight(i.slug))
   const featured = eligible.find((i) => i.featured)
   const latest = eligible[0]
-  const lead = featured ? { item: featured, reason: 'featured' as const } : latest ? { item: latest, reason: 'latest' as const } : undefined
+  // "Latest" is said only when it is true: with a newer seasonal article published, the evergreen lead is a chosen one.
+  const isNewest = latest && !items.some((i) => byNewest(i, latest) < 0)
+  const lead = featured ? { item: featured, reason: 'featured' as const } : latest ? { item: latest, reason: isNewest ? ('latest' as const) : ('featured' as const) } : undefined
   return { items, topics, lead }
 }
 

@@ -362,7 +362,7 @@ const row = (slug, extra = {}) => ({
   deepEq(contactLd.publisher, { '@id': 'https://hbeedigitals.com#organization' })
   assert.ok(contactScripts.some((s) => s['@type'] === 'BreadcrumbList'))
   assert.ok(!/LocalBusiness|areaServed|FAQPage|"@type":"Organization"/.test(JSON.stringify(contactScripts)), 'no LocalBusiness / areaServed / FAQPage / duplicate Organization')
-  assert.equal(contactPage.metadata.absoluteTitle, 'Contact Hbee Digitals | Start a Conversation')
+  assert.equal(contactPage.metadata.absoluteTitle, 'Contact Hbee Digitals | Reply Within 24 Hours')
   assert.ok(contactPage.metadata.description.length <= 160 && !/12–24/.test(contactPage.metadata.description))
 
   console.log('S4.2 Insights + Contact checks passed')

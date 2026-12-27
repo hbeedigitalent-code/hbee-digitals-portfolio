@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 
 import { pageMetadata } from '@/lib/site/seo'
+import { pageCard } from '@/lib/site/page-cards'
 import { getInsightsData } from '@/lib/site/insights-data'
 import { getCapabilityWork } from '@/lib/site/portfolio-creative-data'
 import { CapabilityDetailPage } from '@/components/site/capability/CapabilityDetailPage'
@@ -30,6 +31,7 @@ export function generateMetadata({ params }: { params: { capability: string } })
     title: detail.seo.title,
     description: detail.seo.description,
     path: `/services/${params.capability}`,
+    socialImage: pageCard(params.capability),
   })
 }
 

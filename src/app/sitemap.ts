@@ -19,7 +19,7 @@ function realDate(value: unknown): Date | undefined {
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // Final public routes only. Retired paths (/portfolio, /blog, /process,
   // /growth-readiness, /assessment, /reviews, /before-after, /faq) redirect and are deliberately absent;
-  // /growth-review/received is a noindex confirmation state and is absent too.
+  // /growth-review/received is a noindex confirmation state and is absent too, as is the unlisted, noindex /growth-support.
   const staticRoutes = [
     { route: '', priority: 1, changeFrequency: 'weekly' as const },
 
@@ -41,8 +41,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { route: '/growth-review', priority: 0.9, changeFrequency: 'monthly' as const },
 
     { route: '/growth-programme', priority: 0.9, changeFrequency: 'monthly' as const },
-
-    { route: '/growth-support', priority: 0.8, changeFrequency: 'monthly' as const },
 
     { route: '/bfcm-readiness-checklist', priority: 0.7, changeFrequency: 'monthly' as const },
 

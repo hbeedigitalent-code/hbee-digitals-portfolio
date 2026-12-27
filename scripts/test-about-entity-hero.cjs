@@ -126,7 +126,7 @@ assert.ok(/Hbee Digitals/.test(ABOUT.ABOUT_HERO.headline) && /Shopify/.test(ABOU
 assert.ok(/ecommerce growth/i.test(ABOUT.ABOUT_HERO.lede), 'The lede explains what Hbee connects')
 const aboutAll = [...strings(ABOUT), stripComments(aboutSections), stripComments(aboutTeam), stripComments(aboutVisuals)].join('\n')
 assert.ok(!/growth partner/i.test(aboutAll), '"Growth partner" is not introduced as a second primary descriptor')
-assert.ok(/absoluteTitle: TITLE/.test(aboutPage) && /Digital Growth Studio for Shopify/.test(aboutPage), 'About metadata states the entity')
+assert.ok(/absoluteTitle: TITLE/.test(aboutPage) && aboutPage.includes("'About Hbee Digitals | Ecommerce Growth Studio in Abuja'"), 'About metadata uses the approved search title')
 
 assert.deepEqual(
   plain(CAPABILITY_ORDER.map((s) => CAPABILITY_ENTITIES[s].name).sort()),

@@ -9,6 +9,7 @@
 // eligibility implication, and sends no score. Best-effort: deliver() never
 // throws, and the route does not depend on the outcome.
 
+import { COMPANY_COPY } from '@/lib/site/company'
 import { getResend } from '@/lib/emails/resend-client'
 import { configuredReplyTo, deliver, emailFrom, supportEmail, type EmailSendResult } from '@/lib/emails/layout'
 import { cleanText, renderHbeeEmail, type HbeeEmailBlock, type HbeeEmailOptions } from '@/lib/emails/hbee-email'
@@ -34,7 +35,7 @@ export function buildGrowthRequestAcknowledgementEmail(data: ContentData): HbeeE
       type: 'paragraph',
       text:
         'Thanks for requesting a free Growth Review. Our team will review your submission and contact you with ' +
-        'the top 3 things we’d fix first and the next steps.',
+        `the top 3 things we’d fix first and the next steps. ${COMPANY_COPY.replyTime}`,
     },
     { type: 'heading', text: 'What you’ll receive' },
     {

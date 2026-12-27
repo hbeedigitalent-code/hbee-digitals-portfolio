@@ -31,11 +31,11 @@ export function BookingHero() {
             Growth Discovery Call
           </p>
           <h1 id="book-title" className={`mt-6 max-w-[40rem] font-hb-display font-bold text-hb-fg ${styles.title}`}>
-            Let’s Talk About Your <span className="text-hb-blue">Next Stage of Growth.</span>
+            Book your free <span className="text-hb-blue">30-minute call</span>
           </h1>
           <SiteLede className="mt-6 max-w-[34rem]">
-            Book a free 30-minute discovery call to discuss your business, current challenges and potential growth
-            opportunities.
+            Tell us a little about your store. We’ll look at it before we speak, so you leave the call knowing what we’d fix
+            first.
           </SiteLede>
           <ul className={styles.facts}>
             <li className={styles.fact}>

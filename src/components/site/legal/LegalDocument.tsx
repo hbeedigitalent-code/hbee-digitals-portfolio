@@ -3,6 +3,7 @@ import { SiteContainer } from '../primitives/SiteContainer'
 import { SiteSection } from '../primitives/SiteSection'
 import { SiteDisplayHeading, SiteEyebrow, SiteLede } from '../primitives/SiteTypography'
 
+import { pageJsonLd } from '@/lib/site/page-schema'
 import type { ReactNode } from 'react'
 
 export interface LegalSection {
@@ -11,6 +12,9 @@ export interface LegalSection {
 }
 
 interface LegalDocumentProps {
+  /** Site-relative path and description, for the page's WebPage and breadcrumb data. */
+  path: string
+  description: string
   title: string
   intro: string
   /** Who the document is with: shown at the top, before the sections. */
@@ -24,9 +28,12 @@ interface LegalDocumentProps {
  * legal copy, unchanged, inside the public site surface. Content comes from
  * the page files; this component only lays it out.
  */
-export function LegalDocument({ title, intro, notice, sections, closing }: LegalDocumentProps) {
+export function LegalDocument({ path, description, title, intro, notice, sections, closing }: LegalDocumentProps) {
   return (
     <SiteSection tone="cloud" aria-labelledby="legal-title">
+      {pageJsonLd({ path, name: title, description, breadcrumb: title }).map((block, i) => (
+        <script key={i} type="application/ld+json" dangerouslySetInnerHTML={{ __html: block }} />
+      ))}
       <SiteContainer>
         <div className="mx-auto max-w-[52rem]">
           <SiteEyebrow signal>Legal</SiteEyebrow>

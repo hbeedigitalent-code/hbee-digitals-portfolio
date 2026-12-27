@@ -24,7 +24,7 @@ import { cache } from 'react'
 
 import { supabase } from '@/lib/supabase'
 import { absoluteUrl } from '@/lib/blog-utils'
-import { imageUrl, isValidPortfolioSlug, text, truncate, type Row } from './home-data'
+import { correctedCategory, imageUrl, isValidPortfolioSlug, text, truncate, type Row } from './home-data'
 import { portfolioCreativeEnabled, type PortfolioMedia } from '@/lib/portfolio-creative'
 import {
   capabilityRefs, caseStudyHref, engagementTypeOf, isCaseStudy, projectStatusOf, videoPlayback,
@@ -129,7 +129,7 @@ function toWorkItem(row: Row, creative?: WorkCreativeIndex): WorkItem | null {
   const client = clientOf(row)
   if (!client) return null
 
-  const category = text(row.category) ?? text(row.industry)
+  const category = correctedCategory(slug) ?? text(row.category) ?? text(row.industry)
   const legacyImage = imageUrl(row.image_url) ?? imageUrl(row.featured_image) ?? imageUrl(row.after_image)
   const key = String(row.id)
   const typedCover = creative && !legacyImage ? creative.cover[key] : undefined
@@ -355,8 +355,9 @@ export function toWorkDetail(row: Row, typedMedia: PortfolioMedia[] = [], creati
   const summary = text(row.description)
   // Creative mode falls back to the legacy `overview` when `brief` is empty: same concept, older column.
   const brief = text(row.brief) ?? (creative ? text(row.overview) : undefined)
-  const category = text(row.category)
-  const industry = text(row.industry)
+  const corrected = correctedCategory(slug)
+  const category = corrected ?? text(row.category)
+  const industry = corrected ? undefined : text(row.industry)
   const outcomeText = text(row.results_summary) ?? text(row.results)
 
   // Media: hero first, then every other real image once.

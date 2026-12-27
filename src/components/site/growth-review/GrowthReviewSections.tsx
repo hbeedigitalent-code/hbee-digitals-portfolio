@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import { cn } from '@/lib/cn'
+import { getPackage, packagePath } from '@/lib/pricing/packages'
 import { BOOK_CALL_HREF, CONTACT_HREF } from '@/lib/site/routes'
 import { SiteReveal } from '../motion/SiteReveal'
 import { SiteButton, SiteLinkArrow } from '../primitives/SiteButton'
@@ -249,6 +250,7 @@ export function GrowthReviewQuestions() {
 /* ── Offer sections (Free Growth Review) ── */
 
 export function GrowthReviewReceive() {
+  const plan = getPackage('store-fix-plan')
   return (
     <SiteSection tone="white" spacing="compact" aria-labelledby="gr-receive-title">
       <SiteGrid className="gap-y-10">
@@ -276,6 +278,13 @@ export function GrowthReviewReceive() {
               </SiteReveal>
             ))}
           </ol>
+          <p className={cn(styles.contextLine, 'mt-6')}>
+            {GR_RECEIVE.scope}{' '}
+            <Link href={packagePath(plan.slug)} className={styles.inlineLink}>
+              {plan.name}
+            </Link>
+            : {plan.limit.toLowerCase()}.
+          </p>
         </div>
       </SiteGrid>
     </SiteSection>

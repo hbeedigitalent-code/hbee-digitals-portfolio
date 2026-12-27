@@ -22,15 +22,6 @@
   color: var(--hb-fg);
 }
 .heroTitle { display: block; font-size: clamp(2.375rem, 1.4rem + 4.2vw, 5.25rem); line-height: 1; letter-spacing: -0.045em; }
-.heroSubtitle {
-  display: block;
-  max-width: 34rem;
-  margin-top: 0.875rem;
-  font-size: clamp(1.25rem, 1.1rem + 1vw, 2rem);
-  line-height: 1.2;
-  letter-spacing: -0.025em;
-  color: var(--hb-blue);
-}
 .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; margin-top: 1.75rem; }
 .heroFacts { display: flex; flex-wrap: wrap; gap: 0.5rem 1.25rem; margin-top: 1.5rem; list-style: none; }
 .heroFacts li { display: inline-flex; align-items: center; gap: 0.5rem; font-size: 0.875rem; line-height: 1.4; color: var(--hb-fg-body); }
@@ -156,7 +147,7 @@
 .successBody { font-size: 1.0625rem; line-height: 1.6; color: var(--hb-fg-body); }
 .successLinks { display: flex; flex-wrap: wrap; gap: 0.5rem 1.75rem; }
 
-/* ── Nomination: what it is / is not ── */
+/* ── What it is / is not ── */
 .isNot { display: grid; gap: 1.25rem; margin-top: 2.5rem; }
 .isNotCard { padding: 1.5rem 1.5rem 1.75rem; }
 .isNotCard .ticks, .isNotCard .notList { margin-top: 0.875rem; }
@@ -204,7 +195,6 @@
 
 /* ── Conversion layout additions ── */
 .anchored { scroll-margin-top: calc(var(--hb-header-height, 4.5rem) + 0.5rem); }
-.heroPrice { margin-top: 1.25rem; font-family: var(--hb-font-display); font-size: 1rem; font-weight: 600; line-height: 1.4; color: var(--hb-fg); }
 .ctaBand { display: flex; justify-content: center; margin-top: clamp(2rem, 1.2rem + 2.5vw, 3rem); }
 .areaWork { margin-top: 1.25rem; }
 .starter { margin-top: 2rem; }

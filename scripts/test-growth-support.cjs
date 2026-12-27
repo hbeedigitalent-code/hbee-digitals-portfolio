@@ -285,9 +285,18 @@ async function main() {
     assert.ok(!JSON.stringify(calls).includes('@'), 'no email address reaches analytics')
   })
 
-  await check('page: sitemap, canonical path, internal links and commercial restrictions', () => {
-    assert.match(read('src/app/sitemap.ts'), /route: '\/growth-support'/)
+  await check('page: live but unlisted, canonical path and commercial restrictions', () => {
+    assert.ok(!/route: '\/growth-support'/.test(read('src/app/sitemap.ts')), 'not in the sitemap')
+    assert.ok(!/growth-support/.test(read('src/app/robots.ts')), 'not blocked in robots.txt, so Google can read the noindex tag')
     const page = read('src/app/(site)/growth-support/page.tsx')
+    assert.match(page, /metadata: Metadata = \{\s*\.\.\.UNLISTED,/)
+    assert.match(read('src/lib/site/seo.ts'), /UNLISTED[^\n]*robots: \{ index: false, follow: true \}/)
+    // Nothing else in the site links to it or shows its price. Imports, comments, the form's API and the share-card key are not links.
+    const files = fs.readdirSync(path.join(root, 'src'), { recursive: true }).map((f) => f.replace(/\\/g, '/')).filter((f) => /\.(ts|tsx)$/.test(f) && !/growth-support/.test(f))
+    const strip = (s) => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|\s)\/\/[^\n]*/g, '$1')
+    assert.deepEqual(files.filter((f) => /['"`(]\/growth-support(?![\w-])/.test(strip(read('src/' + f)))), [], 'no link to it anywhere else')
+    assert.deepEqual(files.filter((f) => /\$75(?![\d,.]*\d)/.test(strip(read('src/' + f)))), [], '$75 appears on this page only')
+    for (const f of ['src/components/site/growth-support/growth-support-content.ts', 'src/components/site/growth-support/GrowthSupportSections.tsx', 'src/components/site/growth-support/ApplicationForm.tsx', 'src/lib/emails/growth-support-application-acknowledgement.ts', 'src/app/(site)/growth-support/page.tsx']) assert.ok(!/nominat/i.test(read(f)), 'no nomination wording: ' + f)
     assert.match(page, /pageMetadata\(\{[\s\S]*absoluteTitle: TITLE,[\s\S]*description: DESCRIPTION,[\s\S]*path: GROWTH_SUPPORT_CAMPAIGN\.path/)
     assert.ok(page.match(/const TITLE = '([^']+)'/)[1].length <= 60, 'title fits a search result')
     const description = page.match(/const DESCRIPTION =\s*'([^']+)'/)[1]
@@ -295,12 +304,14 @@ async function main() {
     const copy = read('src/components/site/growth-support/growth-support-content.ts').split('export const APPLY_ID')[1]
     assert.ok(!/eCommerce/.test(copy), 'one spelling: ecommerce')
     assert.ok(!/What selected merchants receive|assess your store|invited to discuss|already delivered/.test(copy + read('src/components/site/growth-support/GrowthSupportSections.tsx')))
-    assert.match(copy, /headline: 'Your Store Has Been Nominated'/)
-    assert.match(copy, /subheadline: 'Now, Let’s Build What’s Next\.'/)
+    assert.match(page, /'Small Store Projects From \$75 \| Hbee Digitals'/)
+    assert.match(copy, /headline: 'A smaller way to improve your store'/)
+    assert.ok(copy.includes('If a full package isn’t right for your budget, we can fix one small, clearly defined thing. Suitable projects start from $75, and you’ll see the scope and price before you decide.'))
+    assert.match(copy, /headline: 'Start with one useful fix'/)
     assert.match(copy, /not a cash grant|cash grant or a scholarship/i)
     assert.ok(!/preferential/i.test(copy), 'no unexplained preferential terms')
     assert.ok(!/Apply for Growth Support|Submit application|Discuss Your Store|Start a Conversation|Get in Touch/i.test(copy), 'retired CTA wording is gone')
-    assert.match(copy, /PRIMARY_CTA = 'Continue Your Nomination'/)
+    assert.match(copy, /PRIMARY_CTA = 'Tell us what you need'/)
     assert.match(copy, /wa\.me\/2348153153827/, 'the WhatsApp number is the one already published on /contact')
     assert.equal((copy.match(/^\s+q: /gm) || []).length, 10, 'ten FAQ questions')
     for (const banned of [/25\s?%/, /lifetime/i, /24[ -]hours?/i, /black friday|cyber monday|bfcm/i, /free (implementation|service work)/i, /costs nothing/i, /limited (spots|slots)/i, /guaranteed (sales|growth|results)/i]) {
@@ -308,9 +319,9 @@ async function main() {
     }
     assert.match(copy, /paid implementation/i)
     assert.match(copy, /buys nothing and commits you to nothing/i)
-    assert.deepEqual([...new Set(copy.match(/\$\d[\d,]*/g))], ['$75'], 'the only price in the page copy is the approved $75')
+    assert.deepEqual([...new Set(copy.match(/\$\d+(?:,\d{3})*/g))], ['$75'], 'the only price in the page copy is the approved $75')
     const sections0 = read('src/components/site/growth-support/GrowthSupportSections.tsx')
-    const order = ['<GrowthSupportHero />', '<NominationExplained />', '<SupportAreas />', '<Investment />', '<Application />', '<GenuineWork', '<HowItWorks />', '<GrowthSupportFaq />', '<FinalCta />', '<StickyNominationCta />'].map((t) => page.indexOf(t))
+    const order = ['<GrowthSupportHero />', '<Overview />', '<SupportAreas />', '<Investment />', '<Application />', '<GenuineWork', '<HowItWorks />', '<GrowthSupportFaq />', '<FinalCta />', '<StickyApplyCta />'].map((t) => page.indexOf(t))
     assert.ok(order.every((n, i) => n > 0 && (i === 0 || n > order[i - 1])), 'section order: the form follows the investment and precedes the projects')
     assert.equal((sections0.match(/<ApplicationForm/g) || []).length, 1, 'one enquiry form')
     const links = read('src/components/site/growth-support/GrowthSupportLinks.tsx')
@@ -318,7 +329,7 @@ async function main() {
     assert.ok(!/addEventListener\('scroll'/.test(links), 'sticky CTA uses an observer, not a scroll listener')
     assert.ok(!/preventDefault/.test(links), 'CTAs stay native anchors to #apply')
     const locations = [...sections0.matchAll(/location="([a-z_]+)"/g)].map((m) => m[1])
-    for (const loc of ['hero', 'nomination', 'investment', 'portfolio', 'faq']) assert.ok(locations.includes(loc), 'CTA location ' + loc)
+    for (const loc of ['hero', 'overview', 'investment', 'portfolio', 'faq']) assert.ok(locations.includes(loc), 'CTA location ' + loc)
     const sections = read('src/components/site/growth-support/GrowthSupportSections.tsx')
     assert.equal((sections.match(/<h1\b/g) || []).length, 1)
     assert.ok(!/\/insights\//.test(sections + copy), 'no link to an unpublished article')
