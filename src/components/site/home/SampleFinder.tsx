@@ -8,7 +8,7 @@ interface SampleFinderProps {
   legend: string
   label: string
   hint: string
-  /** Up to four. Each has a drawing group marked data-fix="n" that shows while the point is open. */
+  /** Up to six. Each has a drawing group marked data-fix="n" that shows while the point is open. */
   points: readonly { readonly question: string; readonly answer: string }[]
   /** Put numbered tap targets on the drawing too (the sample product page). */
   markers?: boolean

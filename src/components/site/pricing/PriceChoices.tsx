@@ -8,7 +8,7 @@ export function Amount({ value }: { value: string }) {
   return (
     <span className={styles.amount}>
       {amount}
-      {rest.length > 0 && <small> {rest.join(' ')}</small>}
+      {rest.length > 0 && <>{' '}<small>{rest.join(' ')}</small></>}
     </span>
   )
 }

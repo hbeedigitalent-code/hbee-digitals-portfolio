@@ -94,7 +94,7 @@ export const PACKAGES: PricingPackage[] = [
   {
     slug: 'found-and-tracked-sprint',
     name: 'Found & Tracked Sprint',
-    published: false,
+    published: true,
     standard: 800,
     caseStudy: 600,
     billing: 'once',
@@ -109,7 +109,7 @@ export const PACKAGES: PricingPackage[] = [
   {
     slug: 'repeat-buyer-setup',
     name: 'Repeat Buyer Setup',
-    published: false,
+    published: true,
     standard: 1000,
     caseStudy: 750,
     billing: 'once',
@@ -124,7 +124,7 @@ export const PACKAGES: PricingPackage[] = [
   {
     slug: 'trust-and-creative-pack',
     name: 'Trust & Creative Pack',
-    published: false,
+    published: true,
     standard: 1200,
     caseStudy: 900,
     billing: 'once',
@@ -139,7 +139,7 @@ export const PACKAGES: PricingPackage[] = [
   {
     slug: 'monthly-growth-plan',
     name: 'Monthly Growth Plan',
-    published: false,
+    published: true,
     standard: 770,
     caseStudy: 577.5,
     billing: 'month',

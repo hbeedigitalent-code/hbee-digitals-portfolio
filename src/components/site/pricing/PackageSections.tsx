@@ -41,22 +41,41 @@ export function PackageHero({ pkg, headline, text, location }: { pkg: PricingPac
   )
 }
 
-/** What you get, with the service page this package belongs to, beside what is not included. */
-export function PackageScope({ pkg, getTitle, notTitle, children }: { pkg: PricingPackage; getTitle: string; notTitle: string; children: ReactNode }) {
-  const service = CAPABILITIES.find((c) => c.href === `/services/${pkg.services[0]}`)
+/** What you get, with every service page this package belongs to, beside what is not included (or the note that takes its place). */
+export function PackageScope({ pkg, getTitle, notTitle, note, children }: { pkg: PricingPackage; getTitle: string; notTitle: string; note?: ReactNode; children: ReactNode }) {
+  const services = CAPABILITIES.filter((c) => pkg.services.some((slug) => c.href === `/services/${slug}`))
   return (
     <SiteSection tone="mist" aria-labelledby="pk-get-title">
       <SiteGrid className="items-start gap-y-10">
         <div className="col-span-4 md:col-span-8 lg:col-span-7">
           <SiteDisplayHeading id="pk-get-title">{getTitle}</SiteDisplayHeading>
           {children}
-          {service && <SiteLinkArrow href={service.href} className={cn(styles.cardLink, styles.serviceLink)}>See {service.label}</SiteLinkArrow>}
+          <div className={styles.serviceLinks}>
+            {services.map(({ href, label }) => (
+              <SiteLinkArrow key={href} href={href} className={styles.cardLink}>See {label}</SiteLinkArrow>
+            ))}
+          </div>
         </div>
         <div className={cn('col-span-4 md:col-span-8 lg:col-span-4 lg:col-start-9', styles.not)}>
           <h3 className={shared.itemTitle}>{notTitle}</h3>
-          <p className={styles.body}>{pkg.notIncluded}</p>
+          {note ?? <p className={styles.body}>{pkg.notIncluded}</p>}
         </div>
       </SiteGrid>
+    </SiteSection>
+  )
+}
+
+export function SignsSection({ title, signs }: { title: string; signs: string[] }) {
+  return (
+    <SiteSection tone="white" spacing="compact" aria-labelledby="pk-signs-title">
+      <SiteReveal>
+        <SiteDisplayHeading id="pk-signs-title">{title}</SiteDisplayHeading>
+      </SiteReveal>
+      <ul className={styles.signs}>
+        {signs.map((sign) => (
+          <SiteReveal as="li" motion="item" key={sign}>{sign}</SiteReveal>
+        ))}
+      </ul>
     </SiteSection>
   )
 }
@@ -64,18 +83,7 @@ export function PackageScope({ pkg, getTitle, notTitle, children }: { pkg: Prici
 /* ── Conversion Fix Sprint ── */
 
 export function SprintSigns() {
-  return (
-    <SiteSection tone="white" spacing="compact" aria-labelledby="pk-signs-title">
-      <SiteReveal>
-        <SiteDisplayHeading id="pk-signs-title">{SPRINT.signsTitle}</SiteDisplayHeading>
-      </SiteReveal>
-      <ul className={styles.signs}>
-        {SPRINT.signs.map((sign) => (
-          <SiteReveal as="li" motion="item" key={sign}>{sign}</SiteReveal>
-        ))}
-      </ul>
-    </SiteSection>
-  )
+  return <SignsSection title={SPRINT.signsTitle} signs={SPRINT.signs} />
 }
 
 export function SprintGet() {

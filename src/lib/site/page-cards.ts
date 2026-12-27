@@ -11,6 +11,10 @@ export const PAGE_CARD_TITLES: Record<string, string> = {
   pricing: 'Shopify service pricing: know the price before you book a call',
   'conversion-fix-sprint': 'Conversion Fix Sprint: fix what stops visitors buying',
   'store-fix-plan': 'Store Fix Plan: know what to fix first, and why',
+  'found-and-tracked-sprint': 'Found & Tracked Sprint: help buyers find you, and see what brings them in',
+  'repeat-buyer-setup': 'Repeat Buyer Setup: give your customers a reason to come back',
+  'trust-and-creative-pack': 'Trust & Creative Pack: show people what it’s like to own your product',
+  'monthly-growth-plan': 'Monthly Growth Plan: one useful improvement after another, every month',
   services: 'Ecommerce growth services for Shopify brands',
 }
 

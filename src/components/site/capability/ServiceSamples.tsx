@@ -9,7 +9,7 @@ import styles from '../home/home-conversion.module.css'
 /* The six sample visuals. Each drawing is decorative (aria-hidden) and shares the homepage's sample store and day bag. A group
    marked data-fix="n" shows while point n is open. */
 
-function Frame({ title = LEAKS.label, children }: { title?: string; children: ReactNode }) {
+export function Frame({ title = LEAKS.label, children }: { title?: string; children: ReactNode }) {
   return (
     <svg viewBox="0 0 280 452" width={280} height={452} aria-hidden="true" focusable="false" className={styles.phone}>
       <rect width="280" height="452" rx="32" fill="var(--hb-night)" />
@@ -21,7 +21,7 @@ function Frame({ title = LEAKS.label, children }: { title?: string; children: Re
 }
 
 /** The day bag, 98 × 95 units at scale 1. */
-function Bag({ x, y, scale = 1 }: { x: number; y: number; scale?: number }) {
+export function Bag({ x, y, scale = 1 }: { x: number; y: number; scale?: number }) {
   return (
     <g transform={`translate(${x} ${y}) scale(${scale})`}>
       <path d="M25 34c0-34 48-34 48 0" fill="none" stroke="var(--hb-deep-blue)" strokeWidth="6" strokeLinecap="round" />
@@ -32,7 +32,10 @@ function Bag({ x, y, scale = 1 }: { x: number; y: number; scale?: number }) {
   )
 }
 
-const Lines = ({ y, widths, x = 26 }: { y: number; widths: number[]; x?: number }) => (
+/** The sample bag's price: part of the drawing, not one of ours. */
+export const SamplePrice = ({ x, y }: { x: number; y: number }) => <text x={x} y={y} className={styles.phonePrice}>$48</text>
+
+export const Lines = ({ y, widths, x = 26 }: { y: number; widths: number[]; x?: number }) => (
   <>{widths.map((width, i) => <rect key={i} x={x} y={y + i * 14} width={width} height="6" rx="3" fill="var(--hb-border-soft)" />)}</>
 )
 
@@ -44,7 +47,7 @@ const Button = ({ y, label }: { y: number; label: string }) => (
 )
 
 /** Bold words over one or more lines. */
-const Title = ({ y, lines, x = 26 }: { y: number; lines: string[]; x?: number }) => (
+export const Title = ({ y, lines, x = 26 }: { y: number; lines: string[]; x?: number }) => (
   <text x={x} y={y} className={styles.phoneTitle}>{lines.map((line, i) => <tspan key={line} x={x} dy={i ? 23 : 0}>{line}</tspan>)}</text>
 )
 
@@ -61,7 +64,7 @@ function SearchDrawing({ queries }: { queries: string[] }) {
         <rect x="26" y="154" width="228" height="124" rx="10" fill="var(--hb-mist)" />
         <Bag x={91} y={168} />
         <Title y={308} lines={['Canvas day bag']} />
-        <text x="26" y="332" className={styles.phonePrice}>$48</text>
+        <SamplePrice x={26} y={332} />
         <Button y={352} label="Add to cart" />
       </g>
       <g data-fix="2">
@@ -143,7 +146,7 @@ function TrackingDrawing() {
   )
 }
 
-function CreativeDrawing() {
+export function CreativeDrawing() {
   return (
     <Frame>
       <rect x="8" y="46" width="264" height="236" fill="var(--hb-mist)" />
@@ -170,48 +173,67 @@ function CreativeDrawing() {
         <text x="140" y="265.5" className={styles.phoneButton}>“Work, then the gym.”</text>
       </g>
       <Title y={312} lines={['Canvas day bag']} />
-      <text x="26" y="336" className={styles.phonePrice}>$48</text>
+      <SamplePrice x={26} y={336} />
       <Button y={354} label="Add to cart" />
       <Lines y={412} widths={[228]} />
     </Frame>
   )
 }
 
-const EMAILS: { subject: string[]; button: string }[] = [
-  { subject: ['Your bag is', 'still here'], button: 'Back to your cart' },
-  { subject: ['Thanks. Here’s what', 'happens next'], button: 'Follow your order' },
-  { subject: ['How to look after', 'your bag'], button: 'Read the guide' },
-  { subject: ['A pouch that', 'fits inside'], button: 'See the pouch' },
+export interface SampleEmail {
+  subject: string[]
+  button: string
+  art: 'bag' | 'laptop' | 'question' | 'delivery' | 'care' | 'pouch'
+}
+
+const EMAILS: SampleEmail[] = [
+  { subject: ['Your bag is', 'still here'], button: 'Back to your cart', art: 'bag' },
+  { subject: ['Thanks. Here’s what', 'happens next'], button: 'Follow your order', art: 'delivery' },
+  { subject: ['How to look after', 'your bag'], button: 'Read the guide', art: 'care' },
+  { subject: ['A pouch that', 'fits inside'], button: 'See the pouch', art: 'pouch' },
 ]
 
-function EmailDrawing() {
-  const stop = (i: number) => 44 + i * 64
+export function EmailDrawing({ emails }: { emails: SampleEmail[] }) {
+  const stop = (i: number) => 44 + (i * 192) / (emails.length - 1)
   return (
     <Frame title="Sample email">
       <path d="M44 72h192" stroke="var(--hb-structure-soft)" strokeWidth="3" />
-      {EMAILS.map((email, i) => <circle key={email.button} cx={stop(i)} cy="72" r="7" fill="var(--hb-white)" stroke="var(--hb-blue)" strokeWidth="2.5" />)}
+      {emails.map((email, i) => <circle key={email.button} cx={stop(i)} cy="72" r="7" fill="var(--hb-white)" stroke="var(--hb-blue)" strokeWidth="2.5" />)}
       <rect x="20" y="100" width="240" height="326" rx="14" fill="var(--hb-white)" stroke="var(--hb-structure-soft)" strokeWidth="1.5" />
-      {EMAILS.map((email, i) => (
+      {emails.map((email, i) => (
         <g key={email.button} data-fix={i + 1}>
           <circle cx={stop(i)} cy="72" r="11" fill="var(--hb-orange)" stroke="var(--hb-white)" strokeWidth="2" />
           <path d={`M${stop(i) - 9} 101l9-11 9 11z`} fill="var(--hb-structure-soft)" />
           <Title x={36} y={134} lines={email.subject} />
           <rect x="36" y="174" width="208" height="122" rx="10" fill="var(--hb-mist)" />
-          {i === 0 && <Bag x={91} y={188} />}
-          {i === 1 && (
+          {email.art === 'bag' && <Bag x={91} y={188} />}
+          {email.art === 'laptop' && (
+            <>
+              <rect x="56" y="204" width="80" height="58" rx="6" fill="var(--hb-white)" stroke="var(--hb-night)" strokeWidth="3" />
+              <path d="M48 270h96" stroke="var(--hb-night)" strokeWidth="5" strokeLinecap="round" />
+              <Bag x={156} y={196} scale={0.8} />
+            </>
+          )}
+          {email.art === 'question' && (
+            <>
+              <path d="M92 192h96a10 10 0 0 1 10 10v46a10 10 0 0 1-10 10h-52l-20 18v-18H92a10 10 0 0 1-10-10v-46a10 10 0 0 1 10-10z" fill="var(--hb-white)" stroke="var(--hb-blue)" strokeWidth="3" strokeLinejoin="round" />
+              <path d="M130 216c0-14 20-14 20 0 0 8-10 8-10 16m0 8v.5" fill="none" stroke="var(--hb-blue)" strokeWidth="4.5" strokeLinecap="round" strokeLinejoin="round" />
+            </>
+          )}
+          {email.art === 'delivery' && (
             <g fill="none" stroke="var(--hb-blue)" strokeWidth="4" strokeLinejoin="round">
               <path d="M84 214h66v42H84zM150 226h26l14 16v14h-40z" />
               <circle cx="104" cy="258" r="9" fill="var(--hb-white)" />
               <circle cx="170" cy="258" r="9" fill="var(--hb-white)" />
             </g>
           )}
-          {i === 2 && (
+          {email.art === 'care' && (
             <>
               <Bag x={62} y={200} scale={0.8} />
               <path d="M190 202c16 22 24 32 24 44a24 24 0 0 1-48 0c0-12 8-22 24-44z" fill="var(--hb-structure-soft)" />
             </>
           )}
-          {i === 3 && (
+          {email.art === 'pouch' && (
             <>
               <rect x="88" y="208" width="104" height="62" rx="10" fill="var(--hb-blue)" />
               <path d="M88 226h104" stroke="var(--hb-ice)" strokeWidth="3" />
@@ -251,7 +273,7 @@ const DRAWING: Partial<Record<CapabilitySlug, ReactNode>> = {
   'discovery-traffic': <SearchDrawing queries={['canvas day bag', 'bags for work and gym', 'how to clean a canvas bag', 'can I return a bag']} />,
   'digital-systems': <TrackingDrawing />,
   'creative-ugc': <CreativeDrawing />,
-  'retention-growth': <EmailDrawing />,
+  'retention-growth': <EmailDrawing emails={EMAILS} />,
   'brand-positioning': <HeadlineDrawing />,
 }
 

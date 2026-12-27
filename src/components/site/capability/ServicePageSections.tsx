@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import { cn } from '@/lib/cn'
-import { servicePackage } from '@/lib/pricing/packages'
+import { getPackage, servicePackage } from '@/lib/pricing/packages'
 import type { InsightSummary } from '@/lib/site/insights-data'
 import { ALL_WORK_HREF } from '@/lib/site/routes'
 import { BookingCta } from '../booking/BookingCta'
@@ -72,6 +72,7 @@ export function ServicePrice({ slug, again = false }: { slug: CapabilitySlug; ag
   const pkg = servicePackage(slug)
   const { problem, offer } = SERVICE_PAGES[slug].pitch
   const id = again ? 'service-price-again-title' : 'service-price-title'
+  const monthly = getPackage('monthly-growth-plan')
   return (
     <SiteSection id={again ? undefined : 'price'} tone={again ? 'white' : 'night'} spacing={again ? 'compact' : 'default'} aria-labelledby={id}>
       <SiteGrid className="items-center gap-y-8">
@@ -79,6 +80,12 @@ export function ServicePrice({ slug, again = false }: { slug: CapabilitySlug; ag
           <SiteDisplayHeading id={id}>{again ? pkg.name : problem}</SiteDisplayHeading>
           <SiteLede className="mt-4">{again && `${problem} `}{offer(pkg)}</SiteLede>
           <SeePrice slug={slug} className="mt-4 min-h-[44px]" />
+          {again && monthly.services.includes(slug) && (
+            <p className="mt-4 text-[0.9375rem] leading-relaxed text-hb-fg-body">
+              Want steady improvements every month?{' '}
+              <SiteLinkArrow href={priceHref(monthly)} className="min-h-[44px]">See the {monthly.name}</SiteLinkArrow>
+            </p>
+          )}
         </div>
         <div className={cn('col-span-4 md:col-span-8 lg:col-span-5 lg:col-start-8', pricing.panel)}>
           {!again && <h3 className={pricing.name}>{pkg.name}</h3>}

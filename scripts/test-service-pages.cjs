@@ -94,10 +94,10 @@ const section = (html, id) => html.match(new RegExp(`<section[^>]*aria-labelledb
 /* Approved copy, typed here on purpose. `price` is what the page must show; the pages themselves read it from the shared data. */
 const APPROVED = {
   'commerce-experience': { h1: 'Shopify Website Design & Conversion Optimization', opening: 'Your visitors have questions before they buy. We help your store answer them and make checkout easier.', pitch: 'Visitors not buying? We’ll fix up to 8 agreed issues in 5 to 7 days. $990 fixed.', pkg: 'Conversion Fix Sprint', price: '$990', lower: '$742.50', link: '/pricing/conversion-fix-sprint', title: 'Shopify Website Design & Conversion', points: 4 },
-  'discovery-traffic': { h1: 'Ecommerce Traffic, Discovery & Visibility', opening: 'Help the right buyers find your products when they are already looking.', pitch: 'Hard to find in search? Get your top pages fixed and your tracking working. $800 fixed.', pkg: 'Found & Tracked Sprint', price: '$800', lower: '$600', link: '/pricing#found-and-tracked-sprint', title: 'Ecommerce Traffic & Search Visibility', points: 4 },
-  'digital-systems': { h1: 'Ecommerce Analytics, Tracking & Digital Systems', opening: 'Know which visits become orders, so you can stop guessing what to fix.', pitch: 'Don’t trust your numbers? We’ll set up and test your tracking. $800 fixed.', pkg: 'Found & Tracked Sprint', price: '$800', lower: '$600', link: '/pricing#found-and-tracked-sprint', title: 'Ecommerce Analytics, Tracking & Systems', points: 4 },
-  'creative-ugc': { h1: 'Ecommerce UGC & Creative Strategy', opening: 'Show shoppers what your product is like to use, before they own it.', pitch: 'Need better product content? Four edited videos, six edited images and one trust section. $1,200 fixed.', pkg: 'Trust & Creative Pack', price: '$1,200', lower: '$900', link: '/pricing#trust-and-creative-pack', title: 'Ecommerce UGC & Creative Strategy', points: 3 },
-  'retention-growth': { h1: 'Ecommerce Retention & Customer Value', opening: 'Give first-time customers a useful reason to come back.', pitch: 'Customers buying once? Get your cart and post-purchase emails set up. $1,000 fixed.', pkg: 'Repeat Buyer Setup', price: '$1,000', lower: '$750', link: '/pricing#repeat-buyer-setup', title: 'Ecommerce Retention & Lifecycle Marketing', points: 4 },
+  'discovery-traffic': { h1: 'Ecommerce Traffic, Discovery & Visibility', opening: 'Help the right buyers find your products when they are already looking.', pitch: 'Hard to find in search? Get your top pages fixed and your tracking working. $800 fixed.', pkg: 'Found & Tracked Sprint', price: '$800', lower: '$600', link: '/pricing/found-and-tracked-sprint', title: 'Ecommerce Traffic & Search Visibility', points: 4 },
+  'digital-systems': { h1: 'Ecommerce Analytics, Tracking & Digital Systems', opening: 'Know which visits become orders, so you can stop guessing what to fix.', pitch: 'Don’t trust your numbers? We’ll set up and test your tracking. $800 fixed.', pkg: 'Found & Tracked Sprint', price: '$800', lower: '$600', link: '/pricing/found-and-tracked-sprint', title: 'Ecommerce Analytics, Tracking & Systems', points: 4 },
+  'creative-ugc': { h1: 'Ecommerce UGC & Creative Strategy', opening: 'Show shoppers what your product is like to use, before they own it.', pitch: 'Need better product content? Four edited videos, six edited images and one trust section. $1,200 fixed.', pkg: 'Trust & Creative Pack', price: '$1,200', lower: '$900', link: '/pricing/trust-and-creative-pack', title: 'Ecommerce UGC & Creative Strategy', points: 3 },
+  'retention-growth': { h1: 'Ecommerce Retention & Customer Value', opening: 'Give first-time customers a useful reason to come back.', pitch: 'Customers buying once? Get your cart and post-purchase emails set up. $1,000 fixed.', pkg: 'Repeat Buyer Setup', price: '$1,000', lower: '$750', link: '/pricing/repeat-buyer-setup', title: 'Ecommerce Retention & Lifecycle Marketing', points: 4 },
   'brand-positioning': { h1: 'Ecommerce Brand Positioning & Strategy', opening: 'Make it clear who your product is for and why it’s worth choosing.', pitch: 'Not clear why people should choose you? Start with a Store Fix Plan, $165. Larger brand projects are priced after a call.', pkg: 'Store Fix Plan', price: '$165', lower: null, link: '/pricing/store-fix-plan', title: 'Ecommerce Brand Positioning & Strategy', points: 2 },
 }
 const ORDER = ['capability-hero-title', 'capability-symptoms-title', 'capability-diagnose-title', 'service-price-title', 'capability-approach-title', 'capability-work-title', 'capability-questions-title', 'service-reading-title', 'service-price-again-title', 'service-last-title']
@@ -262,6 +262,14 @@ const CONTRADICTION = /does not publish|not a package|fixed package|no fixed pri
     assert.equal(c.SERVICES_FAQ.length, 8)
   })
 
+  await check('packages link back: each service page to its own package, and the four in the monthly plan to that too', () => {
+    const { PACKAGES } = load('src/lib/pricing/packages')
+    for (const slug of Object.keys(APPROVED)) {
+      const linked = [...new Set(hrefs(pages[slug].html).filter((href) => href.startsWith('/pricing/')))].sort()
+      assert.deepEqual(linked, [...PACKAGES].filter((p) => p.services.includes(slug)).map((p) => `/pricing/${p.slug}`).sort().map(String), slug)
+    }
+  })
+
   await check('links: every destination and anchor exists; arrows come from the shared component', () => {
     const app = path.join(root, 'src/app/(site)')
     const isPage = (p) => fs.existsSync(path.join(app, p, 'page.tsx')) || (fs.existsSync(path.join(app, path.dirname(p))) && fs.readdirSync(path.join(app, path.dirname(p))).some((d) => /^\[/.test(d)))
@@ -270,8 +278,9 @@ const CONTRADICTION = /does not publish|not a package|fixed package|no fixed pri
       for (const href of new Set(hrefs(html))) {
         const [target, hash] = href.split('#')
         assert.ok(isPage(target), `${name}: ${href}`)
-        if (hash && target === '/pricing') assert.ok(packages.includes(hash), href)
-        else if (hash) assert.ok(allHtml[target.split('/')[2] ?? 'services'].includes(`id="${hash}"`), `${name}: ${href}`)
+        assert.ok(target !== '/pricing' || !hash, `${name}: ${href} should open the package's own page`)
+        if (target.startsWith('/pricing/')) assert.ok(packages.includes(target.split('/')[2]), href)
+        if (hash) assert.ok(allHtml[target.split('/')[2] ?? 'services'].includes(`id="${hash}"`), `${name}: ${href}`)
       }
       assert.equal((html.match(/data-action-arrow="steady"/g) || []).length, 0, `${name}: links only, so every arrow moves forward`)
       assert.ok([...html.matchAll(/<img[^>]*>/g)].every(([tag]) => /alt="/.test(tag) && (/data-fill/.test(tag) || (/width=/.test(tag) && /height=/.test(tag)))), name)

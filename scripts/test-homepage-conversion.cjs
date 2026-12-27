@@ -144,9 +144,9 @@ const between = (value, from, to) => value.slice(value.indexOf(from), to ? value
     assert.ok(text(picker).includes('Pick the closest answer. We’ll show you where to start.'))
     const choices = [
       ['People visit but don’t buy.', 'The page may not answer their questions.', 'Conversion Fix Sprint', '$990', '$742.50', '/pricing/conversion-fix-sprint'],
-      ['Buyers can’t find us.', 'Your main pages may not match what people search for.', 'Found & Tracked Sprint', '$800', '$600', '/services/discovery-traffic'],
-      ['Customers buy once.', 'Nothing brings them back after the first order.', 'Repeat Buyer Setup', '$1,000', '$750', '/services/retention-growth'],
-      ['The product looks better in person.', 'Your images and proof may not do it justice.', 'Trust & Creative Pack', '$1,200', '$900', '/services/creative-ugc'],
+      ['Buyers can’t find us.', 'Your main pages may not match what people search for.', 'Found & Tracked Sprint', '$800', '$600', '/pricing/found-and-tracked-sprint'],
+      ['Customers buy once.', 'Nothing brings them back after the first order.', 'Repeat Buyer Setup', '$1,000', '$750', '/pricing/repeat-buyer-setup'],
+      ['The product looks better in person.', 'Your images and proof may not do it justice.', 'Trust & Creative Pack', '$1,200', '$900', '/pricing/trust-and-creative-pack'],
       ['I’m not sure.', 'Start with a free Growth Review.', null, null, null, '/growth-review'],
     ]
     choices.forEach(([problem, cause, name, standard, lower, href], i) => {
@@ -169,7 +169,7 @@ const between = (value, from, to) => value.slice(value.indexOf(from), to ? value
     const offers = section(html, 'home-offers-title')
     const cards = [...offers.matchAll(/<li[\s\S]*?<\/li>/g)].map((m) => m[0])
     assert.equal(cards.length, 3)
-    ;[['Store Fix Plan', '$165', 'Up to 10 fixes, in order.', '/pricing/store-fix-plan'], ['Conversion Fix Sprint', '$990', 'Up to 8 agreed fixes in 5 to 7 days.', '/pricing/conversion-fix-sprint'], ['Monthly Growth Plan', '$770 a month', 'Up to 10 hours of work each month.', '/pricing#monthly-growth-plan']]
+    ;[['Store Fix Plan', '$165', 'Up to 10 fixes, in order.', '/pricing/store-fix-plan'], ['Conversion Fix Sprint', '$990', 'Up to 8 agreed fixes in 5 to 7 days.', '/pricing/conversion-fix-sprint'], ['Monthly Growth Plan', '$770 a month', 'Up to 10 hours of work each month.', '/pricing/monthly-growth-plan']]
       .forEach((expected, i) => { for (const part of expected.slice(0, 3)) assert.ok(text(cards[i]).includes(part), part); assert.deepEqual(hrefs(cards[i]), [expected[3]]) })
     assert.ok(text(cards[1]).includes('Start here if you already have visitors'))
     assert.ok(hrefs(offers).includes('/pricing') && text(offers).includes('See all packages and prices'))
@@ -240,9 +240,8 @@ const between = (value, from, to) => value.slice(value.indexOf(from), to ? value
     const app = (p) => fs.existsSync(path.join(root, 'src/app/(site)', p, 'page.tsx'))
     const dynamic = (p) => fs.existsSync(path.join(root, 'src/app/(site)', path.dirname(p))) && fs.readdirSync(path.join(root, 'src/app/(site)', path.dirname(p))).some((d) => /^\[/.test(d))
     for (const href of new Set(hrefs(html))) {
-      const [target, hash] = href.split('#')
-      if (hash) assert.ok(read('src/components/site/pricing/PricingSections.tsx').includes('id={pkg.slug}') && hash === 'monthly-growth-plan', href)
-      assert.ok(app(target) || dynamic(target), `${href} exists`)
+      assert.ok(!href.includes('#'), `${href}: every package has its own page`)
+      assert.ok(app(href) || dynamic(href), `${href} exists`)
     }
     for (const file of ['HomeFirstScreen', 'HomeProblemPicker', 'HomeHowItWorks', 'HomeClosing', 'HomeStoreProof']) assert.doesNotMatch(read(`${HOME}${file}.tsx`), /<svg|→|↗|SiteArrow\b/, file)
     assert.equal((html.match(/data-action-arrow="steady"/g) || []).length, 0, 'no form here, so every arrow moves forward')

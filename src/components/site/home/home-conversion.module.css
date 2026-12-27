@@ -33,7 +33,9 @@
 .finder:has([data-leak='1']:checked) [data-fix='1'],
 .finder:has([data-leak='2']:checked) [data-fix='2'],
 .finder:has([data-leak='3']:checked) [data-fix='3'],
-.finder:has([data-leak='4']:checked) [data-fix='4'] { opacity: 1; }
+.finder:has([data-leak='4']:checked) [data-fix='4'],
+.finder:has([data-leak='5']:checked) [data-fix='5'],
+.finder:has([data-leak='6']:checked) [data-fix='6'] { opacity: 1; }
 .finder:has([data-leak='1']:checked) [data-gap='1'],
 .finder:has([data-leak='2']:checked) [data-gap='2'],
 .finder:has([data-leak='3']:checked) [data-gap='3'],

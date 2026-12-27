@@ -1,4 +1,4 @@
-// Offline coverage for pricing: the shared package data, /pricing, the first two package pages, their links and page data.
+// Offline coverage for pricing: the shared package data, /pricing, the six package pages, their links and page data.
 // The approved figures are typed out here on purpose, so a wrong price in the data cannot pass by agreeing with itself.
 //
 // Run: node scripts/test-pricing.cjs
@@ -26,6 +26,7 @@ async function check(name, fn) {
 }
 
 const css = new Proxy({}, { get: (_, key) => (key === '__esModule' ? false : String(key)) })
+const GALLERY = [['beautovia-essence-transformation', 'Beautovia Essence', '/case-studies/beautovia-essence-transformation'], ['free-pour-jennys', 'Free Pour Jennys', '/work/free-pour-jennys'], ['other', 'Other', '/work/other']].map(([slug, client, href]) => ({ id: slug, slug, client, href, services: [], image: { src: `https://x.supabase.co/${slug}.png`, alt: `${client} project preview` } }))
 const PAIR = [{ src: 'https://x.supabase.co/before.png' }, { src: 'https://x.supabase.co/after.png' }]
 function makeLoader(extra = {}) {
   const mocks = {
@@ -34,6 +35,7 @@ function makeLoader(extra = {}) {
     'src/components/site/motion/SiteReveal': { SiteReveal: ({ as = 'div', id, className, children }) => h(as, { id, className }, children) },
     'src/components/site/booking/BookingCta': { BookingCta: ({ location, children }) => h('span', { 'data-cta': location }, children) },
     'src/lib/site/work-data': { getWorkDetail: async () => ({ beforeAfter: PAIR }) },
+    'src/lib/site/home-data': { getFeaturedWork: async () => GALLERY },
     ...extra,
   }
   const cache = new Map()
@@ -75,8 +77,9 @@ const APPROVED = {
   'monthly-growth-plan': ['Monthly Growth Plan', 770, 577.5, '3-month minimum', 'Up to 10 hours a month. Unused hours do not roll over', 'monthly', ['commerce-experience', 'discovery-traffic', 'retention-growth', 'creative-ugc']],
 }
 const DISPLAY = { 'store-fix-plan': ['$165'], 'conversion-fix-sprint': ['$990', '$742.50'], 'found-and-tracked-sprint': ['$800', '$600'], 'repeat-buyer-setup': ['$1,000', '$750'], 'trust-and-creative-pack': ['$1,200', '$900'], 'monthly-growth-plan': ['$770 a month', '$577.50 a month'] }
-const BUILT = ['store-fix-plan', 'conversion-fix-sprint']
-const UNBUILT = Object.keys(APPROVED).filter((s) => !BUILT.includes(s))
+const BUILT = Object.keys(APPROVED)
+/** The four pages that share PackagePage: page key → slug. */
+const SHARED = { found: 'found-and-tracked-sprint', repeat: 'repeat-buyer-setup', creative: 'trust-and-creative-pack', monthly: 'monthly-growth-plan' }
 const CONDITION = 'Pay 25% less if you agree to let us document the project. We’ll ask for your separate written approval before we publish your name, screenshots, words or results. Confidential information stays private.'
 
 async function main() {
@@ -84,7 +87,7 @@ async function main() {
   const P = load('src/lib/pricing/packages')
   const nav = load('src/components/site/navigation')
   const render = async (rel, loader = load) => renderToStaticMarkup(await loader(rel).default({}))
-  const files = { pricing: 'src/app/(site)/pricing/page', sprint: 'src/app/(site)/pricing/conversion-fix-sprint/page', plan: 'src/app/(site)/pricing/store-fix-plan/page' }
+  const files = { pricing: 'src/app/(site)/pricing/page', sprint: 'src/app/(site)/pricing/conversion-fix-sprint/page', plan: 'src/app/(site)/pricing/store-fix-plan/page', ...Object.fromEntries(Object.entries(SHARED).map(([k, s]) => [k, `src/app/(site)/pricing/${s}/page`])) }
   const page = {}
   for (const [key, rel] of Object.entries(files)) page[key] = await render(rel)
 
@@ -203,15 +206,18 @@ async function main() {
     for (const [key, html] of Object.entries(page)) {
       for (const href of hrefs(html)) {
         if (href.startsWith('#')) { assert.ok(html.includes(`id="${href.slice(1)}"`), `${key} ${href}`); continue }
-        for (const slug of UNBUILT) assert.ok(!href.includes(slug), `${key} links to unbuilt ${slug}`)
         if (href.startsWith('/services/')) { assert.ok(nav.CAPABILITIES.some((c) => c.href === href), href); continue }
+        if (href === '/work/free-pour-jennys') { assert.equal(key, 'creative'); continue }
         if (href.startsWith('/case-studies/')) { assert.equal(href, '/case-studies/beautovia-essence-transformation'); continue }
         assert.ok(appRoutes(href), `${key} ${href} exists`)
       }
       for (const must of ['/book-a-call', '/growth-review']) assert.ok(hrefs(html).includes(must), `${key} ${must}`)
     }
     for (const slug of BUILT) assert.ok(hrefs(page.pricing).includes(`/pricing/${slug}`))
-    for (const key of ['sprint', 'plan']) assert.ok(hrefs(page[key]).includes('/pricing'))
+    for (const key of ['sprint', 'plan', ...Object.keys(SHARED)]) assert.ok(hrefs(page[key]).includes('/pricing'))
+    for (const [key, slug] of [['sprint', 'conversion-fix-sprint'], ['plan', 'store-fix-plan'], ...Object.entries(SHARED)]) {
+      assert.deepEqual(hrefs(page[key]).filter((x) => x.startsWith('/services/')).sort(), APPROVED[slug][6].map((s) => `/services/${s}`).sort(), `${key} links to exactly its service pages`)
+    }
     assert.ok(hrefs(page.sprint).includes('/services/commerce-experience'))
     for (const p of P.PACKAGES) {
       const exists = fs.existsSync(path.join(root, 'src/app/(site)/pricing', p.slug, 'page.tsx'))
@@ -224,7 +230,7 @@ async function main() {
     assert.deepEqual(J(nav.PRIMARY_NAV.map((l) => l.label)), ['Services', 'Pricing', 'Work', 'Insights', 'About'])
     assert.ok(nav.FOOTER_COLUMNS.find((c) => c.title === 'Company').links.some((l) => l.href === '/pricing'))
     const hidden = load('src/components/site/layout/footer-cta').footerBookingHidden
-    for (const p of ['/pricing', '/pricing/conversion-fix-sprint', '/pricing/store-fix-plan']) assert.equal(hidden(p), true, 'the page closes with its own booking button')
+    for (const p of ['/pricing', ...BUILT.map((s) => `/pricing/${s}`)]) assert.equal(hidden(p), true, 'the page closes with its own booking button')
     const redirects = await require(path.join(root, 'next.config.js')).redirects()
     assert.ok(!redirects.some((r) => r.source.startsWith('/pricing')))
     assert.ok(!fs.existsSync(path.join(root, 'src/app/(marketing)/pricing')), 'one /pricing page')
@@ -235,6 +241,10 @@ async function main() {
       pricing: ['Shopify Service Pricing | Hbee Digitals', 'Fixed prices for Shopify conversion fixes, SEO and tracking, email flows and monthly support. See what each package includes and what it costs.', '/pricing'],
       sprint: ['Shopify Conversion Fix Sprint | Hbee Digitals', 'We find what stops visitors buying from your Shopify store and fix the agreed issues in 5 to 7 days. Fixed scope and price, with no sales promises.', '/pricing/conversion-fix-sprint'],
       plan: ['Shopify Store Audit and Fix Plan | Hbee Digitals', 'Get a written list of what to fix first in your Shopify store, why it matters and how to do it. Use it yourself or give it to your developer.', '/pricing/store-fix-plan'],
+      found: ['Shopify SEO and Tracking Setup | Hbee Digitals', 'Fix the search basics on your top Shopify pages and set up GA4 and Meta tracking you can trust. Fixed scope, tested and explained in 5 to 7 days.', '/pricing/found-and-tracked-sprint'],
+      repeat: ['Shopify Email Flow Setup | Hbee Digitals', 'Get abandoned cart and post-purchase emails written, designed and tested for your Shopify store, with a short guide to reading the results.', '/pricing/repeat-buyer-setup'],
+      creative: ['UGC and Product Creative for Shopify | Hbee Digitals', 'Product videos and images planned and edited for your Shopify store and ads, with a trust section placed where shoppers hesitate before buying.', '/pricing/trust-and-creative-pack'],
+      monthly: ['Monthly Shopify Growth Plan | Hbee Digitals', 'Up to 10 hours of Shopify improvements each month across your website, search, emails and creative, with one clear priority agreed at the start.', '/pricing/monthly-growth-plan'],
     }
     const cards = load('src/lib/site/page-cards')
     for (const [key, [title, description, route]] of Object.entries(expected)) {
@@ -257,7 +267,7 @@ async function main() {
     assert.deepEqual(catalog.itemListElement.map((o) => [o.itemOffered.name, ...money(o)]), Object.values(APPROVED).map((a) => [a[0], a[1].toFixed(2), 'USD']))
     const monthly = catalog.itemListElement[5].priceSpecification
     assert.deepEqual([monthly.price, monthly.referenceQuantity.unitCode], ['770.00', 'MON'])
-    for (const [key, slug] of [['sprint', 'conversion-fix-sprint'], ['plan', 'store-fix-plan']]) {
+    for (const [key, slug] of [['sprint', 'conversion-fix-sprint'], ['plan', 'store-fix-plan'], ...Object.entries(SHARED)]) {
       const [, trail, service] = ldJson(page[key])
       assert.deepEqual(trail.itemListElement.map((i) => i.item), ['https://hbeedigitals.com', 'https://hbeedigitals.com/pricing', `https://hbeedigitals.com/pricing/${slug}`])
       assert.deepEqual([service['@type'], service.name, ...money(service.offers), service.provider['@id']], ['Service', APPROVED[slug][0], APPROVED[slug][1].toFixed(2), 'USD', 'https://hbeedigitals.com#organization'])
@@ -273,6 +283,59 @@ async function main() {
     const sheet = read('src/components/site/pricing/pricing.module.css')
     assert.doesNotMatch(sheet, /@keyframes|animation:/)
     assert.match(sheet, /prefers-reduced-motion: reduce\)\s*\{\s*\.problem, \.sampleItem \{ transition: none; \}/)
+  })
+
+  const APPROVED_PAGES = {
+    found: ['Help buyers find you, and see what brings them in', 'Your best products should be easy to find in search, and your numbers should match your real orders. We work on both in 5 to 7 days. $800, or $600 with a case study agreement.',
+      'You get Titles, descriptions and headings fixed on up to 10 priority pages. Basic indexing checks. GA4 and Meta tracking set up and checked with one test order. One simple report.',
+      'Not included A promise of rankings or traffic. Search changes usually take weeks to show.', 'Limit Up to 10 priority pages Delivery 5 to 7 days Payment 50% to start and 50% on delivery'],
+    repeat: ['Give your customers a reason to come back', 'You’ve already paid to win the first order. We set up the emails that follow an abandoned cart and a first purchase, so more of that effort can turn into a second one. $1,000, or $750 with a case study agreement.',
+      'You get An abandoned cart flow and a post-purchase flow, with 6 emails in total. Every email written, designed and tested in your email tool. A short guide to reading the results.',
+      'Not included Your email tool subscription, SMS, or ongoing campaigns.', 'Limit 2 flows, 6 emails in total Delivery 7 to 10 days Payment 50% to start and 50% on delivery'],
+    creative: ['Show people what it’s like to own your product', 'Shoppers can’t pick it up and try it. Good creative helps them imagine it. We plan and edit product videos and images for your store and ads, and place proof where buyers hesitate. $1,200, or $900 with a case study agreement.',
+      'You get A creative brief and shot list. 4 edited videos of up to 30 seconds. 6 edited images. One trust section. We work from your footage and photos.',
+      'Not included Creator fees and product shipping, which are charged at cost.', 'Limit 4 videos of up to 30 seconds, 6 images, 1 trust section Delivery 7 to 14 days Payment 50% to start and 50% on delivery'],
+    monthly: ['One useful improvement after another, every month', 'Your store keeps changing, and so do your customers. You get up to 10 hours of work a month across your website, search, emails and creative. We agree the priority together each month.',
+      'You get A monthly priority call. The agreed work. A short report on what changed and what comes next.',
+      'Good to know $770 a month, or $577.50 a month for the first 3 months with a case study agreement. 3-month minimum. Unused hours do not roll over. The plan works best after a sprint, when we already know your store.',
+      'The lower price covers your first 3 months. After that, the plan is $770 a month.', 'Limit Up to 10 hours a month. Unused hours do not roll over Commitment 3-month minimum Payment Paid at the start of each month'],
+  }
+
+  await check('15. the four shared pages: approved copy, both prices with the condition, limits, exclusions and terms', () => {
+    for (const [key, bits] of Object.entries(APPROVED_PAGES)) {
+      const t = text(page[key])
+      for (const bit of [...bits, CONDITION, 'Standard ' + DISPLAY[SHARED[key]][0], 'With case study agreement: 25% less ' + DISPLAY[SHARED[key]][1]]) assert.ok(t.includes(bit), `${key}: ${bit}`)
+      const own = DISPLAY[SHARED[key]].map((d) => d.split(' ')[0])
+      const sample = ['$48', '$5']
+      for (const m of new Set(t.match(/\$[\d,.]*\d/g))) assert.ok(own.includes(m) || sample.includes(m), `${key} shows ${m}`)
+      assert.equal((page[key].match(/data-cta="/g) || []).length, 2, 'the call at the top and at the end')
+    }
+    assert.doesNotMatch(text(page.monthly).split('Pricing questions')[0], /50%|Not included/, 'the monthly plan is not billed like a project')
+    for (const key of ['found', 'repeat', 'creative']) assert.ok(text(page[key]).includes('How it works Talk'), key)
+  })
+
+  await check('16. samples are labelled and native; signs are the published ones; no invented examples', () => {
+    for (const [key, n, label] of [['found', 3, 'Sample store'], ['repeat', 6, 'Sample emails'], ['creative', 3, 'Sample store'], ['monthly', 4, 'Sample month']]) {
+      const inputs = [...page[key].matchAll(/<input[^>]*type="radio"[^>]*>/g)].map((m) => m[0])
+      assert.equal(inputs.length, n, key)
+      assert.equal(inputs.filter((i) => /checked/.test(i)).length, 1)
+      assert.ok(text(page[key]).includes(label), `${key} label`)
+      for (let i = 1; i <= n; i++) assert.ok(page[key].includes(`data-fix="${i}"`), `${key} drawing ${i}`)
+      assert.doesNotMatch(text(page[key]), /increased|boosted|% more|testimonial|guaranteed results/i)
+    }
+    const signs = Object.fromEntries(['discovery-traffic', 'digital-systems', 'creative-ugc', 'retention-growth'].map((s) => [s, Object.values(load(`src/components/site/capability/${s}-semantic`)).find((x) => x && x.symptoms).symptoms.items.map((i) => i.name + '.')]))
+    const pages = load('src/components/site/pricing/package-pages-content').PACKAGE_PAGES
+    for (const slug of ['found-and-tracked-sprint', 'repeat-buyer-setup', 'trust-and-creative-pack']) for (const s of pages[slug].signs) assert.ok(APPROVED[slug][6].some((service) => signs[service].includes(s)), s)
+    const sheet = read('src/components/site/home/home-conversion.module.css')
+    for (let i = 1; i <= 6; i++) assert.ok(sheet.includes(`[data-leak='${i}']:checked) [data-fix='${i}']`), `point ${i} shows its drawing`)
+  })
+
+  await check('17. the gallery is published store design, described as that, and disappears when nothing is published', async () => {
+    const t = text(page.creative)
+    assert.ok(t.includes('These are published Shopify store projects, not videos or UGC. They show the design work we delivered, not sales results.'))
+    assert.ok(t.includes('Beautovia Essence Store design') && t.includes('Free Pour Jennys Store design') && !t.includes('See the Other project'))
+    const none = await render(files.creative, makeLoader({ 'src/lib/site/home-data': { getFeaturedWork: async () => [] } }))
+    assert.doesNotMatch(none, /<img |Real work/)
   })
 
   console.log(`pricing: ${count} checks passed`)
