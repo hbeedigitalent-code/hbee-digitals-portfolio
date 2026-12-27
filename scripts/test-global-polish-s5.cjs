@@ -166,7 +166,8 @@ assert.match(read('src/components/site/layout/SiteNav.tsx'), /isNavActive/); ass
 const allSite = siteSource.map((f) => `\n/*${f}*/\n` + read(f)).join('')
 for (const stale of ['Explore Our Work', 'Explore Our Capabilities', 'Talk to Hbee', 'Explore case studies', 'Explore all work']) assert.ok(!allSite.includes(stale), `stale CTA "${stale}" removed`)
 assert.match(read('src/components/site/capability/CapabilityHero.tsx'), /Start Growth Review/); assert.doesNotMatch(read('src/components/site/capability/CapabilityHero.tsx'), /Start a Growth Review/)
-assert.match(read('src/components/site/services/ServicesHero.tsx'), /Explore Services/)
+// 2027 services overview (guide chapter 2): one button, the free call.
+assert.match(read('src/components/site/services/ServicesHero.tsx'), /<SiteButton href=\{BOOK\.href\} variant="conversion" size="lg" arrow>\{BOOK\.label\}/); assert.doesNotMatch(read('src/components/site/services/ServicesHero.tsx'), /Explore Services|Start Growth Review/)
 assert.match(read('src/components/site/home/HomeSections.tsx'), /Talk to Our Team/)
 assert.equal(nav.PRIMARY_CTA.label, 'Start Growth Review')
 { // Work links are not styled as conversion actions on the Services page.

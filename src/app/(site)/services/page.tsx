@@ -5,23 +5,22 @@ import { SITE_URL } from '@/lib/blog-utils'
 
 import { ServicesHero } from '@/components/site/services/ServicesHero'
 import { ServicesCapabilitySystem } from '@/components/site/services/ServicesCapabilitySystem'
-import { ServicesSymptoms } from '@/components/site/services/ServicesSymptoms'
-import { ServicesConnect } from '@/components/site/services/ServicesConnect'
-import { ServicesMethod } from '@/components/site/services/ServicesMethod'
 import { ServicesWork } from '@/components/site/services/ServicesWork'
-import { ServicesCta, ServicesFaq } from '@/components/site/services/ServicesSections'
+import { ServicesFaq } from '@/components/site/services/ServicesSections'
+import { OpenLinkedRow } from '@/components/site/services/OpenLinkedRow'
+import { SERVICES_CTA } from '@/components/site/services/services-content'
+import { ServiceLast } from '@/components/site/capability/ServicePageSections'
+import { HomeProblemPicker } from '@/components/site/home/HomeProblemPicker'
 import { CAPABILITY_ENTITIES, CAPABILITY_ORDER } from '@/components/site/services/capability-entities'
 import { getFeaturedWork } from '@/lib/site/home-data'
 
 /**
- * Services hub (/services) — the semantic entry point for the six Hbee
- * capabilities: what Hbee helps ecommerce brands with, which symptom points to
- * which capability, how the capabilities depend on each other, proof, and the
- * Growth Review as the diagnostic route.
+ * Services overview (/services): pick the problem, see the service that fits and
+ * its starting price, then real work, every question and one last call.
  *
  * Server component: real work is read here, server-side, through the
  * homepage's public loader (anon client, RLS). The only client code on the
- * page is SiteNav and the SiteReveal triggers; the FAQ is native HTML.
+ * page is SiteNav, the SiteReveal triggers and OpenLinkedRow; choices and rows are native HTML.
  */
 export const revalidate = 300
 
@@ -76,13 +75,12 @@ export default async function ServicesPage() {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldJson(webPage) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldJson(breadcrumb) }} />
       <ServicesHero />
+      <HomeProblemPicker />
       <ServicesCapabilitySystem />
-      <ServicesSymptoms />
-      <ServicesConnect />
-      <ServicesMethod />
       <ServicesWork work={work} />
-      <ServicesCta />
       <ServicesFaq />
+      <ServiceLast headline={SERVICES_CTA.headline} location="services" />
+      <OpenLinkedRow />
     </>
   )
 }

@@ -5,7 +5,10 @@ import { getInsightsData } from '@/lib/site/insights-data'
 import { getCapabilityWork } from '@/lib/site/portfolio-creative-data'
 import { CapabilityDetailPage } from '@/components/site/capability/CapabilityDetailPage'
 import { CAPABILITY_DETAILS, capabilityIdentity } from '@/components/site/capability/capability-content'
+import { SERVICE_PAGES } from '@/components/site/capability/service-page-content'
+import type { CapabilitySlug } from '@/components/site/services/capability-entities'
 import { SITE_URL } from '@/lib/blog-utils'
+import { getFeaturedWork } from '@/lib/site/home-data'
 import { getShowcase } from '@/lib/site/showcase-data'
 
 /**
@@ -61,6 +64,11 @@ export default async function CapabilityPage({ params }: { params: { capability:
   const insights = insightData.items
     .filter((item) => insightOrder.has(item.slug))
     .sort((a, b) => insightOrder.get(a.slug)! - insightOrder.get(b.slug)!)
+  /* The chosen project: one assigned to this service in the admin if possible, otherwise any published project. */
+  const chosen = SERVICE_PAGES[params.capability as CapabilitySlug]
+  const example =
+    work.find((item) => item.slug === chosen?.project.slug) ?? work[0] ?? (chosen && (await getFeaturedWork(24)).find((item) => item.slug === chosen.project.slug))
+  const reading = (chosen?.reading ?? []).flatMap((slug) => insightData.items.find((item) => item.slug === slug) ?? [])
   const url = `${SITE_URL}/services/${params.capability}`
   const ldJson = (value: unknown) => JSON.stringify(value).replace(/</g, '\\u003c')
 
@@ -102,7 +110,7 @@ export default async function CapabilityPage({ params }: { params: { capability:
           />
         </>
       )}
-      <CapabilityDetailPage slug={params.capability} work={work} insights={insights} insightTitles={insightTitles} showcase={showcase} />
+      <CapabilityDetailPage slug={params.capability} work={work} insights={insights} insightTitles={insightTitles} showcase={showcase} example={example} reading={reading} />
     </>
   )
 }

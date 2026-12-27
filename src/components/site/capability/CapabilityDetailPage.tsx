@@ -4,7 +4,10 @@ import type { WorkItem } from '@/lib/site/work-data'
 import { CAPABILITY_DETAILS, capabilityIdentity } from './capability-content'
 import { CapabilityHero } from './CapabilityHero'
 import { CapabilityApproach, CapabilityCta, CapabilityFaq, CapabilityOpportunity, CapabilityWork } from './CapabilitySections'
-import { CapabilityConnected, CapabilityQuestions, CapabilityServiceArea, CapabilitySymptomsDiagnose } from './CapabilitySemanticSections'
+import { CapabilityChecks, CapabilityQuestions, CapabilitySigns, CapabilitySteps } from './CapabilitySemanticSections'
+import { ServiceHero, ServiceLast, ServicePrice, ServiceProject, ServiceReading, type ServiceExample } from './ServicePageSections'
+import { OpenLinkedRow } from '../services/OpenLinkedRow'
+import type { CapabilitySlug } from '../services/capability-entities'
 import { CapabilitySystemFit } from './CapabilitySystemFit'
 import { CapabilityShowcase } from './CapabilityShowcase'
 import type { ShowcaseItem } from '@/lib/site/showcase-model'
@@ -18,14 +21,12 @@ import type { ShowcaseItem } from '@/lib/site/showcase-model'
  *   Hero · Opportunity · What we do · Real work / Insights · How it fits ·
  *   FAQ · Growth Review CTA
  *
- * Semantic order (capabilities that provide `semantic`, e.g. Website & Conversion):
- *   Hero (explicit H1 + direct answer) · Symptoms + What we diagnose ·
- *   Why it matters (opportunity) · What we do + process · Service area ·
- *   Questions by intent · Proof (work / insights) · Connected capabilities ·
- *   Growth Review CTA
+ * Service page order (capabilities that provide `semantic`: all six today; guide chapter 2):
+ *   First screen · Signs · What we check · Price · How it works · Project example ·
+ *   Questions · Related reading · Price again · Last call
  *
  * Server component throughout; client code is limited to the shared
- * SiteNav and SiteReveal triggers.
+ * SiteNav and SiteReveal triggers, and OpenLinkedRow.
  */
 export function CapabilityDetailPage({
   slug,
@@ -33,6 +34,8 @@ export function CapabilityDetailPage({
   insights = [],
   insightTitles = {},
   showcase = [],
+  example,
+  reading = [],
 }: {
   slug: string
   work?: WorkItem[]
@@ -41,6 +44,10 @@ export function CapabilityDetailPage({
   insightTitles?: Record<string, string>
   /** Media Library pieces explicitly placed on this capability; nothing renders when empty. */
   showcase?: ShowcaseItem[]
+  /** The published project shown as the example. */
+  example?: ServiceExample
+  /** The related articles that are published. */
+  reading?: InsightSummary[]
 }) {
   const detail = CAPABILITY_DETAILS[slug]
   const identity = capabilityIdentity(slug)
@@ -49,18 +56,21 @@ export function CapabilityDetailPage({
   const name = identity.capability.name
 
   if (detail.semantic) {
+    const service = slug as CapabilitySlug
     return (
       <>
-        <CapabilityHero detail={detail} name={name} />
-        <CapabilitySymptomsDiagnose detail={detail} />
-        <CapabilityOpportunity detail={detail} />
-        <CapabilityApproach detail={detail} name={name} />
-        <CapabilityServiceArea detail={detail} insightTitles={insightTitles} />
-        <CapabilityQuestions detail={detail} insightTitles={insightTitles} />
-        <CapabilityWork detail={detail} work={work} insights={insights} />
+        <ServiceHero detail={detail} slug={service} name={name} />
+        <CapabilitySigns detail={detail} />
+        <CapabilityChecks detail={detail} />
+        <ServicePrice slug={service} />
+        <CapabilitySteps detail={detail} />
+        <ServiceProject detail={detail} slug={service} example={example} />
         <CapabilityShowcase slug={slug} items={showcase} />
-        <CapabilityConnected detail={detail} />
-        <CapabilityCta detail={detail} />
+        <CapabilityQuestions detail={detail} name={name} insightTitles={insightTitles} />
+        <ServiceReading detail={detail} slug={service} reading={reading} />
+        <ServicePrice slug={service} again />
+        <ServiceLast headline={detail.cta.headline} location={`service_${slug}`} />
+        <OpenLinkedRow />
       </>
     )
   }

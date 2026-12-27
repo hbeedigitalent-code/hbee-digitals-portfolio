@@ -10,6 +10,11 @@ export function packageLink(pkg: PricingPackage): { href: string; label: string;
   return { href: service?.href ?? '/services', label: `See ${service?.label ?? 'all services'}`, ownPage: false }
 }
 
+/** From a service page: the package's own page, or its card on /pricing until that page is built. */
+export function priceHref(pkg: PricingPackage): string {
+  return publishedPath(pkg) ?? `${PRICING_PATH}#${pkg.slug}`
+}
+
 /** The same, for a page other than /pricing: a package without its own page or service page opens its card there. */
 export function packageLinkFromSite(pkg: PricingPackage): { href: string; label: string } {
   const link = packageLink(pkg)

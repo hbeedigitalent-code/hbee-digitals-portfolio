@@ -1,71 +1,59 @@
-import { CapabilityModuleCard } from '../module/CapabilityModuleCard'
+import Image from 'next/image'
+import { cn } from '@/lib/cn'
+import { servicePackage, standardPrice } from '@/lib/pricing/packages'
+import { SERVICE_PAGES } from '../capability/service-page-content'
 import { SiteReveal } from '../motion/SiteReveal'
-import { SiteGrid } from '../primitives/SiteContainer'
+import surface from '../module/hbee-surface.module.css'
+import { SiteLinkArrow } from '../primitives/SiteButton'
 import { SiteSection } from '../primitives/SiteSection'
-import { SiteDisplayHeading, SiteEyebrow } from '../primitives/SiteTypography'
-import { CAPABILITY_ENTITIES, type CapabilitySlug } from './capability-entities'
-import { SERVICE_GROUPS, SYSTEM_INTRO } from './services-content'
-import styles from './services.module.css'
+import { SiteDisplayHeading, SiteLede } from '../primitives/SiteTypography'
+import { CAPABILITY_ENTITIES, MODULE_IMAGE, type CapabilitySlug } from './capability-entities'
+import { SERVICE_CARDS } from './services-content'
+import shared from '../growth-support/growth-support.module.css'
+import styles from './service-page.module.css'
+
+/** Problem first: the order of the picker above, then the two services it does not list. */
+const ORDER: CapabilitySlug[] = ['commerce-experience', 'discovery-traffic', 'digital-systems', 'creative-ugc', 'retention-growth', 'brand-positioning']
 
 /**
- * 02 — Capability system (White). The six capabilities as functional Hbee
- * modules: module identity + capability name + definition + problems + core
- * work + a descriptive link. Grouped Foundation → Activation → Growth, as in
- * the existing system, so the group order and the `/services#<slug>` anchors
- * are unchanged.
- *
- * Every capability fact is HTML text inside a real link target; the 3D module
- * artwork is decoration only.
+ * 3. Six services: what each one does, its starting price (the matching package, from lib/pricing/packages.ts) and its page.
+ * The fuller description opens inside the card. The `/services#capabilities` and `/services#<slug>` anchors are unchanged.
  */
 export function ServicesCapabilitySystem() {
   return (
-    <SiteSection id="capabilities" tone="white" aria-labelledby="services-system-title" className={styles.anchor}>
-      <SiteGrid className="gap-y-12">
-        <div className="col-span-4 md:col-span-8 lg:col-span-12">
-          <SiteReveal motion="none">
-            <SiteEyebrow motionIndex={0} signal>Our capability system</SiteEyebrow>
-          </SiteReveal>
-          <SiteReveal index={1}>
-            <SiteDisplayHeading id="services-system-title" size="h2" className="mt-6 max-w-[40rem]">
-              {SYSTEM_INTRO.headline[0]} <span className="block text-hb-blue">{SYSTEM_INTRO.headline[1]}</span>
-            </SiteDisplayHeading>
-          </SiteReveal>
-          <SiteReveal motion="soft" index={2}>
-            <p className="mt-6 max-w-[44rem] text-[1.0625rem] leading-relaxed text-hb-fg-body">{SYSTEM_INTRO.copy}</p>
-          </SiteReveal>
-        </div>
-
-        <ol className="col-span-4 grid gap-12 md:col-span-8 lg:col-span-12">
-          {SERVICE_GROUPS.map((group, g) => (
-            <li key={group.key} className="grid gap-5">
-              <SiteReveal motion="soft">
-                <div className={styles.groupLabel}>
-                  <span className={styles.groupNumber}>{String(g + 1).padStart(2, '0')}</span>
-                  <h3 id={`group-${group.key}`} className={styles.groupName}>
-                    {group.name}
-                  </h3>
-                  {group.key === 'growth' && <span aria-hidden="true" className={styles.groupSignal} />}
-                </div>
-                <p className="mt-3 max-w-[40rem] text-[0.9375rem] leading-relaxed text-hb-fg-body">{group.statement}</p>
-              </SiteReveal>
-              <ul aria-labelledby={`group-${group.key}`} className="grid gap-5 xl:grid-cols-2">
-                {group.capabilities.map((capability, ci) => (
-                  <SiteReveal as="li" key={capability.slug} id={capability.slug} motion="card" index={ci} className={styles.anchor}>
-                    <CapabilityModuleCard
-                      entity={CAPABILITY_ENTITIES[capability.slug as CapabilitySlug]}
-                      detailed
-                      soft
-                      headingLevel="h4"
-                      signal={capability.slug === 'retention-growth'}
-                      className="h-full"
-                    />
-                  </SiteReveal>
-                ))}
-              </ul>
-            </li>
-          ))}
-        </ol>
-      </SiteGrid>
+    <SiteSection id="capabilities" tone="white" aria-labelledby="services-system-title" className={shared.anchored}>
+      <SiteDisplayHeading id="services-system-title">{SERVICE_CARDS.headline}</SiteDisplayHeading>
+      <SiteLede className="mt-4">{SERVICE_CARDS.text}</SiteLede>
+      <ul className={styles.services}>
+        {ORDER.map((slug) => {
+          const service = CAPABILITY_ENTITIES[slug]
+          const pkg = servicePackage(slug)
+          return (
+            <SiteReveal as="li" motion="card" key={slug} id={slug} className={shared.anchored}>
+              <div className={cn(surface.surface, surface.base, styles.service)}>
+                <Image src={MODULE_IMAGE[service.module]} alt="" width={144} height={144} sizes="72px" className={styles.serviceArt} />
+                <h3 className={styles.serviceName}>{service.name}</h3>
+                <p className={styles.serviceText}>{SERVICE_PAGES[slug].opening}</p>
+                <p className={styles.from}>
+                  <strong>From {standardPrice(pkg)}</strong>
+                  <span>{pkg.name}</span>
+                </p>
+                <SiteLinkArrow href={service.href} className={styles.serviceLink}>{service.linkLabel}</SiteLinkArrow>
+                <details className={cn(styles.more, styles.covers)}>
+                  <summary>What it covers</summary>
+                  <p>{service.definition}</p>
+                  <h4>Problems it addresses</h4>
+                  <ul className={shared.ticks}>{service.problems.map((item) => <li key={item}>{item}</li>)}</ul>
+                  <h4>Core work</h4>
+                  <ul className={shared.ticks}>{service.coreWork.map((item) => <li key={item}>{item}</li>)}</ul>
+                  <h4>Connects with</h4>
+                  <p>{service.adjacent.map((other) => CAPABILITY_ENTITIES[other].name).join(', ')}</p>
+                </details>
+              </div>
+            </SiteReveal>
+          )
+        })}
+      </ul>
     </SiteSection>
   )
 }

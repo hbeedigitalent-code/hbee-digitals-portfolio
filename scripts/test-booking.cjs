@@ -190,7 +190,11 @@ const tick = () => new Promise((r) => setImmediate(r))
   assert.equal(nav.FOOTER_BOOKING.href, '/book-a-call'); assert.equal(nav.FOOTER_BOOKING.label, 'Book a free 30-minute call'); assert.equal(nav.HEADER_CTA.href, '/book-a-call')
   assert.match(read('src/components/site/layout/SiteNav.tsx'), /<BookingCta location="header">/); assert.match(read('src/components/site/layout/SiteFooter.tsx'), /<BookingCta location="footer">/)
   assert.equal(nav.PRIMARY_CTA.href, '/growth-review', 'the in-page Growth Review action is unchanged'); assert.ok(!nav.PRIMARY_NAV.some((l) => l.href === '/book-a-call'), 'booking is the header button, not a menu item')
-  for (const file of ['src/components/site/capability/CapabilitySections.tsx', 'src/components/site/services/ServicesSections.tsx']) {
+  // 2027 services pages (guide chapter 2): the last call is one booking button, recorded per page.
+  const last = read('src/components/site/capability/ServicePageSections.tsx').split('export function ServiceLast')[1]
+  assert.equal((last.match(/<SiteButton /g) || []).length, 1); assert.match(last, /<BookingCta location=\{location\}>\s*<SiteButton href=\{BOOK\.href\} variant="conversion"/)
+  assert.match(read('src/app/(site)/services/page.tsx'), /<ServiceLast [^>]*location="services" \/>/); assert.match(read('src/components/site/capability/CapabilityDetailPage.tsx'), /<ServiceLast [^>]*location=\{`service_\$\{slug\}`\} \/>/)
+  for (const file of ['src/components/site/capability/CapabilitySections.tsx']) {
     const src = read(file)
     assert.equal((src.match(/href=\{BOOK_CALL_HREF\}/g) || []).length, 1, `${file}: one booking link`)
     assert.match(src, /href=\{GROWTH_REVIEW_HREF\} variant="conversion"/, 'Growth Review keeps the conversion button')

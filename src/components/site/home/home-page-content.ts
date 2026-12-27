@@ -1,6 +1,6 @@
 /**
  * Homepage copy (owner approved, guide chapter 2). Prices are not written here: they come from lib/pricing/packages.ts.
- * home-content.ts holds the earlier growth-system copy: How We Work uses its six conditions.
+ * home-content.ts holds the earlier growth-system copy.
  */
 import { COMPANY, COMPANY_COPY } from '../../../lib/site/company'
 import { GROWTH_PROGRAMME } from '../../../lib/growth-programme/settings'

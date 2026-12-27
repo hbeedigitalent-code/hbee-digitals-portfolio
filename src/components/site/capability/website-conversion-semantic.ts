@@ -1,9 +1,13 @@
+import { caseStudyPrice, packagePath, servicePackage, standardPrice } from '../../../lib/pricing/packages'
 import type { CapabilitySemantic } from './capability-semantic'
+
+/** The package this page sells: its price, limit and delivery below come from the shared pricing data. */
+const SPRINT = servicePackage('commerce-experience')
 
 /**
  * Website & Conversion (route: /services/commerce-experience; Hbee module: Experience).
  * Reference implementation of the semantic capability template. DRAFT copy —
- * needs owner sign-off. No statistics, prices, timelines or guarantees.
+ * needs owner sign-off. No statistics or guarantees; prices only from lib/pricing/packages.ts.
  *
  * Insight links use slugs already approved as published in
  * scripts/test-capability-seo.cjs.
@@ -91,7 +95,10 @@ export const WEBSITE_CONVERSION_SEMANTIC: CapabilitySemantic = {
         question: 'Why does a Shopify store get traffic but not sales?',
         answer:
           'Common causes include something between arrival and purchase that does not answer the visitor: an unclear offer, a product page that lacks the information needed to buy, awkward mobile use, thin trust or checkout costs that appear late. Traffic quality can also be the cause, so the first step is to separate store friction from visitor mismatch by comparing behavior across entry pages, devices and sources.',
-        links: [{ label: 'Identify Shopify conversion friction', href: '/insights/identify-shopify-conversion-friction' }],
+        links: [
+          { label: 'Identify Shopify conversion friction', href: '/insights/identify-shopify-conversion-friction' },
+          { label: 'Ecommerce conversion mistakes that cost sales', href: '/insights/ecommerce-conversion-mistakes-costing-sales' },
+        ],
       },
       {
         intent: 'Problem',
@@ -156,8 +163,11 @@ export const WEBSITE_CONVERSION_SEMANTIC: CapabilitySemantic = {
         intent: 'Commercial',
         question: 'How much does it cost, and how long does it take?',
         answer:
-          'Cost and timelines depend on what the diagnosis finds, how many pages and systems are involved and how much of the work you want Hbee to carry out, so Hbee does not publish fixed prices or timelines. A free Growth Review shows what deserves attention before any commitment, and a free 30-minute discovery call lets you discuss scope.',
-        links: [{ label: 'Book a free discovery call', href: '/book-a-call' }],
+          `The ${SPRINT.name} is ${standardPrice(SPRINT)} fixed, or ${caseStudyPrice(SPRINT)} with a case study agreement. It covers ${SPRINT.limit.toLowerCase()} and takes ${SPRINT.delivery}. The scope and price are agreed in writing before work starts, and extra work gets a separate written quote. A free Growth Review shows what deserves attention before any commitment, and a free 30-minute discovery call lets you discuss scope.`,
+        links: [
+          { label: `See what’s included in the ${SPRINT.name}`, href: packagePath(SPRINT.slug) },
+          { label: 'Book a free discovery call', href: '/book-a-call' },
+        ],
       },
       {
         intent: 'Evaluation',

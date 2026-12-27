@@ -149,12 +149,18 @@ const pageMetadata = (input) => ({
   openGraph: { url: `https://hbeedigitals.com${input.path}`, title: `${input.title} | Hbee Digitals`, description: input.description },
   twitter: { title: `${input.title} | Hbee Digitals`, description: input.description },
 })
+/* The service pages' project example and reading (checked in test-service-pages.cjs). */
+const exampleAndReading = {
+  '@/lib/site/home-data': { getFeaturedWork: async () => [] },
+  '@/components/site/capability/service-page-content': load('src/components/site/capability/service-page-content.ts'),
+}
 const page = loadTypeScript('src/app/(site)/services/[capability]/page.tsx', {
   'react/jsx-runtime': require('react/jsx-runtime'),
   '@/lib/site/seo': { pageMetadata },
   '@/lib/site/insights-data': { getInsightsData: async () => ({ items: [], topics: [] }) },
   '@/lib/site/portfolio-creative-data': { getCapabilityWork: async () => [] },
   '@/lib/site/showcase-data': { getShowcase: async () => [] },
+  ...exampleAndReading,
   '@/components/site/capability/CapabilityDetailPage': { CapabilityDetailPage: () => null },
   '@/components/site/capability/capability-content': { CAPABILITY_DETAILS, capabilityIdentity },
   '@/lib/blog-utils': { SITE_URL: 'https://hbeedigitals.com' },
@@ -178,6 +184,7 @@ async function resolvedInsights(slug, publishedSlugs) {
     '@/lib/site/insights-data': { getInsightsData: async () => ({ items, topics: [] }) },
     '@/lib/site/portfolio-creative-data': { getCapabilityWork: async () => [] },
     '@/lib/site/showcase-data': { getShowcase: async () => [] },
+    ...exampleAndReading,
     '@/components/site/capability/CapabilityDetailPage': { CapabilityDetailPage: () => null },
     '@/components/site/capability/capability-content': { CAPABILITY_DETAILS, capabilityIdentity },
     '@/lib/blog-utils': { SITE_URL: 'https://hbeedigitals.com' },

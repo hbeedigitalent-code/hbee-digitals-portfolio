@@ -1,103 +1,94 @@
-import { BOOK_CALL_HREF, CONTACT_HREF, GROWTH_REVIEW_HREF } from '@/lib/site/routes'
-import { BookingCta } from '../booking/BookingCta'
-import { HbeeModuleGlyph } from '../module/HbeeModule'
-import { SiteReveal } from '../motion/SiteReveal'
-import { SiteButton, SiteLinkArrow } from '../primitives/SiteButton'
+import Link from 'next/link'
+import type { ReactNode } from 'react'
+import { cn } from '@/lib/cn'
+import { GROWTH_REVIEW_HREF } from '@/lib/site/routes'
+import { SiteLinkArrow } from '../primitives/SiteButton'
+import { SiteGrid } from '../primitives/SiteContainer'
 import { SiteSection } from '../primitives/SiteSection'
-import { SiteChevron } from '../primitives/SiteIcons'
-import { SiteDisplayHeading, SiteEyebrow } from '../primitives/SiteTypography'
-import { SERVICES_CTA, SERVICES_FAQ } from './services-content'
-import styles from './services.module.css'
+import { SiteDisplayHeading } from '../primitives/SiteTypography'
+import { CAPABILITY_ENTITIES, MERCHANT_SYMPTOMS } from './capability-entities'
+import { ServiceRow } from './ServiceRow'
+import { CONNECT_INTRO, METHOD_INTRO, METHOD_STAGES, SERVICE_GROUPS, SERVICES_FAQ, SERVICES_HERO, SYMPTOMS_INTRO, SYSTEM_INTRO } from './services-content'
+import shared from '../growth-support/growth-support.module.css'
+import styles from './service-page.module.css'
 
-/* ── 05 — Growth Review CTA (Cloud, restrained dimensional background) ── */
+const Rows = ({ label, children }: { label: string; children: ReactNode }) => (
+  <div role="group" aria-label={label} className={styles.group}>
+    <p className={styles.groupLabel}>{label}</p>
+    <div className={cn(shared.faq, styles.rows)}>{children}</div>
+  </div>
+)
 
-export function ServicesCta() {
-  return (
-    <SiteSection tone="cloud" spacing="compact" aria-labelledby="services-cta-title">
-      <div className={styles.ctaPlane}>
-        <div aria-hidden="true" className={styles.ctaField}>
-          <svg className={styles.ctaGrid} viewBox="0 0 400 200" preserveAspectRatio="none" focusable="false">
-            <g stroke="var(--hb-structure)" strokeOpacity="0.1" strokeWidth="1">
-              <path d="M0 50H400M0 100H400M0 150H400" />
-              <path d="M100 0V200M200 0V200M300 0V200" />
-            </g>
-          </svg>
-          <HbeeModuleGlyph signal="quiet" className={styles.ctaGlyph} />
-          <HbeeModuleGlyph signal="none" className={`${styles.ctaGlyph} ${styles.ctaGlyph2}`} />
-          <HbeeModuleGlyph signal="none" className={`${styles.ctaGlyph} ${styles.ctaGlyph3}`} />
-        </div>
-
-        <div className="relative grid items-center gap-x-[var(--hb-grid-gap)] gap-y-8 lg:grid-cols-12">
-          <div className="lg:col-span-7">
-            <SiteReveal motion="none">
-              <SiteEyebrow motionIndex={0} signal>Ready to build your growth plan</SiteEyebrow>
-            </SiteReveal>
-            <SiteReveal index={1}>
-              <SiteDisplayHeading id="services-cta-title" size="h2" className="mt-6 max-w-[36rem]">
-                {SERVICES_CTA.headline}
-              </SiteDisplayHeading>
-            </SiteReveal>
-            <SiteReveal motion="soft" index={2}>
-              <p className="mt-5 max-w-[36rem] text-[1.0625rem] leading-relaxed text-hb-fg-body">{SERVICES_CTA.copy}</p>
-            </SiteReveal>
-          </div>
-          <SiteReveal index={3} className="flex flex-wrap items-center gap-3 lg:col-span-5 lg:justify-end">
-            <SiteButton href={GROWTH_REVIEW_HREF} variant="conversion" size="lg" arrow>
-              Start Growth Review
-            </SiteButton>
-            <SiteButton href={CONTACT_HREF} variant="secondary" size="lg">
-              Talk to Our Team
-            </SiteButton>
-            <BookingCta location="services">
-              <SiteLinkArrow href={BOOK_CALL_HREF} className="min-h-[44px] w-full lg:justify-end">
-                Or book a free discovery call
-              </SiteLinkArrow>
-            </BookingCta>
-          </SiteReveal>
-        </div>
-      </div>
-    </SiteSection>
-  )
-}
-
-/* ── 06 — FAQ (White, editorial) ──
-   Native <details>/<summary>: keyboard (Enter/Space), focus and the
-   expanded state come from the browser — no client JavaScript. Two columns
-   from 1024px, filled column-first so tab order matches reading order. */
-
+/** 5. Every question, and how the services work together, in rows whose text is always in the page HTML. */
 export function ServicesFaq() {
-  const half = Math.ceil(SERVICES_FAQ.length / 2)
-  const columns = [SERVICES_FAQ.slice(0, half), SERVICES_FAQ.slice(half)]
   return (
     <SiteSection tone="white" aria-labelledby="services-faq-title">
-      <SiteReveal motion="none">
-        <SiteEyebrow motionIndex={0}>Frequently asked questions</SiteEyebrow>
-      </SiteReveal>
-      <SiteReveal index={1}>
-        <SiteDisplayHeading id="services-faq-title" size="h2" className="mt-6">
-          Common questions.
-        </SiteDisplayHeading>
-      </SiteReveal>
+      <SiteGrid className="items-start gap-y-8">
+        <div className="col-span-4 md:col-span-8 lg:col-span-4">
+          <SiteDisplayHeading id="services-faq-title">Common questions</SiteDisplayHeading>
+        </div>
+        <div className="col-span-4 md:col-span-8 lg:col-span-7 lg:col-start-6">
+          <Rows label={SYMPTOMS_INTRO.eyebrow}>
+            <ServiceRow id="symptoms" title={SYMPTOMS_INTRO.headline}>
+              <p>{SYMPTOMS_INTRO.copy}</p>
+              <ul className={styles.topics}>
+                {MERCHANT_SYMPTOMS.map((item) => {
+                  const target = CAPABILITY_ENTITIES[item.capability]
+                  return (
+                    <li key={item.symptom}>
+                      <h4>{item.symptom}</h4>
+                      <p>{item.explanation}</p>
+                      <p>
+                        {item.serviceArea ? <>Service area: <strong>{item.serviceArea}</strong>, within </> : <>Service: </>}
+                        <Link href={`${target.href}${item.anchor ?? ''}`} className="inline-flex items-center font-semibold text-hb-link underline underline-offset-4">{target.name}</Link>
+                      </p>
+                    </li>
+                  )
+                })}
+              </ul>
+              <SiteLinkArrow href={GROWTH_REVIEW_HREF}>Not sure which applies? Start a Growth Review</SiteLinkArrow>
+            </ServiceRow>
+          </Rows>
 
-      <div className="mt-12 grid items-start gap-x-[var(--hb-grid-gap)] gap-y-3 lg:grid-cols-2">
-        {columns.map((col, c) => (
-          <SiteReveal key={c} motion="item" index={c + 2} className="flex flex-col gap-3">
-            {col.map((item) => (
-              <details key={item.question} className={styles.faq}>
-                <summary className={styles.faqSummary}>
-                  <h3 className="font-hb-body text-[1rem] font-semibold leading-snug text-hb-fg">{item.question}</h3>
-                  <span aria-hidden="true" className={styles.faqIcon}>
-                    <SiteChevron size={18} />
-                  </span>
-                </summary>
-                <div className={styles.faqAnswer}>
-                  <p className="max-w-[40rem] leading-relaxed text-hb-fg-body">{item.answer}</p>
-                </div>
-              </details>
-            ))}
-          </SiteReveal>
-        ))}
-      </div>
+          <Rows label="Frequently asked questions">
+            <ServiceRow title={SERVICES_HERO.question}><p>{SERVICES_HERO.lede}</p></ServiceRow>
+            {SERVICES_FAQ.map((item) => <ServiceRow key={item.question} title={item.question}><p>{item.answer}</p></ServiceRow>)}
+          </Rows>
+
+          <Rows label={CONNECT_INTRO.eyebrow}>
+            <ServiceRow id="how-capabilities-connect" title={CONNECT_INTRO.headline}>
+              <p>{CONNECT_INTRO.answer}</p>
+              <ul className={shared.ticks}>{CONNECT_INTRO.points.map((point) => <li key={point}>{point}</li>)}</ul>
+              <p>{CONNECT_INTRO.close}</p>
+              <SiteLinkArrow href="/how-we-work">See how Hbee sequences the work</SiteLinkArrow>
+            </ServiceRow>
+            <ServiceRow id="six-capabilities" title={SYSTEM_INTRO.headline.join(' ')}>
+              <p>{SYSTEM_INTRO.copy}</p>
+              <ul className={styles.topics}>
+                {SERVICE_GROUPS.map((group) => (
+                  <li key={group.key}>
+                    <h4>{group.name}</h4>
+                    <p>{group.statement} {group.capabilities.map((capability) => capability.name).join(', ')}.</p>
+                  </li>
+                ))}
+              </ul>
+            </ServiceRow>
+            <ServiceRow id="how-we-use-them" title={METHOD_INTRO.headline.join(' ')}>
+              <p>{METHOD_INTRO.copy}</p>
+              <ol className={styles.topics}>
+                {METHOD_STAGES.map((stage, i) => (
+                  <li key={stage.name}>
+                    <h4>{i + 1}. {stage.name}</h4>
+                    <p>{stage.text}</p>
+                  </li>
+                ))}
+              </ol>
+              <p><strong>{METHOD_INTRO.notBundle.title}</strong> {METHOD_INTRO.notBundle.text}</p>
+              <SiteLinkArrow href="/how-we-work">Our approach</SiteLinkArrow>
+            </ServiceRow>
+          </Rows>
+        </div>
+      </SiteGrid>
     </SiteSection>
   )
 }

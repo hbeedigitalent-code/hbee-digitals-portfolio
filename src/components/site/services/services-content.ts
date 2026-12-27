@@ -29,15 +29,20 @@ export interface ServiceGroup {
 }
 
 export const SERVICES_HERO = {
-  eyebrow: ['Services', 'Capabilities'],
-  /** Explicit question the page answers; the H1 stays human-led but names the subject. */
+  /** Answered in full by `lede`: the first row of the page's questions. */
   question: 'What does Hbee Digitals help ecommerce brands with?',
-  headline: ['Ecommerce growth services', 'for Shopify and online brands.'],
+  headline: ['Ecommerce growth services', 'for Shopify and online brands'],
+  text: 'Start with the problem you can see. We’ll show you the service that fits and what it costs.',
   lede:
     'Hbee Digitals helps ecommerce brands grow through six connected capabilities: brand positioning, website and conversion, digital systems and analytics, creative and UGC, traffic and visibility, and retention. Work starts with a diagnosis of what is limiting growth, so a business invests in the capability that matters first.',
 }
 
-/** Section between the capability system and the method: why isolated fixes fail. */
+export const SERVICE_CARDS = {
+  headline: 'Six services, each with a clear starting price',
+  text: 'Open a service to see what we check, what it costs and how it works.',
+}
+
+/** Why isolated fixes fail. */
 export const CONNECT_INTRO = {
   eyebrow: 'Why capabilities connect',
   headline: 'Why fixing one part of a store often does not move growth.',
@@ -164,20 +169,18 @@ export const WORK_INTRO = {
 
 export const SERVICES_CTA = {
   headline: 'Let’s find the right capabilities for your business.',
-  copy:
-    'Start with a focused Growth Review and get a clearer view of what deserves attention first — and which capabilities can make the biggest difference.',
 }
 
 /**
  * DRAFT answers. Grounded in the existing assessment → review → priorities →
  * plan flow (src/components/growth-readiness/FAQ.tsx). No durations, prices,
- * response times or guaranteed results.
+ * response times or guaranteed results: prices live in lib/pricing/packages.ts.
  */
 export const SERVICES_FAQ: { question: string; answer: string }[] = [
   {
     question: 'How do you decide which capabilities we need?',
     answer:
-      'We start with a diagnosis, not a package. We look at the business, the customer journey and what is currently limiting progress, then recommend the capabilities that address it. That may be one capability, several, or a staged combination that builds over time.',
+      'We start with a diagnosis. We look at the business, the customer journey and what is currently limiting progress, then recommend the capabilities that address it. That may be one capability, several, or a staged combination that builds over time.',
   },
   {
     question: 'Do we have to use all six capabilities?',
@@ -212,6 +215,6 @@ export const SERVICES_FAQ: { question: string; answer: string }[] = [
   {
     question: 'What does an ecommerce growth agency do?',
     answer:
-      'An ecommerce growth agency diagnoses what limits a store’s revenue and then improves the parts responsible, such as positioning, the storefront, creative, search and traffic, lifecycle email and measurement. Hbee Digitals works with Shopify and ecommerce brands and recommends a staged combination of capabilities rather than a fixed package.',
+      'An ecommerce growth agency diagnoses what limits a store’s revenue and then improves the parts responsible, such as positioning, the storefront, creative, search and traffic, lifecycle email and measurement. Hbee Digitals works with Shopify and ecommerce brands and recommends the capabilities that fit the problem. Each package has a fixed scope and a fixed price, agreed in writing before work starts.',
   },
 ]

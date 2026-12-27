@@ -158,6 +158,11 @@ export function getPackage(slug: PackageSlug): PricingPackage {
   return PACKAGES.find((pkg) => pkg.slug === slug)!
 }
 
+/** The package shown on a service page and its card on /services: the first in the list above that belongs to the service. */
+export function servicePackage(service: string): PricingPackage {
+  return PACKAGES.find((pkg) => pkg.services.includes(service))!
+}
+
 export function packagePath(slug: PackageSlug): string {
   return `${PRICING_PATH}/${slug}`
 }

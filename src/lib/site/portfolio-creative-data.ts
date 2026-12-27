@@ -61,6 +61,6 @@ export async function getCapabilityWork(slug: string): Promise<WorkItem[]> {
     if (assignments.error || !assignments.data?.length) return []
     const ids = assignments.data.map((row) => row.portfolio_id)
     const { data, error } = await supabase.from('portfolio_items').select('*').in('id', ids).eq('is_active', true).order('featured', { ascending: false }).order('display_order', { ascending: true }).limit(3)
-    return error ? [] : buildWorkData((data || []).filter((row) => row.is_active === true && ids.includes(row.id))).items.slice(0, 3)
+    return error ? [] : buildWorkData((data || []).filter((row) => row.is_active === true && ids.includes(row.id)), { capabilities: {}, cover: {} }).items.slice(0, 3)
   } catch { return [] }
 }
