@@ -76,10 +76,7 @@ export const REACH = {
   copy: 'Our home is Abuja, Nigeria. We plan, build and review the work online, so where a brand is based does not decide whether we can work together.',
   trailLabel: 'Where Hbee Digitals is based',
   trail: ['Africa', 'West Africa', 'Nigeria', 'Abuja'],
-  facts: [
-    { name: 'Home base', text: 'Abuja, Nigeria' },
-    { name: 'Open to collaborations in', text: 'Europe, the Middle East, Asia, North America and beyond' },
-  ],
+  statement: 'Based in Abuja, Nigeria. Open to collaborations across Europe, the Middle East, Asia, North America, South America, Oceania and beyond.',
   note: 'The lines show collaboration between regions, not offices. Abuja is our base.',
 } as const
 

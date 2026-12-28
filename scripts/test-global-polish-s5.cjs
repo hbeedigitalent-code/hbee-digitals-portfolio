@@ -192,6 +192,11 @@ assert.match(sd, /"@id": "https:\/\/hbeedigitals\.com#website"/)
   const js = ts.transpileModule(read('src/lib/site/page-schema.ts'), { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020 } }).outputText
   const m = { exports: {} }
   new Function('exports', 'require', 'module', js)(m.exports, () => ({ SITE_URL: 'https://hbeedigitals.com' }), m)
+  // A '<' in a title is escaped, so it can never close the script element, and the data is unchanged when parsed.
+  const unsafe = 'A </script><b>title'
+  const [escaped] = m.exports.pageJsonLd({ path: '/x', name: unsafe, description: 'd', breadcrumb: 'X' })
+  assert.ok(!escaped.includes('<') && escaped.includes('\\u003c/script>')); assert.equal(JSON.parse(escaped).name, unsafe)
+  for (const f of ['src/app/(site)/insights/page.tsx', 'src/app/(site)/insights/[slug]/page.tsx', 'src/app/(site)/services/page.tsx', 'src/app/(site)/services/[capability]/page.tsx', 'src/lib/site/home-schema.ts', 'src/lib/site/page-schema.ts']) assert.ok(read(f).includes("replace(/</g, '\\\\u003c')"), f + ' escapes < in structured data')
   assert.equal(m.exports.WEBSITE_ID, 'https://hbeedigitals.com#website')
   const [page, crumbs] = m.exports.pageJsonLd({ path: '/work', name: 'Work', description: 'd', breadcrumb: 'Work', type: 'CollectionPage' }).map((s) => JSON.parse(s))
   assert.equal(page['@type'], 'CollectionPage'); assert.deepEqual(page.isPartOf, { '@id': 'https://hbeedigitals.com#website' }); assert.deepEqual(page.publisher, { '@id': 'https://hbeedigitals.com#organization' })

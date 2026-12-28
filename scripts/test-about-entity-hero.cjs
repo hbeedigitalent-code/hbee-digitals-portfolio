@@ -198,12 +198,14 @@ assert.equal((besidesReach.match(/Abuja/g) || []).length, 2, 'Outside the reach 
   const map = stripComments(read('src/components/site/about/AboutReach.tsx'))
   const mapCss = stripComments(read('src/components/site/about/reach.module.css'))
   assert.deepEqual(plain(ABOUT.REACH.trail), ['Africa', 'West Africa', 'Nigeria', 'Abuja'], 'Africa, then West Africa, Nigeria and Abuja')
-  assert.equal(ABOUT.REACH.facts[0].text, 'Abuja, Nigeria')
+  assert.equal(ABOUT.REACH.statement, 'Based in Abuja, Nigeria. Open to collaborations across Europe, the Middle East, Asia, North America, South America, Oceania and beyond.', 'the approved wording')
   assert.match(ABOUT.REACH.note, /not offices/, 'the page says what the lines are not')
   assert.ok(!/\b(offices?|branch|headquarters|clients?|customers?|worldwide|global|countries)\b/i.test(reach.join(' ').replace('not offices', '')), 'no office, client or coverage claim')
   const names = [...map.matchAll(/name: '([^']+)', at:/g)].map((m) => m[1])
-  assert.deepEqual(names, ['Europe', 'Middle East', 'Asia', 'North America'], 'broad regions only, never a country or city')
-  for (const name of names) assert.ok(ABOUT.REACH.facts[1].text.includes(name), name + ' is also text on the page')
+  assert.deepEqual(names, ['Europe', 'Middle East', 'Asia', 'North America', 'South America', 'Oceania'], 'broad regions only, never a country or city')
+  for (const name of names) assert.ok(ABOUT.REACH.statement.includes(name), name + ' is also text on the page')
+  assert.match(map, /className=\{styles\.context\} style=\{at\(ANTARCTICA\)\}>Antarctica</, 'Antarctica is on the map as geography')
+  assert.ok(!reach.join(' ').includes('Antarctica'), 'and never in the words about collaboration')
   assert.match(map, /<div aria-hidden="true" className=\{styles\.frame\}>/, 'the drawing is decoration; its content is text')
   assert.doesNotMatch(map + read('package.json'), /mapbox|leaflet|google\.com\/maps|maplibre|d3-geo/i, 'no map service or library')
   const outside = mapCss.slice(0, mapCss.indexOf('@media (prefers-reduced-motion: no-preference)')).replace(/@keyframes[^\n]*\{[\s\S]*?\n(?=@|\n|$)/g, '')
@@ -211,6 +213,11 @@ assert.equal((besidesReach.match(/Abuja/g) || []).length, 2, 'Outside the reach 
   for (const line of mapCss.slice(mapCss.indexOf('@media (prefers-reduced-motion: no-preference)')).split('\n').filter((l) => /animation: |:not\(\[data-play\]\)/.test(l))) assert.match(line, /\[data-motion-ready\]/, 'every start state is behind the pre-paint gate')
   assert.match(read('src/components/site/about/ReachStage.tsx'), /toggleAttribute\('data-rest', !entry\.isIntersecting\)/, 'the continuous motion rests off screen')
   assert.ok(fs.statSync(path.join(root, 'public/brand/reach/world.svg')).size < 60000, 'a light vector file')
+  // The longest coastline is Africa, Europe and Asia in one outline. If it drifts, a false strip of land appears by South Africa.
+  const mainland = fs.readFileSync(path.join(root, 'public/brand/reach/world.svg'), 'utf8').match(/ d="([^"]+)"/)[1].split(/(?=M)/)
+    .map((ring) => (ring.match(/-?\d*\.?\d+/g) || []).map(Number)).sort((x, y) => y.length - x.length)[0]
+  const end = mainland.reduce((at, step, i) => { at[i % 2] += step; return at }, [0, 0])
+  assert.ok(Math.hypot(end[0] - mainland[0], end[1] - mainland[1]) < 15, 'the mainland outline meets itself')
 }
 // Layout utility classes (e.g. calc(100%_-_3rem)) are not copy.
 const aboutCopy = aboutAll.replace(/calc\([^)]*\)/g, '').replace(/(width|height): '100%'/g, '')

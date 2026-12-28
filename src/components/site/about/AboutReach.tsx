@@ -11,31 +11,35 @@ import styles from './reach.module.css'
 /**
  * REACH — where Hbee is, and that it works across borders.
  *
- * Order: Africa → West Africa → Nigeria → Abuja, the home base, then the view opens and curved lines leave Abuja for four
- * broad regions. The markers are region centres. They are not offices, clients or projects, and the note says so.
+ * Order: Africa → West Africa → Nigeria → Abuja, the home base, then the view opens and curved lines leave Abuja for six
+ * broad regions. The markers are region centres. They are not offices, clients or projects, and the note says so. All seven
+ * continents are drawn; Antarctica is geography only, so it has a quiet name and no marker or line.
  *
  * Everything on the map is also text on the page, so the drawing itself is hidden from assistive technology. The whole zoom
  * is one CSS scale around Abuja, which therefore never moves. Reduced motion, no JavaScript, slow start: the finished map.
  */
 const ABUJA = [520.7, 213] as const
-/** Region centre, and which way its line bends as it leaves Abuja. */
-const REGIONS: { name: string; at: readonly [number, number]; bend: 1 | -1; label: 'above' | 'below' | 'start' }[] = [
+const ANTARCTICA = [640, 482] as const
+/** Region centre, and how far its line bends as it leaves Abuja (positive: clockwise on screen). Each line keeps clear of the other markers. */
+const REGIONS: { name: string; at: readonly [number, number]; bend: number; label: 'above' | 'below' | 'start' }[] = [
   { name: 'Europe', at: [536.5, 81.4], bend: -1, label: 'above' },
   { name: 'Middle East', at: [624, 161.6], bend: -1, label: 'below' },
   { name: 'Asia', at: [773.9, 135.7], bend: -1, label: 'above' },
   { name: 'North America', at: [250, 109.9], bend: 1, label: 'start' },
+  { name: 'South America', at: [339.6, 274.2], bend: -1.4, label: 'below' },
+  { name: 'Oceania', at: [861.3, 322.6], bend: 0.55, label: 'above' },
 ]
 
 const pct = (value: number, of: number) => `${((value / of) * 100).toFixed(2)}%`
 const at = ([x, y]: readonly [number, number], i = 0) => ({ left: pct(x, REACH_VIEW.width), top: pct(y, REACH_VIEW.height), '--i': i }) as CSSProperties
 
 /** Leaves Abuja steeply and arrives almost straight: one arm of a spiral. */
-function arm([x, y]: readonly [number, number], bend: 1 | -1) {
+function arm([x, y]: readonly [number, number], bend: number) {
   const [ax, ay] = ABUJA
   const angle = Math.atan2(y - ay, x - ax)
   const length = Math.hypot(x - ax, y - ay)
-  const point = (px: number, py: number, turn: number, reach: number) => `${(px + Math.cos(angle + turn * bend) * length * reach).toFixed(1)} ${(py + Math.sin(angle + turn * bend) * length * reach).toFixed(1)}`
-  return `M${ax} ${ay}C${point(ax, ay, 1.15, 0.42)} ${point(x, y, Math.PI - 0.6, 0.42)} ${x} ${y}`
+  const point = (px: number, py: number, turn: number, reach: number) => `${(px + Math.cos(angle + turn) * length * reach).toFixed(1)} ${(py + Math.sin(angle + turn) * length * reach).toFixed(1)}`
+  return `M${ax} ${ay}C${point(ax, ay, 1.15 * bend, 0.42)} ${point(x, y, Math.PI - 0.6 * bend, 0.42)} ${x} ${y}`
 }
 
 export function AboutReach() {
@@ -67,7 +71,7 @@ export function AboutReach() {
           <div className={styles.world}>
             <div className={styles.zoom}>
               {/* eslint-disable-next-line @next/next/no-img-element -- a static vector: next/image would add nothing */}
-              <img src="/brand/reach/world.svg" alt="" width={REACH_VIEW.width} height={REACH_VIEW.height} loading="lazy" decoding="async" className={styles.layer} />
+              <img src="/brand/reach/world.svg" alt="" width={REACH_VIEW.width} height={REACH_VIEW.height} loading="lazy" decoding="sync" className={styles.layer} />
               <svg viewBox={view} focusable="false" className={styles.layer}>
                 <path className={styles.africa} d={AFRICA_PATH} />
                 <path className={styles.westAfrica} d={WEST_AFRICA_PATH} />
@@ -85,6 +89,7 @@ export function AboutReach() {
                 )
               })}
             </svg>
+            <span className={styles.context} style={at(ANTARCTICA)}>Antarctica</span>
             {REGIONS.map((region, i) => (
               <span key={region.name} className={styles.region} data-label={region.label} style={at(region.at, i)}>
                 <span className={styles.dot} />
@@ -98,14 +103,7 @@ export function AboutReach() {
           </div>
         </div>
 
-        <dl className={styles.facts}>
-          {REACH.facts.map((fact) => (
-            <div key={fact.name}>
-              <dt>{fact.name}</dt>
-              <dd>{fact.text}</dd>
-            </div>
-          ))}
-        </dl>
+        <p className={styles.statement}>{REACH.statement}</p>
         <p className={styles.note}>{REACH.note}</p>
       </ReachStage>
     </SiteSection>

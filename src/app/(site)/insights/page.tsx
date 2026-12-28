@@ -26,7 +26,7 @@ export default async function InsightsPage() {
   const data = await getInsightsData()
   const { collectionPage, breadcrumb } = buildInsightsHubLd(data.items, { name: HUB_NAME, description: HUB_DESCRIPTION })
   // Escape `<` so article-authored strings (titles) can't break out of the <script> tag.
-  const ldJson = (obj: unknown) => JSON.stringify(obj).replace(/</g, '\u003c')
+  const ldJson = (obj: unknown) => JSON.stringify(obj).replace(/</g, '\\u003c')
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldJson(collectionPage) }} />

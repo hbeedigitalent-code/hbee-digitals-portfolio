@@ -24,7 +24,7 @@ interface PageSchemaInput {
   trail?: { name: string; path: string }[]
 }
 
-const safe = (value: unknown) => JSON.stringify(value).replace(/</g, '\u003c')
+const safe = (value: unknown) => JSON.stringify(value).replace(/</g, '\\u003c')
 
 export function pageJsonLd({ path, name, description, breadcrumb, type = 'WebPage', trail = [] }: PageSchemaInput): string[] {
   const url = `${SITE_URL}${path}`
