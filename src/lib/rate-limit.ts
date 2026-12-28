@@ -78,6 +78,9 @@ export const RATE_LIMITS = {
   portalUpload: { requests: 30, window: '1 h' },
   // Thread replies from a connected client: a real conversation is a handful of messages an hour, never hundreds.
   portalReply: { requests: 30, window: '1 h' },
+  // Content publishing API (signed-in, 2FA-verified admin; keyed on the user id). Sized for one editor, not a script.
+  contentWrite: { requests: 60, window: '10 m' },
+  contentMedia: { requests: 60, window: '1 h' },
 } as const
 
 export type RateLimitName = keyof typeof RATE_LIMITS
