@@ -399,7 +399,7 @@ export default function ClientSignupPage() {
             </span>
             <span className="flex items-center gap-1.5">
               <SvgIcon name="support" size={14} color="var(--blue-500)" />
-              24/7 Support
+              Reply within 24 hours
             </span>
           </div>
         </motion.div>

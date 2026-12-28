@@ -17,7 +17,7 @@ export const PROBLEMS = [
   'I’m not sure',
 ] as const
 
-export const MONTHLY_ORDERS = ['None yet', '1 to 20', '21 to 100', '101 to 500', 'More than 500'] as const
+export const MONTHLY_ORDERS = ['1 to 20', '21 to 100', '101 to 500', 'More than 500'] as const
 
 export const LIMITS = { name: 80, store: 500, email: 320, whatsapp: 32, tried: 600, source: 120 } as const
 

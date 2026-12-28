@@ -131,6 +131,11 @@ const nav = {}
   new Function('exports', 'require', 'module', js)(m.exports, (n) => {
     if (n.endsWith('insight-capabilities')) return { INSIGHT_CAPABILITIES: [], insightCapabilityHref: (s) => `/insights?capability=${s}` }
     if (n.endsWith('services-content')) return { SERVICE_GROUPS: [] }
+    if (n.endsWith('growth-programme/settings')) {
+      const dep = { exports: {} }
+      new Function('exports', 'module', ts.transpileModule(read('src/lib/growth-programme/settings.ts'), { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020 } }).outputText)(dep.exports, dep)
+      return dep.exports
+    }
     if (n.endsWith('/company') || n.endsWith('/routes')) {
       // Pure modules: load the real ones, with their sibling imports.
       const loadSibling = (name) => {

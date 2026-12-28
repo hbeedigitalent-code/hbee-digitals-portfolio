@@ -25,9 +25,13 @@ import { HbeeLogo } from '@/components/site/brand/HbeeLogo'
 import { SiteCookieConsent } from '@/components/site/layout/SiteCookieConsent'
 import GoogleAnalytics from '@/components/GoogleAnalytics'
 import styles from '@/components/client-portal/auth-shell.module.css'
+import { COMPANY } from '@/lib/site/company'
 import { NOINDEX } from '@/lib/site/seo'
 
 export const metadata: Metadata = NOINDEX
+
+/** These pages are prebuilt. A daily refresh keeps the footer year right without a new release. */
+export const revalidate = 86400
 
 export default function ClientAuthLayout({ children }: { children: ReactNode }) {
   return (
@@ -53,7 +57,7 @@ export default function ClientAuthLayout({ children }: { children: ReactNode }) 
         <div className={styles.body}>{children}</div>
 
         <footer className={styles.footer}>
-          <span>© {new Date().getFullYear()} Hbee Digitals</span>
+          <span>© {new Date().getFullYear()} {COMPANY.legalName}</span>
           <Link href="/privacy">Privacy</Link>
           <Link href="/terms">Terms</Link>
           <Link href="/contact">Contact</Link>

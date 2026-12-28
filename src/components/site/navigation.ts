@@ -10,6 +10,7 @@
  * /client-portal.
  */
 
+import { GROWTH_PROGRAMME } from '../../lib/growth-programme/settings'
 import { COMPANY } from '../../lib/site/company'
 import { INSIGHT_CAPABILITIES, insightCapabilityHref } from '../../lib/site/insight-capabilities'
 import { BOOK_CALL_HREF } from '../../lib/site/routes'
@@ -270,6 +271,8 @@ export const FOOTER_COLUMNS: FooterColumn[] = [
       ...PRICING,
       { label: 'Work', href: '/work' },
       { label: 'How We Work', href: '/how-we-work' },
+      // Only while the programme takes applications (lib/growth-programme/settings.ts).
+      ...(GROWTH_PROGRAMME.applicationsOpen ? [{ label: '2027 Store Growth Programme', href: GROWTH_PROGRAMME.path }] : []),
       { label: 'Insights', href: '/insights' },
       { label: 'About', href: '/about' },
       { label: 'Contact', href: '/contact' },

@@ -1,8 +1,11 @@
 import { cn } from '@/lib/cn'
 import { GROWTH_PROGRAMME } from '@/lib/growth-programme/settings'
+import type { TeamMember } from '@/lib/site/about-data'
+import { PEOPLE } from '../home/home-page-content'
 import { SiteReveal } from '../motion/SiteReveal'
 import { SiteButton, SiteLinkArrow } from '../primitives/SiteButton'
 import { SiteGrid } from '../primitives/SiteContainer'
+import { SiteImage } from '../primitives/SiteImage'
 import { SiteSection } from '../primitives/SiteSection'
 import { SiteDisplayHeading, SiteEyebrow, SiteLede } from '../primitives/SiteTypography'
 import { ProgrammeForm } from './ProgrammeForm'
@@ -10,6 +13,7 @@ import { ClosedMessage } from './ClosedMessage'
 import { StorefrontVisual } from './StorefrontVisual'
 import { APPLY, APPLY_ID, EXAMPLE_PLAN, HERO, QUESTIONS, STEPS } from './programme-content'
 import shared from '../growth-support/growth-support.module.css'
+import home from '../home/home-conversion.module.css'
 import styles from './growth-programme.module.css'
 
 /* ── 1. Hero (Royal Blue). Server-rendered and visible immediately. ── */
@@ -83,7 +87,26 @@ function ExamplePlan() {
   )
 }
 
-/* ── 3. Application (Mist) ── */
+/* ── 3. The founder: the homepage's photograph and words (White). The project before and after stands above it (HomeStoreProof). ── */
+
+export function ProgrammeFounder({ team }: { team: TeamMember[] }) {
+  const founder = team.find((member) => member.portrait && member.name.startsWith(PEOPLE.founder))
+  return (
+    <SiteSection tone="white" spacing="compact" aria-labelledby="gp-founder-title">
+      <SiteReveal className="max-w-[48rem]">
+        <SiteDisplayHeading id="gp-founder-title">{PEOPLE.headline}</SiteDisplayHeading>
+        <div className={home.founder}>
+          {founder?.portrait && (
+            <div className={home.founderPhoto}><SiteImage src={founder.portrait.src} alt={founder.portrait.alt} sizes="144px" /></div>
+          )}
+          <SiteLede>{PEOPLE.text}</SiteLede>
+        </div>
+      </SiteReveal>
+    </SiteSection>
+  )
+}
+
+/* ── 4. Application (Mist) ── */
 
 export function ProgrammeApplication() {
   return (
@@ -107,7 +130,7 @@ export function ProgrammeApplication() {
   )
 }
 
-/* ── 4. Questions (White; the native rows the site already uses) ── */
+/* ── 5. Questions (White; the native rows the site already uses) ── */
 
 export function ProgrammeQuestions() {
   return (

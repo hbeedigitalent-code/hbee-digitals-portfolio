@@ -139,7 +139,7 @@ async function main() {
     const bad = [
       ['name', ''], ['name', '  '], ['name', 'x'.repeat(81)], ['store', ''], ['store', 'my shop'], ['store', 'localhost'], ['store', 'javascript:alert(1)'], ['store', 'ftp://example.com'],
       ['email', ''], ['email', 'nope'], ['email', 'a@b'], ['email', 'a@b.com,c@d.com'], ['email', '<a@b.com>'], ['email', 'a@b.com\nBcc: c@d.com'],
-      ['whatsapp', '0815 315 3827'], ['whatsapp', '+12'], ['whatsapp', 'call me'], ['problem', ''], ['problem', 'Other'], ['orders', ''], ['orders', '5'], ['tried', 'x'.repeat(601)],
+      ['whatsapp', '0815 315 3827'], ['whatsapp', '+12'], ['whatsapp', 'call me'], ['problem', ''], ['problem', 'Other'], ['orders', ''], ['orders', '5'], ['orders', 'None yet'], ['tried', 'x'.repeat(601)],
     ]
     for (const [field, value] of bad) {
       const result = model.validateProgrammeApplication({ ...GOOD, [field]: value })
@@ -157,7 +157,7 @@ async function main() {
 
   await check('model: the choices are exactly the approved ones', () => {
     assert.deepEqual(J(model.PROBLEMS), ['Not enough visitors', 'Visitors don’t buy', 'Customers don’t come back', 'People don’t trust the store yet', 'I’m not sure'])
-    assert.deepEqual(J(model.MONTHLY_ORDERS), ['None yet', '1 to 20', '21 to 100', '101 to 500', 'More than 500'])
+    assert.deepEqual(J(model.MONTHLY_ORDERS), ['1 to 20', '21 to 100', '101 to 500', 'More than 500'])
   })
 
   await check('source: ref first, then utm_source; the applicant cannot forge the source block', () => {
@@ -235,6 +235,7 @@ async function main() {
     for (const [opts, extra, status, checks] of [
       [{ limits: limited }, {}, 429, 0], [{ limits: down }, {}, 503, 0], [{ closed: true }, {}, 410, 0], [{}, { hb_extra: 'bot' }, 200, 0],
       [{ turnstile: { ok: false, reason: 'invalid' } }, {}, 400, 1], [{}, { email: 'nope' }, 400, 1],
+      [{}, { orders: 'None yet' }, 400, 1],
     ]) {
       const w = makeWorld(opts)
       const res = await post(w, { ...GOOD, ...extra })
@@ -305,6 +306,32 @@ async function main() {
     assert.match(html, /<input type="hidden" name="source"/)
     assert.match(html, /name="hb_extra" tabindex="-1"/i)
     assert.ok(!/growth-support["']/.test(html.replace(/class="[^"]*"/g, '')), 'no link to /growth-support')
+  })
+
+  await check('page: the form offers only the accepted order ranges', () => {
+    const values = [...renderPage().matchAll(/<input[^>]*name="orders"[^>]*value="([^"]*)"/g)].map((m) => m[1])
+    assert.deepEqual(values, J(model.MONTHLY_ORDERS))
+  })
+
+  await check('page: the project, then the founder, stand between the steps and the form', () => {
+    const page = read('src/app/(site)/growth-programme/page.tsx')
+    const order = ['<ProgrammeSteps', '<HomeStoreProof', '<ProgrammeFounder', '<ProgrammeApplication'].map((part) => page.indexOf(part))
+    assert.ok(order.every((n, i) => n > 0 && (i === 0 || n > order[i - 1])), String(order))
+    const s = makeLoader({ ...pageMocks, 'next/image': { __esModule: true, default: ({ src, alt }) => React.createElement('img', { src, alt }) } })
+    const { ProgrammeFounder } = s('src/components/site/growth-programme/ProgrammeSections')
+    const { HomeStoreProof } = s('src/components/site/home/HomeStoreProof')
+    const { PEOPLE } = s('src/components/site/home/home-page-content')
+    const portrait = { src: '/habeeb.jpg', alt: 'Habeeb' }
+    const founder = renderToStaticMarkup(React.createElement(ProgrammeFounder, { team: [{ id: '1', name: 'Habeeb', portrait }] }))
+    assert.ok(founder.includes('/habeeb.jpg') && visible(founder).includes(PEOPLE.text), 'the homepage photograph and words')
+    const proof = renderToStaticMarkup(React.createElement(HomeStoreProof, { pair: [{ src: '/before.jpg' }, { src: '/after.jpg' }], quotes: [] }))
+    assert.ok(proof.includes('/before.jpg') && proof.includes('/after.jpg') && proof.includes('href="/case-studies/beautovia-essence-transformation"'))
+  })
+
+  await check('footer: the programme link follows the one setting', () => {
+    const programme = (mocks) => makeLoader(mocks)('src/components/site/navigation').FOOTER_COLUMNS.find((c) => c.title === 'Company').links.filter((l) => l.href === '/growth-programme').map((l) => l.label)
+    assert.deepEqual(J(programme()), ['2027 Store Growth Programme'])
+    assert.deepEqual(J(programme(closedSettings)), [])
   })
 
   await check('page: the hero button moves forward, the submit button stays level', () => {
