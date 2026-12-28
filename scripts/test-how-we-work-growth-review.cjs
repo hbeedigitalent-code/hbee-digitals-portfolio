@@ -89,7 +89,8 @@ assert.deepEqual(
   [['assess', 'Assess'], ['prioritize', 'Prioritize'], ['build', 'Build'], ['activate', 'Activate'], ['optimize', 'Optimize']],
   'The five public stage names and ids',
 )
-assert.ok(/id=\{stage\.id\}/.test(howSections), 'Each stage element carries its id')
+assert.ok(/PROCESS_STAGES\.map\(\(stage, i\) => \(\{\s*key: stage\.id,\s*id: stage\.id,/.test(howSections), 'Each stage panel carries its id')
+assert.ok(/<li\s+id=\{panel\.id\}/.test(read('src/components/site/motion/SiteJourney.tsx')), '…and the sequence puts it on the element')
 const navAnchors = [...navigation.matchAll(/\/how-we-work#([a-z-]+)/g)].map((m) => m[1])
 assert.ok(/\{ label: 'How We Work', href: '\/how-we-work' \}/.test(navigation), 'How We Work is linked from the footer (it left the top menu in the 2027 refinement)')
 assert.ok(/href=\{`\/how-we-work#\$\{stage\.id\}`\}/.test(read('src/components/site/about/AboutSections.tsx')), 'About links to each stage by its id')

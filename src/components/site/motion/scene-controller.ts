@@ -1,4 +1,4 @@
-import { formatProgress, sceneProgress, shouldWriteProgress, type SceneRange } from './scene-progress'
+import { PIN_EPSILON, formatProgress, sceneProgress, shouldWriteProgress, type SceneRange } from './scene-progress'
 
 /**
  * One scroll pipeline for every reversible scene on the page.
@@ -50,7 +50,7 @@ function measureViewport() {
 
 function write(scene: Scene, value: number) {
   scene.last = value
-  scene.el.style.setProperty(VAR, formatProgress(value))
+  scene.el.style.setProperty(VAR, formatProgress(value, scene.range.anchor === 'pin' ? 4 : 3))
 }
 
 function update(scene: Scene, force = false) {
@@ -59,7 +59,7 @@ function update(scene: Scene, force = false) {
     { scrollY: window.scrollY, viewportHeight, documentHeight },
     scene.range,
   )
-  if (force || shouldWriteProgress(scene.last, value)) write(scene, value)
+  if (force || shouldWriteProgress(scene.last, value, scene.range.anchor === 'pin' ? PIN_EPSILON : undefined)) write(scene, value)
 }
 
 function tick() {

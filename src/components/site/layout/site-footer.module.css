@@ -64,6 +64,9 @@
 
 .link { display: inline-flex; align-items: center; min-width: 44px; min-height: 44px; font-size: 0.875rem; line-height: 1.4; color: var(--hb-fg-body); transition: color 180ms ease; }
 .link:hover, .link:focus-visible { color: var(--hb-fg); }
+/* An icon before a contact, profile or Client Portal link. It takes the link's colour; the number sits under "WhatsApp". */
+.iconLink { gap: 0.625rem; }
+.contactLabel { display: block; }
 .links { list-style: none; }
 
 .desktopNav { display: none; }

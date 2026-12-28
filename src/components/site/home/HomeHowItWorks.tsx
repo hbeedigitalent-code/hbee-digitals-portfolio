@@ -1,10 +1,12 @@
 import type { CSSProperties } from 'react'
+import { cn } from '@/lib/cn'
 import { SiteReveal } from '../motion/SiteReveal'
 import { SiteLinkArrow } from '../primitives/SiteButton'
 import { SiteSection } from '../primitives/SiteSection'
 import { SiteDisplayHeading } from '../primitives/SiteTypography'
 import { HOW } from './home-page-content'
 import { SamplePhone } from './SamplePhone'
+import swipe from '../motion/swipe-row.module.css'
 import styles from './home-conversion.module.css'
 
 /**
@@ -13,11 +15,11 @@ import styles from './home-conversion.module.css'
  */
 export function HomeHowItWorks() {
   return (
-    <SiteSection tone="white" aria-labelledby="home-how-title">
+    <SiteSection tone="white" spacing="compact" aria-labelledby="home-how-title">
       <SiteReveal>
         <SiteDisplayHeading id="home-how-title">{HOW.headline.join(' ')}</SiteDisplayHeading>
       </SiteReveal>
-      <div role="radiogroup" aria-label="The three steps" className={styles.how}>
+      <div role="radiogroup" aria-label="The three steps" className={cn(styles.how, swipe.row)}>
         {HOW.steps.map((step, i) => (
           <div key={step.stage} style={{ '--row': i + 1 } as CSSProperties} className={styles.step}>
             <input type="radio" name="how-step" id={`how-${step.stage}`} defaultChecked={i === 0} aria-labelledby={`how-${step.stage}-t`} aria-describedby={`how-${step.stage}-d`} className={styles.radio} />

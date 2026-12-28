@@ -227,7 +227,7 @@ async function main() {
   })
 
   await check('11. menu, footer row and redirect', async () => {
-    assert.deepEqual(J(nav.PRIMARY_NAV.map((l) => l.label)), ['Services', 'Pricing', 'Work', 'Insights', 'About'])
+    assert.deepEqual(J(nav.PRIMARY_NAV.map((l) => l.label)), ['Services', 'Pricing', 'Work', 'How We Work', 'Insights', 'About', 'Contact'])
     assert.ok(nav.FOOTER_COLUMNS.find((c) => c.title === 'Company').links.some((l) => l.href === '/pricing'))
     const hidden = load('src/components/site/layout/footer-cta').footerBookingHidden
     for (const p of ['/pricing', ...BUILT.map((s) => `/pricing/${s}`)]) assert.equal(hidden(p), true, 'the page closes with its own booking button')

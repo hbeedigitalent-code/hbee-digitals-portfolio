@@ -80,7 +80,7 @@ const browser = read('src/components/site/insights/InsightsBrowser.tsx')
 assert.match(browser, /prefers-reduced-motion: reduce/); assert.match(browser, /duration: 280/)
 
 // Process stages remain ordered and sequenced.
-assert.match(read('src/components/site/how-we-work/HowWeWorkSections.tsx'), /motion="step" index=\{i\}/, 'five stages resolve in order')
+assert.match(read('src/components/site/how-we-work/HowWeWorkSections.tsx'), /as="ol"[\s\S]*?panels=\{PROCESS_STAGES\.map\(\(stage, i\)/, 'the five stages are one ordered sequence, in the order of the content')
 
 /* ── Shared figure fix ───────────────────────────────────────────── */
 const moduleCss = read('src/components/site/module/hbee-module.module.css')
@@ -146,15 +146,17 @@ const nav = {}
 }
 assert.equal(nav.isNavActive('/case-studies', '/work'), true); assert.equal(nav.isNavActive('/case-studies/beautovia-essence-transformation', '/work'), true)
 assert.equal(nav.isNavActive('/work/sobrii', '/work'), true); assert.equal(nav.isNavActive('/workshop', '/work'), false); assert.equal(nav.isNavActive('/insights', '/work'), false)
-// 2027 menu: Services, Pricing (only once the page exists), Work, Insights, About, plus the booking button.
-assert.deepEqual(nav.PRIMARY_NAV.map((l) => l.label), ['Services', ...(nav.PRICING_PUBLISHED ? ['Pricing'] : []), 'Work', 'Insights', 'About'])
+// The original menu, restored (owner request, December 2026), with Pricing: every main destination is in the header.
+assert.deepEqual(nav.PRIMARY_NAV.map((l) => l.label), ['Services', ...(nav.PRICING_PUBLISHED ? ['Pricing'] : []), 'Work', 'How We Work', 'Insights', 'About', 'Contact'])
+assert.ok(!nav.NAV_MENUS['/contact'] && !nav.NAV_MENUS['/pricing'], 'Contact and Pricing are plain links, one click away')
+assert.deepEqual(nav.NAV_MENUS['/how-we-work'].columns[0].links.map((l) => l.label), ['Assess', 'Prioritize', 'Build', 'Activate', 'Optimize'], 'the How We Work menu shows the five stages')
 assert.equal(/source: '\/pricing',/.test(read('next.config.js')), !nav.PRICING_PUBLISHED, 'Pricing is linked only when /pricing no longer redirects away')
 assert.deepEqual({ ...nav.HEADER_CTA }, { label: 'Book a free call', href: '/book-a-call' })
 {
   const company = nav.FOOTER_COLUMNS.find((c) => c.title === 'Company').links.map((l) => l.href)
-  for (const moved of ['/how-we-work', '/contact']) assert.ok(company.includes(moved), moved + ' moved to the footer')
+  for (const moved of ['/how-we-work', '/contact']) assert.ok(company.includes(moved), moved + ' stays in the footer too')
   assert.match(read('src/components/site/layout/SiteFooter.tsx'), /href=\{UTILITY_NAV\.href\}/, 'Client Portal is in the footer')
-  assert.doesNotMatch(read('src/components/site/layout/SiteNav.tsx'), /UTILITY_NAV|PRIMARY_CTA/, 'and no longer in the header')
+  assert.equal((read('src/components/site/layout/SiteNav.tsx').match(/href=\{UTILITY_NAV\.href\}/g) || []).length, 2, 'and in the header: once on wide screens, once in the phone menu')
 }
 const workMenu = nav.NAV_MENUS['/work']
 const workLabels = workMenu.columns.flatMap((c) => c.links.map((l) => l.label))
@@ -166,8 +168,8 @@ assert.match(read('src/components/site/layout/SiteNav.tsx'), /isNavActive/); ass
 const allSite = siteSource.map((f) => `\n/*${f}*/\n` + read(f)).join('')
 for (const stale of ['Explore Our Work', 'Explore Our Capabilities', 'Talk to Hbee', 'Explore case studies', 'Explore all work']) assert.ok(!allSite.includes(stale), `stale CTA "${stale}" removed`)
 assert.match(read('src/components/site/capability/CapabilityHero.tsx'), /Start Growth Review/); assert.doesNotMatch(read('src/components/site/capability/CapabilityHero.tsx'), /Start a Growth Review/)
-// 2027 services overview (guide chapter 2): one button, the free call.
-assert.match(read('src/components/site/services/ServicesHero.tsx'), /<SiteButton href=\{BOOK\.href\} variant="conversion" size="lg" arrow>\{BOOK\.label\}/); assert.doesNotMatch(read('src/components/site/services/ServicesHero.tsx'), /Explore Services|Start Growth Review/)
+// The original Services hero, restored: Growth Review first, then the services below.
+assert.match(read('src/components/site/services/ServicesHero.tsx'), /<SiteButton href=\{GROWTH_REVIEW_HREF\} variant="conversion" size="lg" arrow>\s*Start Growth Review/); assert.match(read('src/components/site/services/ServicesHero.tsx'), /<SiteButton href="#capabilities" variant="secondary" size="lg">\s*Explore Services/)
 assert.match(read('src/components/site/home/HomeSections.tsx'), /Talk to Our Team/)
 assert.equal(nav.PRIMARY_CTA.label, 'Start Growth Review')
 { // Work links are not styled as conversion actions on the Services page.

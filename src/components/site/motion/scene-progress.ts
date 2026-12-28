@@ -6,7 +6,8 @@
  * nothing is latched, nothing is one-shot.
  */
 
-export type SceneAnchor = 'top' | 'center' | 'bottom'
+/** `pin`: the scene is taller than the viewport and holds a sticky child. Progress runs while it is pinned; from / to are not used. */
+export type SceneAnchor = 'top' | 'center' | 'bottom' | 'pin'
 
 export interface SceneRange {
   /** Which edge of the scene is tracked. */
@@ -36,12 +37,18 @@ export interface ScrollMetrics {
 export const PROGRESS_EPSILON = 0.004
 /** Within this distance of either end the value snaps to the exact settled state. */
 export const PROGRESS_SNAP = 0.02
+/** A pinned scene moves its content by hundreds of pixels, so it follows the scroll exactly: no snap, a much finer step. */
+export const PIN_EPSILON = 0.0002
 
 export const clamp01 = (value: number): number => (value > 1 ? 1 : value > 0 ? value : 0)
 
 /** Raw, unsnapped progress 0..1 for a scene at the current scroll offset. */
 export function rawSceneProgress(scene: SceneMetrics, scroll: ScrollMetrics, range: SceneRange): number {
   const top = scene.docTop - scroll.scrollY
+  if (range.anchor === 'pin') {
+    const distance = scene.height - scroll.viewportHeight
+    return distance <= 0 ? 1 : clamp01(-top / distance)
+  }
   const anchorOffset = range.anchor === 'top' ? 0 : range.anchor === 'center' ? scene.height / 2 : scene.height
   const anchorY = top + anchorOffset
   const start = range.from * scroll.viewportHeight
@@ -62,16 +69,17 @@ export function snapProgress(progress: number): number {
 
 /** Settled, snapped progress for a scene. */
 export function sceneProgress(scene: SceneMetrics, scroll: ScrollMetrics, range: SceneRange): number {
-  return snapProgress(rawSceneProgress(scene, scroll, range))
+  const raw = rawSceneProgress(scene, scroll, range)
+  return range.anchor === 'pin' ? raw : snapProgress(raw)
 }
 
 /** True when the new value is worth writing: an end state that changed, or a delta above the epsilon. */
-export function shouldWriteProgress(previous: number | null, next: number): boolean {
+export function shouldWriteProgress(previous: number | null, next: number, epsilon = PROGRESS_EPSILON): boolean {
   if (previous === null) return true
   if (next === previous) return false
   if (next === 0 || next === 1) return true
-  return Math.abs(next - previous) >= PROGRESS_EPSILON
+  return Math.abs(next - previous) >= epsilon
 }
 
 /** CSS custom property value: fixed precision so equal progress yields an identical string. */
-export const formatProgress = (progress: number): string => (progress <= 0 ? '0' : progress >= 1 ? '1' : progress.toFixed(3))
+export const formatProgress = (progress: number, digits = 3): string => (progress <= 0 ? '0' : progress >= 1 ? '1' : progress.toFixed(digits))

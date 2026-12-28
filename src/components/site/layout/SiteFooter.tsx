@@ -3,7 +3,7 @@ import { BookingCta } from '../booking/BookingCta'
 import { HbeeLogo } from '../brand/HbeeLogo'
 import { CONTACT_EMAIL, FOOTER_BOOKING, FOOTER_COLUMNS, LEGAL_LINKS, UTILITY_NAV, type FooterColumn, type SiteLink } from '../navigation'
 import { SiteButton } from '../primitives/SiteButton'
-import { SiteChevron } from '../primitives/SiteIcons'
+import { SiteChevron, SiteEmailIcon, SiteInstagramIcon, SiteLinkedInIcon, SitePortalIcon, SiteWhatsAppIcon } from '../primitives/SiteIcons'
 import { FooterBookingRow } from './FooterBookingRow'
 import { FooterCrest } from './FooterCrest'
 import { FooterDecor } from './FooterDecor'
@@ -20,6 +20,9 @@ const COPY = {
 }
 const unlessCustom = (value: string, builtIn: string, approved: string) => (value === builtIn ? approved : value)
 
+/** The two company profiles have an icon; any other network added in Admin shows its name alone. */
+const SOCIAL_ICONS: Record<string, typeof SiteInstagramIcon> = { Instagram: SiteInstagramIcon, LinkedIn: SiteLinkedInIcon }
+
 interface SiteFooterProps { columns?: FooterColumn[]; social?: SiteLink[]; contactEmail?: string; description?: string; newsletter?: NewsletterSettings }
 
 /**
@@ -31,6 +34,7 @@ export function SiteFooter({ columns = FOOTER_COLUMNS, social = [], contactEmail
   function links(column: FooterColumn) {
     return <ul className={styles.links}>{column.links.map(link => <li key={link.href}><Link href={link.href} className={styles.link}>{link.label}</Link></li>)}</ul>
   }
+  const iconLink = `${styles.link} ${styles.iconLink}`
   return <footer data-tone="night" className={styles.footer}>
     <FooterDecor><FooterCrest /></FooterDecor>
     <div className={`hb-container ${styles.content}`}>
@@ -45,10 +49,13 @@ export function SiteFooter({ columns = FOOTER_COLUMNS, social = [], contactEmail
           <HbeeLogo onDark />
           <p>{unlessCustom(description, FOOTER_DESCRIPTION, COPY.description)}</p>
           <ul className={styles.contacts} aria-label="Contact details">
-            <li><a href={`mailto:${contactEmail}`} className={styles.link}>{contactEmail}</a></li>
-            <li><a href={COMPANY.whatsapp.href} target="_blank" rel="noopener noreferrer" className={styles.link}>WhatsApp {COMPANY.whatsapp.display}<span className="sr-only"> (opens in a new tab)</span></a></li>
+            <li><a href={`mailto:${contactEmail}`} className={iconLink}><SiteEmailIcon />{contactEmail}</a></li>
+            <li><a href={COMPANY.whatsapp.href} target="_blank" rel="noopener noreferrer" className={iconLink}><SiteWhatsAppIcon /><span><span className={styles.contactLabel}>WhatsApp</span>{' '}{COMPANY.whatsapp.display}<span className="sr-only"> (opens in a new tab)</span></span></a></li>
           </ul>
-          {social.length > 0 && <ul className={styles.social} aria-label="Social profiles">{social.map(link => <li key={link.href}><a href={link.href} target="_blank" rel="noopener noreferrer" className={styles.link}>{link.label}<span className="sr-only"> (opens in a new tab)</span></a></li>)}</ul>}
+          {social.length > 0 && <ul className={styles.social} aria-label="Social profiles">{social.map(link => {
+            const Icon = SOCIAL_ICONS[link.label]
+            return <li key={link.href}><a href={link.href} target="_blank" rel="noopener noreferrer" className={iconLink}>{Icon && <Icon />}<span>{link.label}<span className="sr-only"> (opens in a new tab)</span></span></a></li>
+          })}</ul>}
         </div>
         <div className={styles.desktopNav}>{columns.map(column => <nav key={column.title} aria-label={`${column.title} in footer`}><p className={styles.title}>{column.title}</p>{links(column)}</nav>)}</div>
         <div className={styles.mobileNav}>{columns.map(column => <details key={column.title}><summary>{column.title}<SiteChevron size={16} /></summary><nav aria-label={`${column.title} in footer`}>{links(column)}</nav></details>)}</div>
@@ -58,7 +65,7 @@ export function SiteFooter({ columns = FOOTER_COLUMNS, social = [], contactEmail
             <p>{unlessCustom(newsletter.description, NEWSLETTER_DEFAULTS.description, COPY.newsletterText)}</p>
             {captureEnabled ? <NewsletterForm source="footer" /> : <p className={styles.comingSoon}>Newsletter signup is coming soon.</p>}
           </section>
-          <Link href={UTILITY_NAV.href} className={styles.link}>{UTILITY_NAV.label}</Link>
+          <Link href={UTILITY_NAV.href} className={iconLink}><SitePortalIcon />{UTILITY_NAV.label}</Link>
         </div>
       </div>
       <div className={styles.bottom}>

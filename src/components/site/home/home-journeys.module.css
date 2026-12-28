@@ -1,0 +1,39 @@
+/* The three homepage sequences: Growth System, Capabilities, Selected work. The row itself is motion/site-journey.module.css;
+   colours come from the shared Hbee surfaces. */
+
+/* ── Growth System stages ── */
+.stage { display: flex; height: 100%; min-height: 15.5rem; flex-direction: column; padding: 1.75rem 1.75rem 1.5rem; box-shadow: var(--hb-shadow-2); }
+.stageGhost { position: absolute; z-index: -1; top: 0.5rem; right: 1.25rem; font-family: var(--hb-font-display); font-size: 9rem; font-weight: 800; line-height: 1; letter-spacing: -0.06em; color: var(--hb-structure); opacity: 0.09; }
+.stageNumber { display: grid; width: 3.25rem; height: 3.25rem; flex: none; place-items: center; border: 1.5px solid var(--hb-structure-soft); border-radius: 13px 13px 22px 13px; font-family: var(--hb-font-display); font-weight: 700; color: var(--hb-structure); }
+.stageName { margin-top: 1.25rem; font-family: var(--hb-font-display); font-size: clamp(1.625rem, 1.35rem + 0.8vw, 2.125rem); font-weight: 700; line-height: 1.1; letter-spacing: -0.03em; color: var(--hb-fg); }
+.stageText { margin-top: 0.75rem; line-height: 1.6; color: var(--hb-fg-body); }
+.stageNext { margin-top: auto; padding-top: 1rem; font-size: 0.875rem; font-weight: 600; color: var(--hb-link); }
+
+/* Pinned: tall enough to meet the rail from above or below, whatever the screen height. */
+@media (min-width: 768px) and (min-height: 620px) and (prefers-reduced-motion: no-preference) {
+  .stage { min-height: clamp(15.5rem, 39svh, 21rem); }
+}
+
+/* ── Capabilities ── */
+.capability { display: grid; height: 100%; align-content: start; gap: 1rem 1.5rem; padding: 1.75rem; }
+.capabilityArt { width: 8rem; height: 8rem; object-fit: contain; filter: drop-shadow(0 12px 14px rgba(7, 51, 143, 0.2)); }
+.group { font-size: var(--hb-text-eyebrow); font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--hb-link); }
+.groupLine { margin-top: 0.375rem; font-size: 0.9375rem; line-height: 1.45; color: var(--hb-fg-body); }
+.capabilityName { margin-top: 0.375rem; font-family: var(--hb-font-display); font-size: 1.375rem; font-weight: 700; line-height: 1.25; letter-spacing: -0.02em; color: var(--hb-fg); }
+.capabilityText { margin-top: 0.25rem; line-height: 1.55; color: var(--hb-fg); }
+.deliverables { display: grid; gap: 0.25rem; margin-top: 0.875rem; list-style: none; font-size: 0.9375rem; line-height: 1.4; color: var(--hb-fg-body); }
+.deliverables li { position: relative; padding-left: 1.125rem; }
+.deliverables li::before { content: ''; position: absolute; top: 0.65em; left: 0; width: 0.625rem; height: 1.5px; border-radius: 1px; background: var(--hb-structure); opacity: 0.55; }
+@media (min-width: 768px) and (prefers-reduced-motion: no-preference) {
+  .capability[data-lead] { grid-template-columns: 11rem minmax(0, 1fr); align-items: center; padding: 2rem; }
+  .capability[data-lead] .capabilityArt { width: 13rem; max-width: none; height: 13rem; margin-left: -1.5rem; }
+  .capability[data-lead] .capabilityName { font-size: 1.625rem; }
+}
+
+/* ── Selected work: the picture gives way first on a short screen, the words never do ── */
+.workMedia { aspect-ratio: 16 / 10; }
+@media (min-width: 768px) and (min-height: 620px) and (prefers-reduced-motion: no-preference) {
+  .workMedia { width: 100%; height: clamp(9rem, calc(100svh - 30rem), 18rem); aspect-ratio: auto; }
+  .workMedia[data-lead] { height: clamp(10rem, calc(100svh - 27rem), 27rem); }
+  .workText { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+}

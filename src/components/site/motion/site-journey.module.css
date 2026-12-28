@@ -1,0 +1,91 @@
+/* ═════════════════════════════════════════════════════════════════
+   SiteJourney: panels that move sideways while the page scrolls down.
+
+   Three layouts of the same markup:
+     1  grid     the default. Reduced motion, no JavaScript, or a window too short to pin.
+     2  swipe    phones: a native horizontal scroller with snap points.
+     3  pinned   a sticky view in a tall scene; --hb-p (0 to 1) moves the row. Transform only.
+   ═════════════════════════════════════════════════════════════════ */
+.journey {
+  --gap: clamp(1rem, 0.5rem + 1.4vw, 1.75rem);
+  --inset: max(var(--hb-gutter), calc((100vw - var(--hb-container)) / 2));
+  position: relative;
+}
+.scene { position: relative; }
+.skip, .progress, .rail { display: none; }
+.end { position: absolute; bottom: 0; left: 0; width: 1px; height: 1px; }
+.panels { list-style: none; }
+.panel { scroll-margin-top: 1rem; }
+.after { padding-bottom: var(--hb-space-section-compact); }
+
+/* ── 1. Grid ── */
+.pane { padding-block: var(--hb-space-section-compact); }
+.track { display: grid; gap: clamp(2rem, 1.5rem + 2vw, 3rem); max-width: calc(var(--hb-container) + 2 * var(--hb-gutter)); margin-inline: auto; padding-inline: var(--hb-gutter); }
+.intro { max-width: 44rem; }
+.panels { display: grid; gap: var(--gap); grid-template-columns: repeat(auto-fit, minmax(min(100%, 17.5rem), 1fr)); }
+
+/* ── 2. Swipe: the next panel always shows at the edge ── */
+@media (max-width: 767px) and (prefers-reduced-motion: no-preference) {
+  .journey[data-phone='swipe'] .panels {
+    display: flex;
+    align-items: stretch;
+    margin-inline: calc(var(--hb-gutter) * -1);
+    padding: 0.25rem var(--hb-gutter) 1rem;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: var(--hb-gutter);
+    scrollbar-width: none;
+  }
+  .journey[data-phone='swipe'] .panels::-webkit-scrollbar { display: none; }
+  .journey[data-phone='swipe'] .panel { flex: 0 0 82%; scroll-snap-align: start; }
+}
+
+/* ── 3. Pinned ──
+   The row travels its own overflow; the scene is that much taller than the screen, scaled by --pace so the panels move a
+   little faster than the page. The first and last 5% hold still. The same rules serve two cases: every journey from 768px,
+   and on phones only the ones that ask for it. */
+.scene {
+  --q: clamp(0, calc((var(--hb-p, 0) - 0.05) / 0.9), 1);
+}
+@media (min-width: 768px) and (min-height: 620px) and (prefers-reduced-motion: no-preference) {
+  :global([data-surface='site'][data-motion-ready]) .journey { --air: clamp(0.5rem, 2.5vh, 2rem); --travel: max(0px, calc((var(--sum) * 1rem + var(--gaps) * var(--gap) + 2 * var(--inset) - 100vw) * 0.6)); }
+  :global([data-surface='site'][data-motion-ready]) .journey .scene { height: calc(100vh + var(--travel)); height: calc(100svh + var(--travel)); }
+  :global([data-surface='site'][data-motion-ready]) .journey .pane { position: sticky; top: 0; display: flex; height: 100vh; height: 100svh; flex-direction: column; padding: calc(var(--hb-header-height) + var(--air)) 0 0; overflow: clip; }
+  :global([data-surface='site'][data-motion-ready]) .journey .view { flex: 1; min-height: 0; container-type: inline-size; }
+  :global([data-surface='site'][data-motion-ready]) .journey .track { position: relative; display: flex; width: max-content; max-width: none; height: 100%; align-items: center; gap: var(--gap); margin: 0; padding-inline: var(--inset); will-change: transform; transform: translate3d(min(0px, calc(var(--q) * (100cqw - 100%))), 0, 0); }
+  :global([data-surface='site'][data-motion-ready]) .journey .panels { display: flex; height: 100%; align-items: center; gap: var(--gap); }
+  :global([data-surface='site'][data-motion-ready]) .journey .panel { flex: none; width: calc(var(--w) * 1rem); transform: translate3d(0, calc((1 - clamp(0, var(--q) * var(--n) - var(--i) + 2.2, 1)) * 2.5rem), 0); }
+  :global([data-surface='site'][data-motion-ready]) .journey .progress { display: flex; flex: none; align-items: center; gap: 1.5rem; height: 3.5rem; padding-inline: var(--inset) calc(var(--inset) + 7rem); }
+  :global([data-surface='site'][data-motion-ready]) .journey .skip { position: absolute; z-index: 2; right: calc(var(--inset) + 3.75rem); bottom: 0.375rem; display: inline-flex; min-width: 44px; min-height: 44px; align-items: center; justify-content: flex-end; font-size: 0.875rem; font-weight: 600; color: var(--hb-link); }
+  :global([data-surface='site'][data-motion-ready]) .journey .rail { position: absolute; top: 50%; right: var(--inset); left: calc(var(--inset) + var(--lead) * 1rem); display: block; height: 3px; }
+  :global([data-surface='site'][data-motion-ready]) .journey .intro { flex: none; width: calc(var(--w) * 1rem); padding-right: clamp(0rem, 2vw, 2rem); }
+  :global([data-surface='site'][data-motion-ready]) .journey .panel[data-align='start'] { align-self: flex-start; }
+  :global([data-surface='site'][data-motion-ready]) .journey .panel[data-align='end'] { align-self: flex-end; }
+}
+@media (max-width: 767px) and (orientation: portrait) and (prefers-reduced-motion: no-preference) {
+  :global([data-surface='site'][data-motion-ready]) .journey[data-phone='pin'] { --air: 0.75rem; --travel: calc(((var(--n) + 1) * 78vw + var(--n) * var(--gap) + 2 * var(--inset) - 100vw) * 0.7); }
+  :global([data-surface='site'][data-motion-ready]) .journey[data-phone='pin'] .scene { height: calc(100vh + var(--travel)); height: calc(100svh + var(--travel)); }
+  :global([data-surface='site'][data-motion-ready]) .journey[data-phone='pin'] .pane { position: sticky; top: 0; display: flex; height: 100vh; height: 100svh; flex-direction: column; padding: calc(var(--hb-header-height) + var(--air)) 0 0; overflow: clip; }
+  :global([data-surface='site'][data-motion-ready]) .journey[data-phone='pin'] .view { flex: 1; min-height: 0; container-type: inline-size; }
+  :global([data-surface='site'][data-motion-ready]) .journey[data-phone='pin'] .track { position: relative; display: flex; width: max-content; max-width: none; height: 100%; align-items: center; gap: var(--gap); margin: 0; padding-inline: var(--inset); will-change: transform; transform: translate3d(min(0px, calc(var(--q) * (100cqw - 100%))), 0, 0); }
+  :global([data-surface='site'][data-motion-ready]) .journey[data-phone='pin'] .panels { display: flex; height: 100%; align-items: center; gap: var(--gap); }
+  :global([data-surface='site'][data-motion-ready]) .journey[data-phone='pin'] .panel { flex: none; width: 78vw; transform: translate3d(0, calc((1 - clamp(0, var(--q) * var(--n) - var(--i) + 2.2, 1)) * 2.5rem), 0); }
+  :global([data-surface='site'][data-motion-ready]) .journey[data-phone='pin'] .progress { display: flex; flex: none; align-items: center; gap: 1.5rem; height: 3.5rem; padding-inline: var(--inset) calc(var(--inset) + 7rem); }
+  :global([data-surface='site'][data-motion-ready]) .journey[data-phone='pin'] .skip { position: absolute; z-index: 2; right: calc(var(--inset) + 3.75rem); bottom: 0.375rem; display: inline-flex; min-width: 44px; min-height: 44px; align-items: center; justify-content: flex-end; font-size: 0.875rem; font-weight: 600; color: var(--hb-link); }
+  :global([data-surface='site'][data-motion-ready]) .journey[data-phone='pin'] .intro { flex: none; width: 78vw; }
+  :global([data-surface='site'][data-motion-ready]) .journey[data-phone='pin'] .rail { position: absolute; top: 50%; right: var(--inset); left: calc(var(--inset) + 78vw); display: block; height: 3px; }
+}
+
+/* The Signal rides the rail at reading position, then rests at the end. */
+.rail::before { content: ''; position: absolute; inset: 0; border-radius: 3px; background: linear-gradient(90deg, var(--hb-structure-soft), var(--hb-structure) 30%, var(--hb-structure) 85%, var(--hb-structure-soft)); }
+.signal { position: absolute; inset: 0; transform: translate3d(calc(var(--q) * (100% - 34px)), 0, 0); }
+.signal::before { content: ''; position: absolute; top: -7px; left: 0; width: 34px; height: 17px; border-radius: 3px 999px 999px 3px; background: var(--hb-orange); box-shadow: 0 0 22px rgba(252, 93, 28, 0.55); }
+
+/* Progress: a drawn line, and the panel names from tablet up. */
+.bar { position: relative; flex: 1; height: 3px; overflow: hidden; border-radius: 3px; background: var(--hb-structure-soft); }
+.bar::after { content: ''; position: absolute; inset: 0; border-radius: inherit; background: var(--hb-structure); transform: scaleX(var(--q)); transform-origin: left center; }
+.names { display: none; gap: 1rem; font-size: 0.8125rem; font-weight: 600; color: var(--hb-fg-body); white-space: nowrap; }
+.names > span { display: inline-flex; align-items: center; gap: 0.375rem; }
+.names > span::before { content: ''; width: 7px; height: 7px; border-radius: 1px 1px 4px 1px; background: var(--hb-structure); opacity: clamp(0.25, calc(var(--q) * (var(--n) - 1) - var(--i) + 1), 1); }
+@media (min-width: 1152px) { .names { display: flex; } }

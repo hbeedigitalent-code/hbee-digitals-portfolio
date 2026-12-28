@@ -90,8 +90,14 @@ const read = (f) => fs.readFileSync(path.join(root, f), 'utf8')
   // Headlines reveal line by line in every named section; ids (aria-labelledby targets) are preserved.
   const homeDir = 'src/components/site/home/'
   const withLines = (src, id) => new RegExp(`id="${id}"[\\s\\S]{0,200}lines=`).test(src)
-  for (const [file, id] of [['HomeProblem.tsx', 'home-problem-title'], ['HomeConditions.tsx', 'home-conditions-title'], ['HomeGrowthSystem.tsx', 'home-system-title'], ['HomeCapabilities.tsx', 'home-capabilities-title'], ['HomeSelectedWork.tsx', 'home-work-title'], ['HomeBridge.tsx', 'home-bridge-title']]) {
+  for (const [file, id] of [['HomeProblem.tsx', 'home-problem-title'], ['HomeConditions.tsx', 'home-conditions-title'], ['HomeBridge.tsx', 'home-bridge-title']]) {
     assert.ok(withLines(read(homeDir + file), id), `${file} headline uses masked lines and keeps id ${id}`)
+  }
+  // The three sideways sequences are scroll-driven: their headings are plain text, never gated by a one-shot reveal.
+  for (const [file, id] of [['HomeGrowthSystem.tsx', 'home-system-title'], ['HomeCapabilities.tsx', 'home-capabilities-title'], ['HomeSelectedWork.tsx', 'home-work-title']]) {
+    const source = read(homeDir + file)
+    assert.ok(source.includes(`id="${id}"`) && source.includes(`titleId="${id}"`) && /<SiteJourney/.test(source), `${file} is a sequence labelled by ${id}`)
+    assert.doesNotMatch(source, /SiteReveal|data-motion/, `${file} content is never hidden before a reveal`)
   }
   const secH3 = read(homeDir + 'HomeSections.tsx')
   for (const id of ['home-diagnostic-title', 'home-principles-title', 'home-insights-title', 'home-final-title']) assert.ok(withLines(secH3, id), `${id} masked lines`)
@@ -100,12 +106,11 @@ const read = (f) => fs.readFileSync(path.join(root, f), 'utf8')
 
   // Sequences.
   const growthH3 = read(homeDir + 'HomeGrowthSystem.tsx')
-  // Phase 1: the rail and steps are one reversible scene (progress-driven) instead of one-shot reveals; the rail still leads the steps.
-  assert.ok(growthH3.indexOf('styles.trackLine') > -1 && growthH3.indexOf('styles.stage}') > growthH3.indexOf('styles.trackLine'), 'Growth System: rail first, then steps')
-  assert.match(growthH3, /'--s': i \* 0\.15/, 'each step resolves later than the one before')
+  // One reversible sequence: an ordered list on a rail that carries the Signal.
+  assert.match(growthH3, /as="ol"\s+rail\s/, 'Growth System: the five stages in order, on the rail')
+  assert.match(growthH3, /panels=\{STAGES\.map/, 'every stage, in the order of the content')
   assert.match(read(homeDir + 'HomeConditions.tsx'), /data-motion="item"/)
   assert.match(read(homeDir + 'home.module.css'), /\.rail:global\(\[data-revealed='true'\]\)::before/, 'Conditions rail draws on reveal')
-  assert.match(read(homeDir + 'HomeCapabilities.tsx'), /motion="card"/)
   const ctaH3 = secH3.slice(secH3.indexOf('export function HomeFinalCta'))
   const order = ['motionIndex={0}', 'motionIndex={1}', 'motionIndex={4}', "'--hb-motion-index': 5.5", 'motion="visual" index={6}'].map((t) => ctaH3.indexOf(t))
   assert.ok(order.every((n) => n > -1) && order.every((n, i) => i === 0 || n > order[i - 1]), 'final CTA order: eyebrow, headline, body, controls, diagnostic visual')

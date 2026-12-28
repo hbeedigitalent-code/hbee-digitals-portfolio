@@ -1,4 +1,4 @@
-// Offline coverage for the 2027 homepage (guide chapter 2): the strip and its setting, the nine sections, approved words, prices from
+// Offline coverage for the 2027 homepage (guide chapter 2): the strip and its setting, the restored brand story and the store sections in order, approved words, prices from
 // the shared data, links that exist, native controls, page data and the content that moved.
 //
 // Run: node scripts/test-homepage-conversion.cjs
@@ -34,8 +34,8 @@ const DATA = () => ({
     { id: 'c', name: 'No Photo', is_active: true, display_order: 2 },
   ],
   blog_posts: [
-    { id: 'p1', slug: 'klaviyo-flows-shopify-store-needs-first', title: 'Email flows', status: 'published', published_at: now },
-    { id: 'p2', slug: 'identify-shopify-conversion-friction', title: 'Conversion friction', status: 'published', published_at: now },
+    { id: 'p1', slug: 'klaviyo-flows-shopify-store-needs-first', title: 'Email flows', status: 'published', published_at: '2026-10-03T00:00:00Z', featured_image: 'https://x.supabase.co/p1.jpg', featured_image_alt: 'Email flow', excerpt: 'Flows first.', tags: ['Retention'] },
+    { id: 'p2', slug: 'identify-shopify-conversion-friction', title: 'Conversion friction', status: 'published', published_at: '2026-10-02T00:00:00Z' },
     { id: 'p3', slug: 'how-to-build-product-pages-that-answer-buying-questions', title: 'Product pages', status: 'published', published_at: now },
     { id: 'p4', slug: 'make-the-most-of-cyber-monday', title: 'Cyber Monday', status: 'published', is_featured: true, published_at: now },
   ],
@@ -114,21 +114,31 @@ const between = (value, from, to) => value.slice(value.indexOf(from), to ? value
     assert.doesNotMatch(strip, /only|hurry|left|guarantee/i, 'no false urgency')
   })
 
-  await check('nine sections, in the approved order', () => {
-    const ids = [...html.matchAll(/<section[^>]*aria-labelledby="([^"]+)"/g)].map((m) => m[1])
-    assert.deepEqual(ids, ['home-hero-title', 'home-trusted-brands-title', 'home-picker-title', 'home-how-title', 'home-offers-title', 'home-proof-title', 'home-fit-title', 'home-people-title', 'home-last-title'])
+  await check('the brand story first, in its original order, then the store sections', () => {
+    const ids = [...html.matchAll(/<section[^>]*aria-labelledby="([^"]+)"/g)].map((m) => m[1]).filter((id) => !id.startsWith('cap-group-'))
+    assert.deepEqual(ids, ['home-hero-title', 'home-bridge-title', 'home-trusted-brands-title', 'home-problem-title', 'home-system-title', 'home-capabilities-title', 'home-principles-title', 'home-work-title', 'home-store-title', 'home-picker-title', 'home-how-title', 'home-offers-title', 'home-proof-title', 'home-fit-title', 'home-people-title', 'home-insights-title', 'home-last-title'])
     for (const id of ids) assert.equal(html.split(`id="${id}"`).length, 2, id)
     const headings = [...html.matchAll(/<h([12])\b[^>]*>([\s\S]*?)<\/h\1>/g)].map((m) => [m[1], text(m[2])])
     assert.deepEqual(headings, [
-      ['1', 'Getting visitors but not enough sales? Let’s find where your store loses them.'],
-      ['2', 'Selected brands we’ve supported'], ['2', 'What is happening in your store?'], ['2', 'Find the leak. Fix it. Check what changed.'],
-      ['2', 'Pick the step that fits'], ['2', 'See how we improve a store'], ['2', 'A good fit if'], ['2', 'You’ll know who is working on your store'],
+      ['1', 'Growth works better when everything connects.'], ['2', 'Different parts of the business. One connected growth system.'],
+      ['2', 'Selected brands we’ve supported'], ['2', 'Growth rarely breaks in just one place.'], ['2', 'We start with the business. Not the service.'],
+      ['2', 'What we bring together.'], ['2', 'Why the work starts differently.'], ['2', 'Built around real businesses.'],
+      ['2', 'Getting visitors but not enough sales? Let’s find where your store loses them.'], ['2', 'What is happening in your store?'], ['2', 'Find the leak. Fix it. Check what changed.'],
+      ['2', 'Pick the step that fits'], ['2', 'See how we improve a store'], ['2', 'A good fit if'], ['2', 'You’ll know who is working on your store'], ['2', 'Ideas for building better digital businesses.'],
       ['2', 'Bring your store link. We’ll tell you what we’d fix first.'],
     ])
   })
 
-  await check('first screen: approved words, two actions, four points with one open', () => {
+  await check('brand story: the original hero and its actions, and no Growth Conditions', () => {
     const hero = section(html, 'home-hero-title')
+    assert.deepEqual(hrefs(hero).filter((v) => v.startsWith('/') && !v.includes('.')), ['/growth-review', '/work'])
+    assert.match(hero, /brand\/modules\/hbee-system\.webp/); assert.match(section(html, 'home-problem-title'), /brand\/modules\/brand\.webp/)
+    assert.doesNotMatch(words, /Six growth conditions|What lasting growth depends on|Where is growth getting stuck/)
+    const work = section(html, 'home-work-title'); assert.ok(hrefs(work).includes('/work/other-store'))
+  })
+
+  await check('store problem: approved words, two actions, four points with one open', () => {
+    const hero = section(html, 'home-store-title')
     assert.ok(text(hero).includes('We help founder-led Shopify and ecommerce stores fix the pages and steps that stop people buying. You get a clear diagnosis, a fixed price and the work done.'))
     assert.deepEqual(hrefs(hero), ['/book-a-call', '/growth-review'])
     assert.ok(text(hero).includes('Book a free 30-minute call') && text(hero).includes('Get a free Growth Review') && text(hero).includes('Sample store'))
@@ -136,7 +146,7 @@ const between = (value, from, to) => value.slice(value.indexOf(from), to ? value
     const radios = hero.match(/<input[^>]*name="store-leak"[^>]*>/g)
     assert.equal(radios.length, 4); assert.equal(radios.filter((r) => /checked/.test(r)).length, 1, 'useful before any script')
     for (let i = 1; i <= 4; i++) { assert.ok(hero.includes(`for="leak-${i}"`), 'the point on the phone opens the same answer'); assert.ok(hero.includes(`id="leak-${i}-a"`)) }
-    assert.ok(!/<img/.test(hero), 'no image competes with the heading for the largest paint')
+    assert.ok(!/<img/.test(hero), 'no image to wait for')
   })
 
   await check('problem picker: five choices, causes, packages, shared prices and working links', () => {
@@ -197,7 +207,7 @@ const between = (value, from, to) => value.slice(value.indexOf(from), to ? value
     for (const attribute of ['min="0"', 'max="100"', 'value="50"', 'aria-label="Compare the store before and after"', 'aria-valuetext="50% before, 50% after"']) assert.ok(range.includes(attribute), attribute)
     assert.ok(text(proof).includes('This shows the design changes only, not sales results.'))
     assert.doesNotMatch(text(proof).replace('not sales results', ''), /\d+%|sales|revenue|conversion rate|increase|free shipping/i)
-    assert.deepEqual(hrefs(proof), ['/case-studies/beautovia-essence-transformation', '/work/other-store'], 'the case study once, then the other projects')
+    assert.deepEqual(hrefs(proof), ['/case-studies/beautovia-essence-transformation'], 'the case study only: the other projects are already in Selected work')
     const empty = await page({ data: { ...DATA(), portfolio_items: [] } })
     assert.ok(!empty.html.includes('home-proof-title') && !/type="range"/.test(empty.html), 'nothing published, nothing shown')
     const quoted = await page({ data: { ...DATA(), testimonials: [{ id: 'q', is_active: true, display_order: 1, client_name: 'Person', name: 'Person', content: 'A stored quote', quote: 'A stored quote', testimonial: 'A stored quote' }] } })
@@ -220,12 +230,24 @@ const between = (value, from, to) => value.slice(value.indexOf(from), to ? value
     assert.ok(!nobody.html.includes('Portrait of'), 'the founder’s words never sit beside another person’s portrait')
   })
 
-  await check('reading: three evergreen articles in order, none seasonal, only when published', async () => {
-    const links = hrefs(section(html, 'home-people-title')).filter((v) => v.startsWith('/insights/'))
-    assert.deepEqual(links, ['/insights/identify-shopify-conversion-friction', '/insights/how-to-build-product-pages-that-answer-buying-questions', '/insights/klaviyo-flows-shopify-store-needs-first'])
+  await check('insights: image cards from the published articles, featured first then newest, none seasonal', async () => {
+    const articles = (value) => hrefs(value).filter((v) => v.startsWith('/insights/'))
+    const [friction, product, email] = ['identify-shopify-conversion-friction', 'how-to-build-product-pages-that-answer-buying-questions', 'klaviyo-flows-shopify-store-needs-first'].map((slug) => '/insights/' + slug)
+    const insights = section(html, 'home-insights-title')
+    assert.deepEqual(articles(insights), [email, friction, product], 'newest first')
+    assert.equal(articles(html).length, 3, 'and listed once on the page')
+    const card = insights.match(/<article[\s\S]*?<\/article>/)[0]
+    assert.match(card, /<img src="https:\/\/x\.supabase\.co\/p1\.jpg" alt="Email flow"/); for (const part of ['Retention', 'Email flows', 'Flows first.', '2026']) assert.ok(text(card).includes(part), part)
+    assert.equal((insights.match(/<img/g) || []).length, 1, 'an article without an image gets no stand-in picture')
+    assert.ok(hrefs(insights).includes('/insights'))
+    const featured = DATA(); featured.blog_posts[2].is_featured = true
+    assert.equal(articles((await page({ data: featured })).html)[0], product, 'featuring an article moves it to the front')
+    const fresh = DATA(); fresh.blog_posts.push({ id: 'p9', slug: 'a-new-article', title: 'New', status: 'published', published_at: '2026-11-01T00:00:00Z' })
+    assert.deepEqual(articles((await page({ data: fresh })).html), ['/insights/a-new-article', email, friction], 'publishing an article adds it, no code change')
+    assert.ok(!(await page({ data: { ...DATA(), blog_posts: [] } })).html.includes('home-insights-title'), 'nothing published, nothing shown')
     assert.doesNotMatch(html, /Black Friday|Cyber Monday|BFCM/i)
     const data = DATA(); data.blog_posts[0].status = 'draft'; data.blog_posts[1].published_at = '2999-01-01T00:00:00Z'
-    assert.deepEqual(hrefs((await page({ data })).html).filter((v) => v.startsWith('/insights/')), ['/insights/how-to-build-product-pages-that-answer-buying-questions'])
+    assert.deepEqual(articles((await page({ data })).html), [product], 'drafts and future dates stay hidden')
   })
 
   await check('last call, footer and newsletter', () => {
@@ -240,10 +262,11 @@ const between = (value, from, to) => value.slice(value.indexOf(from), to ? value
     const app = (p) => fs.existsSync(path.join(root, 'src/app/(site)', p, 'page.tsx'))
     const dynamic = (p) => fs.existsSync(path.join(root, 'src/app/(site)', path.dirname(p))) && fs.readdirSync(path.join(root, 'src/app/(site)', path.dirname(p))).some((d) => /^\[/.test(d))
     for (const href of new Set(hrefs(html))) {
+      if (/^#home-(system|capabilities|work)-title-end$/.test(href)) { assert.ok(html.includes(`id="${href.slice(1)}"`), `${href}: Skip has somewhere to go`); continue }
       assert.ok(!href.includes('#'), `${href}: every package has its own page`)
       assert.ok(app(href) || dynamic(href), `${href} exists`)
     }
-    for (const file of ['HomeFirstScreen', 'HomeProblemPicker', 'HomeHowItWorks', 'HomeClosing', 'HomeStoreProof']) assert.doesNotMatch(read(`${HOME}${file}.tsx`), /<svg|→|↗|SiteArrow\b/, file)
+    for (const file of ['HomeStoreProblem', 'HomeProblemPicker', 'HomeHowItWorks', 'HomeClosing', 'HomeStoreProof']) assert.doesNotMatch(read(`${HOME}${file}.tsx`), /<svg|→|↗|SiteArrow\b/, file)
     assert.equal((html.match(/data-action-arrow="steady"/g) || []).length, 0, 'no form here, so every arrow moves forward')
   })
 
@@ -261,7 +284,7 @@ const between = (value, from, to) => value.slice(value.indexOf(from), to ? value
 
   await check('controls: native, usable without a script; one client component', () => {
     const clients = fs.readdirSync(path.join(root, HOME)).filter((f) => f.endsWith('.tsx') && /^'use client'/.test(read(HOME + f)))
-    const used = ['HomeFirstScreen', 'StoreLeakFinder', 'SamplePhone', 'HomeProblemPicker', 'HomeHowItWorks', 'HomeClosing', 'HomeStoreProof', 'CompareSlider', 'HomeTrustedBrands']
+    const used = ['HomeStoreProblem', 'StoreLeakFinder', 'SamplePhone', 'HomeProblemPicker', 'HomeHowItWorks', 'HomeClosing', 'HomeStoreProof', 'CompareSlider']
     assert.deepEqual(clients.map((f) => f.replace('.tsx', '')).filter((f) => used.includes(f)), ['CompareSlider'])
     const sheet = read(`${HOME}home-conversion.module.css`)
     assert.match(sheet, /@media \(scripting: none\)/, 'without a script both pictures are in view')

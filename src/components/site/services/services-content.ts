@@ -31,15 +31,15 @@ export interface ServiceGroup {
 export const SERVICES_HERO = {
   /** Answered in full by `lede`: the first row of the page's questions. */
   question: 'What does Hbee Digitals help ecommerce brands with?',
-  headline: ['Ecommerce growth services', 'for Shopify and online brands'],
-  text: 'Start with the problem you can see. We’ll show you the service that fits and what it costs.',
+  eyebrow: ['Services', 'Capabilities'],
+  headline: ['Ecommerce growth services', 'for Shopify and online brands.'],
   lede:
     'Hbee Digitals helps ecommerce brands grow through six connected capabilities: brand positioning, website and conversion, digital systems and analytics, creative and UGC, traffic and visibility, and retention. Work starts with a diagnosis of what is limiting growth, so a business invests in the capability that matters first.',
 }
 
 export const SERVICE_CARDS = {
   headline: 'Six services, each with a clear starting price',
-  text: 'Open a service to see what we check, what it costs and how it works.',
+  text: 'Start with the problem you can see. We’ll show you the service that fits and what it costs.',
 }
 
 /** Why isolated fixes fail. */

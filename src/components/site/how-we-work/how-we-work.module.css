@@ -192,78 +192,27 @@
 .systemName { max-width: 9rem; font-family: var(--hb-font-display); font-size: 0.9375rem; font-weight: 600; line-height: 1.25; color: var(--hb-fg); }
 .systemNote { margin-top: 1.5rem; font-size: 0.9375rem; color: var(--hb-fg-body); text-align: center; }
 
-/* ═══ Five-stage flow (Night) ═══ */
-.flow { position: relative; --node: 3.5rem; --gap: 1.25rem; }
-.flowList { position: relative; display: grid; gap: 2.25rem; list-style: none; }
-.flowStage { position: relative; display: flex; gap: 1.25rem; }
-.flowNode {
+/* ═══ Five-stage sequence (Night) ═══ The row itself is motion/site-journey.module.css. */
+.stagePanel {
   position: relative;
-  z-index: 1;
   display: grid;
-  width: var(--node);
-  height: var(--node);
-  flex: none;
-  place-items: center;
-  border: 1.5px solid var(--hb-electric);
-  border-radius: 12px 12px 20px 12px;
-  background: var(--hb-midnight);
-  font-family: var(--hb-font-display);
-  font-size: 1rem;
-  font-weight: 700;
-  color: #ffffff;
-  box-shadow: 0 0 1.6rem -0.4rem rgba(29, 110, 255, 0.7);
+  height: 100%;
+  align-content: start;
+  gap: 1.25rem 1.75rem;
+  padding: 1.5rem;
+  border: 1px solid var(--hb-border);
+  border-radius: var(--hb-radius-md) var(--hb-radius-md) var(--hb-radius-sweep) var(--hb-radius-md);
+  background: linear-gradient(150deg, #0d2340, var(--hb-surface) 60%);
 }
-.flowNode[data-first] { background: var(--hb-blue); border-color: var(--hb-blue); }
-/* Phones/tablets: a vertical rail node to node. */
-.flowStage:not(:last-child)::before {
-  content: '';
-  position: absolute;
-  left: calc(var(--node) / 2 - 1px);
-  top: var(--node);
-  bottom: -2.25rem;
-  width: 2px;
-  background: rgba(29, 110, 255, 0.45);
-}
-.flowLine, .flowSignal { display: none; }
-@media (min-width: 1024px) {
-  .flowList { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--gap); }
-  .flowStage {
-    flex-direction: column;
-    padding: 1.25rem;
-    border: 1px solid var(--hb-border);
-    border-radius: var(--hb-radius-md) var(--hb-radius-md) 24px var(--hb-radius-md);
-    background: var(--hb-surface);
-  }
-  .flowStage:not(:last-child)::before { display: none; }
-  /* One line through every node: column width = (100% - 4 gaps) / 5. */
-  .flowLine {
-    position: absolute;
-    z-index: 0;
-    display: block;
-    top: calc(1.25rem + var(--node) / 2 - 1px);
-    left: calc(1.25rem + var(--node) / 2);
-    right: calc((100% - 4 * var(--gap)) / 5 - 1.25rem - var(--node) / 2);
-    height: 2px;
-    background: linear-gradient(90deg, var(--hb-electric), rgba(29, 110, 255, 0.5));
-  }
-  .flowList { z-index: 1; }
-  /* The Signal travels once from Assess to Optimize when revealed, then rests beside Optimize. */
-  .flowSignal {
-    position: absolute;
-    z-index: 2;
-    display: block;
-    top: calc(1.25rem + var(--node) / 2 - 7px);
-    left: calc(100% - (100% - 4 * var(--gap)) / 5 + 1.25rem + var(--node) + 10px);
-    width: 26px;
-    height: 14px;
-    border-radius: 3px 999px 999px 3px;
-    background: var(--hb-orange);
-    box-shadow: 0 0 18px rgba(252, 93, 28, 0.55);
-    transition: left 1800ms var(--hb-ease-in-out) 400ms;
-  }
-  :global([data-surface='site'][data-motion-ready]) :global([data-revealed='false']) .flowSignal {
-    left: calc(1.25rem + var(--node) + 10px);
-  }
+.stageArt { width: 9.5rem; }
+.stagePanelName { font-family: var(--hb-font-display); font-size: clamp(1.75rem, 1.4rem + 1vw, 2.375rem); font-weight: 700; line-height: 1.1; letter-spacing: -0.03em; color: var(--hb-fg); }
+.stagePanelText { margin-top: 0.75rem; line-height: 1.6; color: var(--hb-fg-body); }
+.stagePanelNext { margin-top: 1rem; padding-top: 0.875rem; border-top: 1px solid var(--hb-border); font-size: 0.875rem; font-weight: 600; color: var(--hb-link); }
+@media (min-width: 768px) and (prefers-reduced-motion: no-preference) {
+  .stagePanel { grid-template-columns: 11rem minmax(0, 1fr); align-items: center; padding: 2rem; }
+  .stagePanel[data-side='right'] { grid-template-columns: minmax(0, 1fr) 9.5rem; }
+  .stagePanel[data-side='right'] .stageArt { order: 1; }
+  .stageArt { width: 100%; }
 }
 
 /* ═══ Capabilities enter where needed ═══ */

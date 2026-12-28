@@ -3,6 +3,7 @@ import { cn } from '@/lib/cn'
 import type { InsightCard, ProofQuote } from '@/lib/site/home-data'
 import { ALL_INSIGHTS_HREF, CONTACT_HREF, GROWTH_REVIEW_HREF, insightHref } from '@/lib/site/routes'
 import { CapabilityDiagnosticSystem } from '../growth-review/CapabilityDiagnosticSystem'
+import { HbeeModuleGlyph } from '../module/HbeeModule'
 import { SiteReveal } from '../motion/SiteReveal'
 import { SiteButton, SiteLinkArrow } from '../primitives/SiteButton'
 import { SiteGrid } from '../primitives/SiteContainer'
@@ -12,6 +13,7 @@ import { SiteSection } from '../primitives/SiteSection'
 import { SiteDisplayHeading, SiteEyebrow, SiteLede } from '../primitives/SiteTypography'
 import { FINAL_CTA, PRINCIPLES } from './home-content'
 import { HomeDiagnostic } from './HomeDiagnostic'
+import swipe from '../motion/swipe-row.module.css'
 import styles from './home.module.css'
 
 /* ── 09 — Self-diagnostic (server shell around the client leaf) ── */
@@ -78,14 +80,14 @@ export function HomePrinciples() {
   )
 }
 
-/* ── 12 — Insights (published blog_posts; omitted when there are none) ── */
+/* ── 12 — Insights: featured articles first, then the latest, straight from the CMS (omitted when there are none) ── */
 
 const DATE = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
 
 export function HomeInsights({ posts }: { posts: InsightCard[] }) {
   if (posts.length === 0) return null
   return (
-    <SiteSection tone="cloud" aria-labelledby="home-insights-title">
+    <SiteSection tone="white" spacing="compact" aria-labelledby="home-insights-title">
       <div className="flex flex-wrap items-end justify-between gap-6">
         <SiteReveal motion="none">
           <SiteEyebrow motionIndex={0}>Insights</SiteEyebrow>
@@ -94,11 +96,13 @@ export function HomeInsights({ posts }: { posts: InsightCard[] }) {
         <SiteLinkArrow href={ALL_INSIGHTS_HREF}>View all insights</SiteLinkArrow>
       </div>
 
-      <ul className="mt-12 grid gap-x-[var(--hb-grid-gap)] gap-y-12 md:grid-cols-2 lg:grid-cols-3">
+      <ul className={cn('mt-10 grid gap-x-[var(--hb-grid-gap)] gap-y-12 md:grid-cols-2 lg:grid-cols-3', swipe.row)}>
         {posts.map((post, i) => (
           <SiteReveal as="li" key={post.id} motion="card" index={i}>
             <article className={cn(styles.mediaHover, 'group relative flex h-full flex-col')}>
-              <div className={cn(styles.media, 'aspect-[16/10]')}>
+              <div className={cn(styles.media, 'aspect-[1200/630]')}>
+                {/* Behind the picture: seen only while it loads, or when an article has none. */}
+                <span aria-hidden="true" className="absolute inset-0 grid place-items-center"><HbeeModuleGlyph size={40} signal="quiet" /></span>
                 {post.image && (
                   <SiteImage src={post.image.src} alt={post.image.alt} sizes="(min-width: 1024px) 30vw, (min-width: 768px) 50vw, 100vw" />
                 )}

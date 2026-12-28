@@ -1,3 +1,4 @@
+import Image from 'next/image'
 import Link from 'next/link'
 import { cn } from '@/lib/cn'
 import { getPackage, servicePackage } from '@/lib/pricing/packages'
@@ -5,6 +6,7 @@ import type { InsightSummary } from '@/lib/site/insights-data'
 import { ALL_WORK_HREF } from '@/lib/site/routes'
 import { BookingCta } from '../booking/BookingCta'
 import { BOOK } from '../home/home-page-content'
+import { InsightCard } from '../insights/InsightsSections'
 import { HbeeModuleGlyph } from '../module/HbeeModule'
 import { SiteReveal } from '../motion/SiteReveal'
 import { priceHref } from '../pricing/package-link'
@@ -16,15 +18,15 @@ import { SiteActionArrow } from '../primitives/SiteIcons'
 import { SiteImage } from '../primitives/SiteImage'
 import { SiteSection } from '../primitives/SiteSection'
 import { SiteDisplayHeading, SiteEyebrow, SiteLede } from '../primitives/SiteTypography'
-import { CAPABILITY_ENTITIES, type CapabilitySlug } from '../services/capability-entities'
+import { CAPABILITY_ENTITIES, MODULE_IMAGE, type CapabilitySlug } from '../services/capability-entities'
 import type { CapabilityDetail } from './capability-content'
 import { SERVICE_PAGES } from './service-page-content'
 import { ServiceSample } from './ServiceSamples'
 import shared from '../growth-support/growth-support.module.css'
-import homeStyles from '../home/home.module.css'
 import conversion from '../home/home-conversion.module.css'
 import pricing from '../pricing/pricing.module.css'
 import servicesStyles from '../services/services.module.css'
+import swipe from '../motion/swipe-row.module.css'
 import styles from '../services/service-page.module.css'
 
 /** "See the price" always leads to the matching package. */
@@ -37,22 +39,16 @@ function SeePrice({ slug, className = 'min-h-[44px]' }: { slug: string; classNam
   )
 }
 
-/* ── 1. First screen: server HTML, visible at once ── */
+/* ── 2. The plain-language opening and its sample, directly under the hero (CapabilityHero) ── */
 
-export function ServiceHero({ detail, slug, name }: { detail: CapabilityDetail; slug: CapabilitySlug; name: string }) {
-  const h1 = detail.semantic!.h1
+export function ServiceOpening({ slug, name }: { slug: CapabilitySlug; name: string }) {
   return (
-    <SiteSection tone="cloud" spacing="none" aria-labelledby="capability-hero-title" className="overflow-hidden">
-      <div aria-hidden="true" className={homeStyles.heroField} />
-      <SiteGrid className={conversion.hero}>
-        <div data-hero-copy="" className="col-span-4 md:col-span-8 lg:col-span-6">
-          <nav aria-label="Breadcrumb" className={pricing.back}><Link href="/services">Services</Link></nav>
-          <h1 id="capability-hero-title" className={conversion.heroTitle}>
-            <span className="block">{h1.lead}</span> <span className="block text-hb-blue">{h1.accent}</span>
-          </h1>
-          <SiteLede className="mt-5">{SERVICE_PAGES[slug].opening}</SiteLede>
+    <SiteSection tone="mist" aria-labelledby="service-opening-title">
+      <SiteGrid className="items-center gap-y-10">
+        <div className="col-span-4 md:col-span-8 lg:col-span-6">
+          <SiteDisplayHeading id="service-opening-title">{SERVICE_PAGES[slug].opening}</SiteDisplayHeading>
           <div className={conversion.heroActions}>
-            <BookingCta location={`service_${slug}_hero`}>
+            <BookingCta location={`service_${slug}_opening`}>
               <SiteButton href={BOOK.href} variant="conversion" size="lg" arrow>{BOOK.label}</SiteButton>
             </BookingCta>
             <SeePrice slug={slug} />
@@ -153,25 +149,16 @@ export function ServiceProject({ detail, slug, example }: { detail: CapabilityDe
 
 export function ServiceReading({ detail, slug, reading }: { detail: CapabilityDetail; slug: CapabilitySlug; reading: InsightSummary[] }) {
   const related = CAPABILITY_ENTITIES[SERVICE_PAGES[slug].related]
-  const links = [
-    ...reading.map((post) => ({ kind: 'Article', label: post.title, href: post.href })),
-    { kind: 'Related service', label: related.name, href: related.href },
-  ]
   return (
     <SiteSection tone="mist" spacing="compact" aria-labelledby="service-reading-title">
       <SiteDisplayHeading id="service-reading-title" size="h3">Related reading</SiteDisplayHeading>
-      <ul className={conversion.reading}>
-        {links.map(({ kind, label, href }) => (
-          <li key={href}>
-            <Link href={href}>
-              <span>
-                <span className={styles.readingKind}>{kind}<span className="sr-only">: </span></span>
-                {label}
-              </span>
-              <SiteActionArrow />
-            </Link>
-          </li>
-        ))}
+      <ul className={cn(styles.reading, swipe.row)}>
+        {reading.map((post) => <li key={post.id}><InsightCard item={post} /></li>)}
+        <li data-arrow-host="" className={styles.readingService}>
+          <Image src={MODULE_IMAGE[related.module]} alt="" width={360} height={360} sizes="160px" className={styles.readingArt} />
+          <span className={styles.readingKind}>Related service</span>
+          <h3 className={styles.readingName}><Link href={related.href}>{related.name} <SiteActionArrow /></Link></h3>
+        </li>
       </ul>
       <p className="mt-4 text-[0.9375rem] leading-relaxed text-hb-fg-body">{detail.systemFit.relations[related.slug]}</p>
     </SiteSection>

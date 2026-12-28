@@ -5,7 +5,7 @@ import { CAPABILITY_DETAILS, capabilityIdentity } from './capability-content'
 import { CapabilityHero } from './CapabilityHero'
 import { CapabilityApproach, CapabilityCta, CapabilityFaq, CapabilityOpportunity, CapabilityWork } from './CapabilitySections'
 import { CapabilityChecks, CapabilityQuestions, CapabilitySigns, CapabilitySteps } from './CapabilitySemanticSections'
-import { ServiceHero, ServiceLast, ServicePrice, ServiceProject, ServiceReading, type ServiceExample } from './ServicePageSections'
+import { ServiceLast, ServiceOpening, ServicePrice, ServiceProject, ServiceReading, type ServiceExample } from './ServicePageSections'
 import { OpenLinkedRow } from '../services/OpenLinkedRow'
 import type { CapabilitySlug } from '../services/capability-entities'
 import { CapabilitySystemFit } from './CapabilitySystemFit'
@@ -22,7 +22,7 @@ import type { ShowcaseItem } from '@/lib/site/showcase-model'
  *   FAQ · Growth Review CTA
  *
  * Service page order (capabilities that provide `semantic`: all six today; guide chapter 2):
- *   First screen · Signs · What we check · Price · How it works · Project example ·
+ *   Hero (the Hbee module system) · Opening line with a sample · Signs · What we check · Price · How it works · Project example ·
  *   Questions · Related reading · Price again · Last call
  *
  * Server component throughout; client code is limited to the shared
@@ -59,7 +59,8 @@ export function CapabilityDetailPage({
     const service = slug as CapabilitySlug
     return (
       <>
-        <ServiceHero detail={detail} slug={service} name={name} />
+        <CapabilityHero detail={detail} name={name} />
+        <ServiceOpening slug={service} name={name} />
         <CapabilitySigns detail={detail} />
         <CapabilityChecks detail={detail} />
         <ServicePrice slug={service} />

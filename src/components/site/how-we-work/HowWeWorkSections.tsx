@@ -3,7 +3,8 @@ import type { CSSProperties } from 'react'
 import { cn } from '@/lib/cn'
 import { CONTACT_HREF, GROWTH_REVIEW_HREF } from '@/lib/site/routes'
 import { UTILITY_NAV } from '../navigation'
-import { HbeeModuleGlyph } from '../module/HbeeModule'
+import { HbeeModuleGlyph, HbeeModuleStandalone } from '../module/HbeeModule'
+import { SiteJourney } from '../motion/SiteJourney'
 import { SiteReveal } from '../motion/SiteReveal'
 import { SiteButton, SiteLinkArrow } from '../primitives/SiteButton'
 import { SiteGrid } from '../primitives/SiteContainer'
@@ -24,6 +25,7 @@ import {
   PORTAL_INTRO,
   PORTAL_NAV,
   PROCESS_INTRO,
+  PROCESS_LOOP,
   PROCESS_STAGES,
   WORKING_INTRO,
   WORKING_PRINCIPLES,
@@ -121,44 +123,66 @@ export function IsolatedFixes() {
   )
 }
 
-/* ── 03 — The five-stage Growth System (Night): one connected flow ── */
+/* ── 03 — The five-stage Growth System (Night): one connected sequence that moves sideways as the page scrolls ── */
+
+/** Panels change side, width and height along the row: the number block sits left, then right. */
+const STAGE_LOOK = [
+  { width: 33, align: 'start', sweep: 'tr' },
+  { width: 29, align: 'end', sweep: 'br' },
+  { width: 36, align: 'center', sweep: 'br' },
+  { width: 29, align: 'start', sweep: 'tr' },
+  { width: 33, align: 'end', sweep: 'bl' },
+] as const
 
 export function GrowthProcess() {
   return (
-    <SiteSection id="the-process" tone="night" aria-labelledby="how-process-title" className={styles.anchor}>
-      <SiteReveal motion="none">
-        <SiteEyebrow motionIndex={0} signal>Our five-stage growth system</SiteEyebrow>
-      </SiteReveal>
-      <SiteReveal index={1}>
-        <SiteDisplayHeading id="how-process-title" size="h2" className="mt-6">
-          {PROCESS_INTRO.headline}
-        </SiteDisplayHeading>
-      </SiteReveal>
-      <SiteReveal motion="soft" index={2}>
-        <p className="mt-5 max-w-[40rem] text-[1.0625rem] leading-relaxed text-hb-fg-body">{PROCESS_INTRO.copy}</p>
-      </SiteReveal>
-
-      <SiteReveal motion="none" className={cn(styles.flow, 'mt-14')}>
-        <span aria-hidden="true" className={styles.flowLine} />
-        <span aria-hidden="true" className={styles.flowSignal} />
-        <ol className={styles.flowList}>
-          {PROCESS_STAGES.map((stage, i) => (
-            <SiteReveal as="li" id={stage.id} key={stage.name} motion="step" index={i} className={cn(styles.flowStage, styles.anchor)}>
-              <span aria-hidden="true" className={styles.flowNode} data-first={i === 0 ? '' : undefined}>
-                {String(i + 1).padStart(2, '0')}
-              </span>
-              <div>
-                <h3 className="font-hb-display text-[clamp(1.25rem,1.1rem+0.4vw,1.5rem)] font-bold leading-tight tracking-[-0.02em] text-hb-fg">
-                  <span className="sr-only">Stage {i + 1}: </span>
-                  {stage.name}
-                </h3>
-                <p className="mt-2 text-[0.9375rem] leading-relaxed text-hb-fg-body">{stage.text}</p>
-              </div>
-            </SiteReveal>
-          ))}
-        </ol>
-      </SiteReveal>
-    </SiteSection>
+    <SiteJourney
+      id="the-process"
+      tone="night"
+      titleId="how-process-title"
+      as="ol"
+      phone="pin"
+      rail
+      skip="the five stages"
+      className={styles.anchor}
+      introWidth={27}
+      intro={
+        <>
+          <SiteEyebrow signal>Our five-stage growth system</SiteEyebrow>
+          <SiteDisplayHeading id="how-process-title" size="h2" className="mt-5">{PROCESS_INTRO.headline}</SiteDisplayHeading>
+          <p className="mt-5 max-w-[40rem] text-[1.0625rem] leading-relaxed text-hb-fg-body">{PROCESS_INTRO.copy}</p>
+        </>
+      }
+      panels={PROCESS_STAGES.map((stage, i) => ({
+        key: stage.id,
+        id: stage.id,
+        label: stage.name,
+        width: STAGE_LOOK[i].width,
+        align: STAGE_LOOK[i].align,
+        content: (
+          <div data-side={i % 2 ? 'right' : 'left'} className={styles.stagePanel}>
+            <div aria-hidden="true" className={styles.stageArt}>
+              <HbeeModuleStandalone
+                width={74}
+                icon={<span className={styles.stageNumber}>{String(i + 1).padStart(2, '0')}</span>}
+                label={stage.name}
+                sweep={STAGE_LOOK[i].sweep}
+                signal={stage.id === 'optimize'}
+                gloss
+              />
+            </div>
+            <div>
+              <h3 className={styles.stagePanelName}>
+                <span className="sr-only">Stage {i + 1}: </span>
+                {stage.name}
+              </h3>
+              <p className={styles.stagePanelText}>{stage.text}</p>
+              <p className={styles.stagePanelNext}>{i < PROCESS_STAGES.length - 1 ? `Next: ${PROCESS_STAGES[i + 1].name}` : PROCESS_LOOP}</p>
+            </div>
+          </div>
+        ),
+      }))}
+    />
   )
 }
 

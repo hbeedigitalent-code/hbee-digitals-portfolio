@@ -11,7 +11,7 @@ import { BRIDGE } from './home-content'
  */
 export function HomeBridge() {
   return (
-    <SiteSection tone="white" aria-labelledby="home-bridge-title">
+    <SiteSection tone="white" spacing="compact" aria-labelledby="home-bridge-title">
       <SiteReveal motion="none" className="max-w-[60rem]">
         <p className="font-hb-display text-[length:var(--hb-text-h2)] font-bold leading-[1.15] tracking-[-0.03em] text-hb-muted">
           {BRIDGE.parts.map((part, i) => (

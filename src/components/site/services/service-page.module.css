@@ -36,21 +36,15 @@
 .projectLinks { display: flex; flex-wrap: wrap; column-gap: 1.5rem; }
 @media (min-width: 768px) { .project { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); } }
 
-/* ── Reading: the related service sits beside the two articles ── */
-.readingKind { display: block; margin-bottom: 0.25rem; font-size: 0.875rem; font-weight: 600; color: var(--hb-fg-body); }
-
-/* ── /services cards ── */
-.services { display: grid; gap: var(--hb-grid-gap); margin-top: clamp(2rem, 1.5rem + 2vw, 3rem); list-style: none; }
-.service { display: flex; height: 100%; flex-direction: column; padding: 1.5rem; }
-.serviceArt { width: 72px; height: 72px; object-fit: contain; }
-.serviceName { margin-top: 1rem; font-family: var(--hb-font-display); font-size: var(--hb-text-h4); font-weight: 700; line-height: 1.25; letter-spacing: -0.02em; color: var(--hb-fg); }
-.serviceText { flex: 1; margin-top: 0.5rem; line-height: 1.55; color: var(--hb-fg-body); }
-.from { margin-top: 1rem; }
-.from strong { font-family: var(--hb-font-display); font-size: 1.375rem; letter-spacing: -0.02em; color: var(--hb-fg); }
-.from span { display: block; font-size: 0.875rem; color: var(--hb-fg-body); }
-.serviceLink { min-height: 44px; margin-top: 0.75rem; }
-.covers { margin-top: 0.5rem; border-top: 1px solid var(--hb-border); font-size: 0.9375rem; line-height: 1.6; color: var(--hb-fg-body); }
-.covers.covers > summary { display: flex; justify-content: space-between; margin-bottom: 0; color: var(--hb-fg); }
-.covers h4 { margin-top: 0.875rem; font-weight: 700; color: var(--hb-fg); }
-@media (min-width: 700px) { .services { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (min-width: 1100px) { .services { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+/* ── Reading: two article cards with their own pictures, and the related service beside them ── */
+.reading { display: grid; gap: var(--hb-grid-gap); margin-top: 1.5rem; list-style: none; }
+.reading > li { display: flex; }
+.reading h3 { text-wrap: balance; }
+.readingService.readingService { position: relative; flex-direction: column; padding: 1.5rem; border-radius: var(--hb-radius-md) var(--hb-radius-md) var(--hb-radius-sweep) var(--hb-radius-md); background: var(--hb-blue); color: var(--hb-white); }
+.readingArt { width: 9rem; height: 9rem; margin-bottom: auto; object-fit: contain; }
+.readingKind { display: block; margin-top: 1rem; font-size: 0.875rem; font-weight: 600; color: var(--hb-ice); }
+.readingName { margin-top: 0.25rem; font-family: var(--hb-font-display); font-size: 1.375rem; font-weight: 700; line-height: 1.25; letter-spacing: -0.02em; }
+.readingName a::after { content: ''; position: absolute; inset: 0; }
+.readingName a:hover { text-decoration: underline; text-underline-offset: 6px; }
+@media (min-width: 768px) { .reading { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1024px) { .reading { grid-template-columns: repeat(3, minmax(0, 1fr)); } }

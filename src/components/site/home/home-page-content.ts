@@ -73,7 +73,6 @@ export const PROOF = {
   text: 'Drag to compare the store before and after our work.',
   /** What the two images show, and nothing more: no sales result has been supplied for this project. */
   caption: 'Beautovia Essence. The new first screen says what the products are for, shows them and lists three benefits. This shows the design changes only, not sales results.',
-  more: 'Other projects',
 } as const
 
 export const FIT = {
@@ -98,15 +97,7 @@ export const PEOPLE = {
     { q: 'How do I pay?', a: 'Projects are 50% to start and 50% on delivery.' },
     { q: 'What if I don’t know what’s wrong?', a: 'That’s what the call and the Growth Review are for.' },
   ],
-  readingTitle: 'Useful reading',
 } as const
-
-/** Evergreen articles on conversion, product pages and email. One that is not published is left out. */
-export const READING_SLUGS = [
-  'identify-shopify-conversion-friction',
-  'how-to-build-product-pages-that-answer-buying-questions',
-  'klaviyo-flows-shopify-store-needs-first',
-]
 
 export const LAST = {
   headline: 'Bring your store link. We’ll tell you what we’d fix first.',

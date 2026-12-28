@@ -100,7 +100,7 @@ const APPROVED = {
   'retention-growth': { h1: 'Ecommerce Retention & Customer Value', opening: 'Give first-time customers a useful reason to come back.', pitch: 'Customers buying once? Get your cart and post-purchase emails set up. $1,000 fixed.', pkg: 'Repeat Buyer Setup', price: '$1,000', lower: '$750', link: '/pricing/repeat-buyer-setup', title: 'Ecommerce Retention & Lifecycle Marketing', points: 4 },
   'brand-positioning': { h1: 'Ecommerce Brand Positioning & Strategy', opening: 'Make it clear who your product is for and why it’s worth choosing.', pitch: 'Not clear why people should choose you? Start with a Store Fix Plan, $165. Larger brand projects are priced after a call.', pkg: 'Store Fix Plan', price: '$165', lower: null, link: '/pricing/store-fix-plan', title: 'Ecommerce Brand Positioning & Strategy', points: 2 },
 }
-const ORDER = ['capability-hero-title', 'capability-symptoms-title', 'capability-diagnose-title', 'service-price-title', 'capability-approach-title', 'capability-work-title', 'capability-questions-title', 'service-reading-title', 'service-price-again-title', 'service-last-title']
+const ORDER = ['capability-hero-title', 'service-opening-title', 'capability-symptoms-title', 'capability-diagnose-title', 'service-price-title', 'capability-approach-title', 'capability-work-title', 'capability-questions-title', 'service-reading-title', 'service-price-again-title', 'service-last-title']
 const CONTRADICTION = /does not publish|not a package|fixed package|no fixed price|contact us for (?:a )?(?:price|quote)|prices? (?:on request|depends?)/i
 
 ;(async () => {
@@ -111,17 +111,24 @@ const CONTRADICTION = /does not publish|not a package|fixed package|no fixed pri
   const hub = renderToStaticMarkup(await hubModule.default())
   const allHtml = { services: hub, ...Object.fromEntries(Object.entries(pages).map(([slug, page]) => [slug, page.html])) }
 
-  await check('every page: approved H1, opening sentence, one main button and the price link', () => {
+  await check('every page: the original Hbee hero, then the opening sentence, its sample, one main button and the price link', () => {
+    const heroes = new Set()
     for (const [slug, want] of Object.entries(APPROVED)) {
       const { html } = pages[slug]
       assert.equal((html.match(/<h1\b/g) || []).length, 1, slug)
       const hero = section(html, 'capability-hero-title')
-      assert.equal(text(hero.match(/<h1[\s\S]*?<\/h1>/)[0]), want.h1); assert.ok(text(hero).includes(want.opening), slug)
-      assert.match(hero, new RegExp(`data-cta="service_${slug}_hero"><a href="/book-a-call"`)); assert.match(text(hero), /Book a free 30-minute call/)
-      assert.ok(hrefs(hero).includes(want.link), `${slug}: See the price → ${want.link}`)
-      assert.match(text(hero), new RegExp(`See the price of the ${want.pkg}`))
-      assert.doesNotMatch(text(html), /Discuss (?:Conversion|Brand|Your|Creative|Traffic|Retention)|Discuss your store/, `${slug}: outdated buttons are gone`)
+      const detail = CAPABILITY_DETAILS[slug]
+      assert.equal(text(hero.match(/<h1[\s\S]*?<\/h1>/)[0]), want.h1)
+      assert.ok(text(hero).includes(detail.semantic.definition) && text(hero).includes('Start Growth Review') && text(hero).includes(detail.cta.secondaryLabel), `${slug}: its own words and buttons`)
+      assert.deepEqual(hrefs(hero).filter((v) => /^\/(growth-review|contact)$/.test(v)), ['/growth-review', '/contact'], slug)
+      heroes.add(hero.match(/\/brand\/modules\/[a-z]+\.webp/)[0])
+      const opening = section(html, 'service-opening-title')
+      assert.ok(text(opening).includes(want.opening), slug)
+      assert.match(opening, new RegExp(`data-cta="service_${slug}_opening"><a href="/book-a-call"`)); assert.match(text(opening), /Book a free 30-minute call/)
+      assert.ok(hrefs(opening).includes(want.link), `${slug}: See the price → ${want.link}`)
+      assert.match(text(opening), new RegExp(`See the price of the ${want.pkg}`))
     }
+    assert.equal(heroes.size, 6, 'six different hero visuals')
   })
 
   await check('every page: the approved sections, in order, with one id each and no skipped heading', () => {
@@ -227,23 +234,23 @@ const CONTRADICTION = /does not publish|not a package|fixed package|no fixed pri
 
   await check('sample visuals: labelled, one option open, native radios, a drawing for every option', () => {
     for (const [slug, want] of Object.entries(APPROVED)) {
-      const hero = section(pages[slug].html, 'capability-hero-title')
+      const hero = section(pages[slug].html, 'service-opening-title')
       const radios = [...hero.matchAll(/<input type="radio"([^>]*)>/g)].map((m) => m[1])
       assert.equal(radios.length, want.points, slug); assert.equal(radios.filter((r) => /checked=""/.test(r)).length, 1, slug)
       assert.match(hero, /<legend class="sr-only">/); assert.match(text(hero), /Sample store/)
       const drawn = new Set([...hero.matchAll(/data-fix="(\d)"/g)].map((m) => m[1]))
       assert.equal(drawn.size, want.points, `${slug}: the drawing changes with every option`)
-      for (const id of [...hero.matchAll(/aria-(?:labelledby|describedby)="([^"]+)"/g)].map((m) => m[1]).filter((id) => id !== 'capability-hero-title')) assert.ok(hero.includes(`id="${id}"`), id)
+      for (const id of [...hero.matchAll(/aria-(?:labelledby|describedby)="([^"]+)"/g)].map((m) => m[1]).filter((id) => id !== 'service-opening-title')) assert.ok(hero.includes(`id="${id}"`), id)
       assert.ok([...hero.matchAll(/<svg[^>]*>/g)].every(([tag]) => tag.includes('aria-hidden="true"')), slug)
     }
-    assert.match(text(section(pages['digital-systems'].html, 'capability-hero-title')), /This is the missing event/)
+    assert.match(text(section(pages['digital-systems'].html, 'service-opening-title')), /This is the missing event/)
   })
 
   await check('overview: approved words, the problem picker, six cards with shared prices', () => {
     const hero = section(hub, 'services-hero-title')
-    assert.equal(text(hero.match(/<h1[\s\S]*?<\/h1>/)[0]), 'Ecommerce growth services for Shopify and online brands')
-    assert.ok(text(hero).includes('Start with the problem you can see. We’ll show you the service that fits and what it costs.'))
-    assert.deepEqual(hrefs(hero), ['/book-a-call'])
+    assert.equal(text(hero.match(/<h1[\s\S]*?<\/h1>/)[0]), 'Ecommerce growth services for Shopify and online brands.')
+    assert.deepEqual(hrefs(hero).filter((href) => !/\.\w+$/.test(href)), ['/growth-review', '#capabilities'], 'the original hero and its two actions')
+    assert.ok(text(section(hub, 'services-system-title')).includes('Start with the problem you can see. We’ll show you the service that fits and what it costs.'))
     assert.deepEqual([...hub.matchAll(/<section[^>]*aria-labelledby="([^"]+)"/g)].map((m) => m[1]), ['services-hero-title', 'home-picker-title', 'services-system-title', 'services-work-title', 'services-faq-title', 'service-last-title'])
     const cards = section(hub, 'services-system-title')
     for (const [slug, want] of Object.entries(APPROVED)) {
@@ -285,7 +292,8 @@ const CONTRADICTION = /does not publish|not a package|fixed package|no fixed pri
       assert.equal((html.match(/data-action-arrow="steady"/g) || []).length, 0, `${name}: links only, so every arrow moves forward`)
       assert.ok([...html.matchAll(/<img[^>]*>/g)].every(([tag]) => /alt="/.test(tag) && (/data-fill/.test(tag) || (/width=/.test(tag) && /height=/.test(tag)))), name)
     }
-    for (const file of ['capability/ServicePageSections', 'capability/CapabilitySemanticSections', 'services/ServicesCapabilitySystem', 'services/ServicesSections', 'services/ServicesHero']) assert.doesNotMatch(read(`src/components/site/${file}.tsx`), /<svg|→|↗|SiteArrow\b/, file)
+    for (const file of ['capability/ServicePageSections', 'capability/CapabilitySemanticSections', 'services/ServicesCapabilitySystem', 'services/ServicesSections']) assert.doesNotMatch(read(`src/components/site/${file}.tsx`), /<svg|→|↗|SiteArrow\b/, file)
+    assert.doesNotMatch(read('src/components/site/services/ServicesHero.tsx').replace(/\/\*[\s\S]*?\*\//g, ''), /→|↗|SiteArrow\b/, 'the hero draws only its background grid')
   })
 
   await check('search: titles, descriptions, canonicals and page data are unchanged, without FAQ, review or price data', () => {

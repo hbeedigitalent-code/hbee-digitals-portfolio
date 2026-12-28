@@ -1,8 +1,8 @@
 /**
  * Public-site navigation.
  *
- * Top menu: Services, Pricing, Work, Insights, About and the booking button.
- * How We Work, Contact and Client Portal live in the footer. The legacy
+ * Top menu: Services, Pricing, Work, How We Work, Insights, About and Contact, then
+ * Client Portal and the booking button. The legacy
  * /portfolio, /blog, /process, /growth-readiness and /assessment routes
  * redirect to the current ones (next.config.js).
  *
@@ -28,8 +28,10 @@ export const PRIMARY_NAV: SiteLink[] = [
   { label: 'Services', href: '/services' },
   ...PRICING,
   { label: 'Work', href: '/work' },
+  { label: 'How We Work', href: '/how-we-work' },
   { label: 'Insights', href: '/insights' },
   { label: 'About', href: '/about' },
+  { label: 'Contact', href: '/contact' },
 ]
 
 export const UTILITY_NAV: SiteLink = { label: 'Client Portal', href: '/client-login' }
@@ -82,7 +84,7 @@ export interface NavMenuColumn {
   /**
    * stack  name + description, one per row        (Services)
    * grid   names only, two per row                (Work, Insight topics)
-   * steps  numbered sequence across the panel
+   * steps  numbered sequence across the panel     (How We Work)
    * list   names only, one per row                (About, Latest)
    */
   layout: 'stack' | 'grid' | 'steps' | 'list'
@@ -178,6 +180,24 @@ export const NAV_MENUS: Record<string, NavMenu> = {
       title: 'Selected work',
       text: 'Explore how Hbee approaches real business problems, from the first constraint to measurable progress.',
     },
+  },
+  '/how-we-work': {
+    depth: 'compact',
+    columns: [
+      {
+        title: 'How Hbee works',
+        layout: 'steps',
+        links: [
+          { label: 'Assess', href: '/how-we-work#assess', description: 'Understand the business and current constraints.' },
+          { label: 'Prioritize', href: '/how-we-work#prioritize', description: 'Identify what deserves attention first.' },
+          { label: 'Build', href: '/how-we-work#build', description: 'Create the required systems, experiences or assets.' },
+          { label: 'Activate', href: '/how-we-work#activate', description: 'Put the work into motion.' },
+          { label: 'Optimize', href: '/how-we-work#optimize', description: 'Measure, learn and improve.' },
+        ],
+      },
+    ],
+    overview: { label: 'Explore How We Work', href: '/how-we-work' },
+    aside: { emphasis: 'quiet', text: 'We start with the business, not the service.' },
   },
   '/insights': {
     depth: 'medium',

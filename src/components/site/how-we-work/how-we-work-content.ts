@@ -79,6 +79,9 @@ export const PROCESS_STAGES: { id: string; name: string; text: string }[] = [
   },
 ]
 
+/** How the stages connect, in the words already used on this page: learning at Optimize feeds the next assessment. */
+export const PROCESS_LOOP = 'What is learned here feeds the next assessment.'
+
 export const CAPABILITIES_INTRO = {
   headline: ['Capabilities enter', 'the process where needed.'],
   copy:

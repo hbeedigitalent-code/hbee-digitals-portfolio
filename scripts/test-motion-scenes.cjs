@@ -49,6 +49,15 @@ const endScroll = { scrollY: 3200 - 1000 + 0, viewportHeight: 1000, documentHeig
 assert.ok(m.rawSceneProgress(footer, { ...endScroll, documentHeight: 99999 }, lastRange) < 1, 'without reaching the end it is still partial')
 assert.equal(m.sceneProgress(footer, endScroll, lastRange), 1, 'a scene too short to reach its range still settles at the page end')
 
+// ── Pinned scenes: progress is the share of the extra height already scrolled, exact and never snapped ──
+const pinned = (scrollY, viewportHeight = 1000) => m.sceneProgress({ docTop: 2000, height: 3000 }, { scrollY, viewportHeight }, { anchor: 'pin' })
+assert.equal(pinned(0), 0); assert.equal(pinned(2000), 0, 'starts when the section reaches the top'); assert.equal(pinned(3000), 0.5)
+assert.equal(pinned(4000), 1, 'ends as the section releases'); assert.equal(pinned(9000), 1)
+assert.equal(pinned(2010), 0.005, 'no snap zone: the row never jumps')
+assert.ok([0, 1].includes(m.sceneProgress({ docTop: 0, height: 500 }, { scrollY: 0, viewportHeight: 1000 }, { anchor: 'pin' })), 'a section shorter than the screen gives an end state, not NaN')
+assert.equal(m.shouldWriteProgress(0.5, 0.5005, m.PIN_EPSILON), true, 'fine steps: one pixel of scroll still moves the row')
+assert.equal(m.formatProgress(0.12345, 4), '0.1235')
+
 // ── Controller / component wiring ──
 const controller = read('src/components/site/motion/scene-controller.ts')
 assert.match(controller, /addEventListener\('scroll', schedule, \{ passive: true \}\)/, 'one passive scroll listener')
@@ -71,14 +80,27 @@ assert.match(sceneCss, /will-change: transform, opacity/); assert.match(sceneCss
 assert.doesNotMatch(sceneCss, /transition\s*:/, 'no CSS transition fights the scroll-linked values')
 assert.match(sceneCss, /--hb-depth-blur: 0px/, 'blur is removed below desktop')
 
+// ── Sideways sequences (SiteJourney) ──
+const journey = read('src/components/site/motion/SiteJourney.tsx')
+assert.match(journey, /<SiteScene anchor="pin"/, 'driven by the shared controller')
+assert.doesNotMatch(journey, /preventDefault|stopPropagation|passive: false|addEventListener\('scroll|overflow = |requestAnimationFrame/, 'nothing intercepts the wheel, touch or keys')
+assert.match(journey, /addEventListener\(type, onInput, \{ passive: true \}\)/, 'input is only noticed, to leave the visitor in control')
+assert.match(journey, /href=\{`#\$\{end\}`\} className=\{styles\.skip\}/, 'every sequence can be skipped'); assert.match(journey, /Skip<span className="sr-only"> \{skip\}/)
+assert.match(journey, /matches\(':focus-visible'\)\) bringIntoView/, 'keyboard focus brings its panel into view')
+assert.match(journey, /<div aria-hidden="true" className=\{styles\.progress\}/, 'the progress row is decoration for assistive technology')
+const journeyCss = read('src/components/site/motion/site-journey.module.css').replace(/\r/g, '')
+const stickyRules = journeyCss.split('\n').filter((line) => /position: sticky|translate3d\(min|100svh \+/.test(line))
+assert.ok(stickyRules.length >= 6 && stickyRules.every((line) => line.includes("[data-surface='site'][data-motion-ready]")), 'pinned only while scripts run')
+for (const query of journeyCss.match(/@media[^{]*\{(?=\s*:global)/g)) assert.match(query, /prefers-reduced-motion: no-preference/, 'and only when motion is allowed')
+assert.match(journeyCss, /min-height: 620px/, 'and only when the window is tall enough')
+assert.doesNotMatch(journeyCss, /animation|transition|\b(left|margin-left): [^;]*var\(--q/, 'movement is transform only, with no loop')
+for (const [file, count] of [['home/HomeGrowthSystem', 1], ['home/HomeCapabilities', 1], ['home/HomeSelectedWork', 1], ['services/ServicesCapabilitySystem', 1], ['how-we-work/HowWeWorkSections', 1]]) assert.equal((read(`src/components/site/${file}.tsx`).match(/<SiteJourney/g) || []).length, count, file)
+
 // ── Growth System rail ──
 const growth = read('src/components/site/home/HomeGrowthSystem.tsx')
-assert.match(growth, /<SiteScene[^>]*anchor="center"/); assert.doesNotMatch(growth, /data-motion="(rail|step)"/, 'one-shot rail/step reveals replaced')
-assert.match(growth, /STAGES\.map/); assert.match(growth, /data-layer/); assert.doesNotMatch(growth, /sticky|position:s*fixed/i, 'section is not pinned')
-const homeCss = read('src/components/site/home/home.module.css')
-assert.match(homeCss, /\.trackLine \{[^}]*transform: scaleX\(var\(--k, 1\)\)/, 'rail draw is driven by progress (and reverses with it)')
-assert.match(homeCss, /\.stage \{[^}]*opacity: var\(--k, 1\)/)
-assert.doesNotMatch(homeCss.slice(homeCss.indexOf('.trackLine {\n  transform-origin')), /\.track(Line|Signal)[^{]*\{[^}]*transition/, 'rail has no transition')
+assert.match(growth, /<SiteJourney[\s\S]*?as="ol"\s+rail\s/, 'the five stages are ordered and share one rail'); assert.doesNotMatch(growth, /data-motion="(rail|step)"/, 'one-shot rail/step reveals replaced')
+assert.match(growth, /STAGES\.map/)
+assert.match(journeyCss, /\.signal \{[^}]*translate3d\(calc\(var\(--q\) \* \(100% - 34px\)\)/, 'the Signal travels with progress (and back with it)')
 // ── Signature Problem field ──
 const field = read('src/components/site/home/HomeModuleField.tsx')
 for (const key of ['brand', 'experience', 'technology', 'creative', 'discovery', 'growth']) assert.ok(field.includes(`key: '${key}'`), `field keeps ${key}`)

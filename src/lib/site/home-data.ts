@@ -13,7 +13,7 @@
 import { supabase } from '@/lib/supabase'
 import { portfolioCreativeEnabled } from '@/lib/portfolio-creative'
 import { testimonialQuote, type ProofQuote } from '@/lib/testimonials'
-import { isPublishedByDate } from './insight-publication'
+import { isFeatureEligible, isPublishedByDate, isSeasonalInsight } from './insight-publication'
 export type { ProofQuote } from '@/lib/testimonials'
 
 /**
@@ -179,22 +179,30 @@ export interface InsightCard {
   image?: { src: string; alt: string }
 }
 
-const INSIGHT_FIELDS = 'id, title, slug, excerpt, featured_image, featured_image_alt, tags, read_time, published_at'
+const INSIGHT_FIELDS = 'id, title, slug, excerpt, featured_image, featured_image_alt, tags, read_time, published_at, is_featured'
 
-/** The chosen articles, in the given order. One that is missing, unpublished or dated in the future is left out. */
-export async function getInsightsBySlug(slugs: string[]): Promise<InsightCard[]> {
+/**
+ * The homepage's article cards: articles marked as featured in Admin first, then the newest published ones until there are
+ * `limit`. A new article appears here by itself, with its own featured image.
+ */
+export async function getHomepageInsights(limit = 3): Promise<InsightCard[]> {
   try {
     const { data, error } = await supabase
       .from('blog_posts')
       .select(INSIGHT_FIELDS)
       .eq('status', 'published')
-      .in('slug', slugs)
+      .order('is_featured', { ascending: false, nullsFirst: false })
+      .order('published_at', { ascending: false })
+      .limit(limit + 12)
     if (error || !data) return []
 
-    // Same public rule as /insights: a future-dated row stays hidden.
+    // Same public rule as /insights: a future-dated row stays hidden, and an article
+    // past its feature window or tied to a sale weekend does not lead the homepage.
     const now = new Date()
+    const time = (row: Row) => Date.parse(text(row.published_at) ?? '') || 0
     return (data as Row[])
-      .filter((row) => isPublishedByDate(row, now))
+      .filter((row) => isPublishedByDate(row, now) && isFeatureEligible(text(row.slug) ?? '', now) && !isSeasonalInsight(text(row.slug) ?? ''))
+      .sort((a, b) => Number(b.is_featured === true) - Number(a.is_featured === true) || time(b) - time(a))
       .map((row): InsightCard | null => {
         const slug = text(row.slug)
         const title = text(row.title)
@@ -213,7 +221,7 @@ export async function getInsightsBySlug(slugs: string[]): Promise<InsightCard[]>
         }
       })
       .filter((p): p is InsightCard => p !== null)
-      .sort((a, b) => slugs.indexOf(a.slug) - slugs.indexOf(b.slug))
+      .slice(0, limit)
   } catch {
     return []
   }

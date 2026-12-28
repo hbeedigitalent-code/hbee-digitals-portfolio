@@ -71,6 +71,7 @@ assert.ok(!footer.includes('<details open'), 'Mobile groups start collapsed with
 assert.match(footer, /data-newsletter-slot="reserved"/)
 assert.ok(!/<form|type="email"|Subscribed|successfully subscribed/.test(footer), 'No nonfunctional signup form or fake success')
 assert.ok(!/instagram.com|linkedin.com|youtube.com|x.com/.test(footer), 'No invented social profiles')
+const anchorsFor = (html, href) => html.match(new RegExp(`<a [^>]*href="${href}"[^>]*>([\\s\\S]*?)</a>`))[1]
 const customFooter = render(SiteFooter, { social: [{ label: 'Provided profile', href: 'https://example.test/profile' }] })
 assert.match(customFooter, /https:\/\/example.test\/profile/)
 assert.match(customFooter, /noopener noreferrer/)
@@ -80,6 +81,19 @@ const footerText = footer.replace(/<[^>]*>/g, '').replace(/&#x27;/g, "'").replac
 assert.ok(footerText.includes(`© ${year} Hbee Digital Systems Limited. All rights reserved. Hbee Digitals is a brand of Hbee Digital Systems Limited, a company registered in Nigeria (RC 10081873).`))
 for (const words of ['Bring your store link. We’ll tell you what we’d fix first.', 'Book a free 30-minute call', 'We help online stores find where buyers drop out, and fix it.', 'WhatsApp +234 815 315 3827', 'Useful tips by email', 'Practical store advice, sent occasionally.', 'Client Portal']) assert.ok(footerText.includes(words), words)
 assert.ok(footer.includes('href="https://wa.me/2348153153827"') && footer.includes('href="/client-login"'))
+{ // Contact, profile and portal links: one decorative icon each, the words stay as the link's name, and only the approved destinations.
+  const { COMPANY, COMPANY_SOCIAL } = load('src/lib/site/company.ts')
+  const withSocial = render(SiteFooter, { social: COMPANY_SOCIAL })
+  const anchors = [...withSocial.matchAll(/<a [^>]*href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/g)].map((m) => ({ href: m[1], html: m[2], text: m[2].replace(/<svg[\s\S]*?<\/svg>/g, '').replace(/<[^>]+>/g, '') }))
+  const expected = [[`mailto:${COMPANY.email}`, COMPANY.email], [COMPANY.whatsapp.href, `WhatsApp ${COMPANY.whatsapp.display} (opens in a new tab)`], ['https://instagram.com/thehbeedigitals', 'Instagram (opens in a new tab)'], ['https://linkedin.com/company/hbee-digitals', 'LinkedIn (opens in a new tab)'], ['/client-login', 'Client Portal']]
+  const drawings = expected.map(([href, name]) => {
+    const link = anchors.find((a) => a.href === href); assert.ok(link, href); assert.equal(link.text, name)
+    const icons = link.html.match(/<svg[^>]*>/g) || []; assert.equal(icons.length, 1, name + ' has one icon'); assert.match(icons[0], /aria-hidden="true"/)
+    return link.html.match(/<svg[\s\S]*?<\/svg>/)[0]
+  })
+  assert.equal(new Set(drawings).size, expected.length, 'five different icons')
+  assert.ok(!/<svg/.test(anchorsFor(customFooter, 'https://example.test/profile')), 'a network without an icon still shows its name')
+}
 for (const column of nav.FOOTER_COLUMNS) { assert.ok(footer.includes(`<nav aria-label="${column.title} in footer"`)); assert.ok(!new RegExp(`<h[1-6][^>]*>${column.title}`).test(footer), 'link groups are labelled navigation, not headings') }
 assert.ok(footer.indexOf('Book a free 30-minute call') < footer.indexOf('mailto:') && footer.indexOf('mailto:') < footer.indexOf('<details'), 'phones read booking, then contact details, then the groups')
 assert.ok(render(SiteFooter, { description: 'Owner text', newsletter: { version: 1, headline: 'Owner headline', description: 'Owner note', popup_headline: 'x', enabled: false, footer_enabled: false, popup_enabled: false, popup_delay_seconds: 240 } }).includes('Owner headline'), 'text customised in Admin still wins')
@@ -150,9 +164,9 @@ assert.match(layout, /<SiteScrollToTop \/>/); assert.ok(!fs.readFileSync(path.jo
 const homeData = fs.readFileSync(path.join(root, 'src/lib/site/home-data.ts'), 'utf8')
 assert.ok(homeData.includes(".eq('featured', true)"), 'Homepage work query requires explicit featuring')
 assert.ok(homeData.includes('.filter((row) => row.featured === true)'), 'Homepage work defensively excludes unfeatured rows')
-// 2027 homepage (owner approved): three named evergreen articles instead of whatever is featured, still published ones only.
-assert.ok(homeData.includes(".eq('status', 'published')") && homeData.includes(".in('slug', slugs)"), 'Homepage articles are chosen by name and must be published')
-assert.ok(homeData.includes('.filter((row) => isPublishedByDate(row, now))'), 'Homepage articles defensively exclude future-dated rows')
+// The original article cards, restored: featured first, then the newest, so publishing or featuring in the CMS updates the homepage.
+assert.ok(homeData.includes(".eq('status', 'published')") && homeData.includes(".order('is_featured', { ascending: false, nullsFirst: false })"), 'Homepage articles follow the CMS and must be published')
+assert.ok(homeData.includes('.filter((row) => isPublishedByDate(row, now)'), 'Homepage articles defensively exclude future-dated rows')
 assert.ok(!/row\.metric_(?:value|label)/.test(homeData), 'Homepage work does not publish unverified CMS metrics')
 const blogEditor = fs.readFileSync(path.join(root, 'src/components/admin/BlogPostEditor.tsx'), 'utf8')
 assert.ok(blogEditor.includes('https://hbeedigitals.com/growth-review'))

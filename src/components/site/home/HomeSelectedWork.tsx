@@ -3,7 +3,7 @@ import { cn } from '@/lib/cn'
 import type { FeaturedWork } from '@/lib/site/home-data'
 import { ALL_WORK_HREF } from '@/lib/site/routes'
 import { HbeeModuleGlyph } from '../module/HbeeModule'
-import { SiteReveal } from '../motion/SiteReveal'
+import { SiteJourney } from '../motion/SiteJourney'
 import { SiteLinkArrow } from '../primitives/SiteButton'
 import { SiteTag } from '../primitives/SiteCard'
 import { SiteImage } from '../primitives/SiteImage'
@@ -11,71 +11,65 @@ import { SiteSection } from '../primitives/SiteSection'
 import { SiteDisplayHeading, SiteEyebrow } from '../primitives/SiteTypography'
 import { SiteActionArrow } from '../primitives/SiteIcons'
 import styles from './home.module.css'
+import journey from './home-journeys.module.css'
 
 /**
  * 08 — Selected work, from real portfolio_items rows (getFeaturedWork).
- * Image-first. Every field is optional: what the CMS doesn't hold is left
+ * Image-first: the first project leads as a wide card, the rest change size and height along the row. Every field is optional: what the CMS doesn't hold is left
  * out — no placeholder metrics, no stock imagery standing in for a project.
  */
+const LOOK = [
+  { width: 40, align: 'center' },
+  { width: 24, align: 'end' },
+  { width: 29, align: 'start' },
+  { width: 24, align: 'end' },
+] as const
+
 export function HomeSelectedWork({ work }: { work: FeaturedWork[] }) {
   // Empty state: no usable projects → keep the heading and one honest line,
   // collapse the section to compact spacing, render no media or placeholders.
-  const empty = work.length === 0
+  if (work.length === 0) {
+    return (
+      <SiteSection tone="cloud" spacing="compact" aria-labelledby="home-work-title">
+        <WorkHeading />
+        <p className="mt-4 max-w-[36rem] text-hb-fg-body">Featured case studies will appear here once projects are published.</p>
+      </SiteSection>
+    )
+  }
   return (
-    <SiteSection tone="cloud" spacing={empty ? 'compact' : 'default'} aria-labelledby="home-work-title">
-      <div className="flex flex-wrap items-end justify-between gap-6">
-        <div>
-          <SiteReveal motion="none">
-            <SiteEyebrow motionIndex={0}>Selected work</SiteEyebrow>
-            <SiteDisplayHeading id="home-work-title" size="h2" className="mt-6" motionIndex={1} lines={['Built around real businesses.']} />
-          </SiteReveal>
-          {empty && (
-            <p className="mt-4 max-w-[36rem] text-hb-fg-body">Featured case studies will appear here once projects are published.</p>
-          )}
-        </div>
-        <SiteLinkArrow href={ALL_WORK_HREF}>View all work</SiteLinkArrow>
-      </div>
+    <SiteJourney
+      tone="cloud"
+      titleId="home-work-title"
+      skip="the selected projects"
+      intro={<WorkHeading />}
+      introWidth={22}
+      panels={work.map((item, i) => {
+        const look = i === 0 ? LOOK[0] : LOOK[((i - 1) % 3) + 1]
+        return { key: item.id, label: item.client, ...look, content: <WorkCard item={item} lead={i === 0} /> }
+      })}
+    />
+  )
+}
 
-      {empty ? null : (
-        <ul
-          className={cn(
-            'mt-12 grid gap-x-[var(--hb-grid-gap)] gap-y-12',
-            work.length === 1 && 'lg:grid-cols-1',
-            work.length === 2 && 'md:grid-cols-2',
-            work.length >= 3 && 'md:grid-cols-2 lg:grid-cols-12',
-          )}
-        >
-          {work.map((item, i) => {
-            const lead = work.length >= 3 && i === 0
-            return (
-              <SiteReveal
-                as="li"
-                key={item.id}
-                motion="card"
-                index={i}
-                className={cn(
-                  work.length >= 3 && (lead ? 'md:col-span-2 lg:col-span-7 lg:row-span-2' : 'lg:col-span-5'),
-                )}
-              >
-                <WorkCard item={item} lead={lead} />
-              </SiteReveal>
-            )
-          })}
-        </ul>
-      )}
-    </SiteSection>
+function WorkHeading() {
+  return (
+    <>
+      <SiteEyebrow>Selected work</SiteEyebrow>
+      <SiteDisplayHeading id="home-work-title" size="h2" className="mt-5">Built around real businesses.</SiteDisplayHeading>
+      <SiteLinkArrow href={ALL_WORK_HREF} className="mt-5 min-h-[44px]">View all work</SiteLinkArrow>
+    </>
   )
 }
 
 function WorkCard({ item, lead }: { item: FeaturedWork; lead: boolean }) {
   return (
     <article data-arrow-host="" className={cn(styles.mediaHover, 'group relative flex h-full flex-col')}>
-      <div className={cn(styles.media, lead ? 'aspect-[16/11]' : 'aspect-[16/10]')}>
+      <div data-lead={lead ? '' : undefined} className={cn(styles.media, journey.workMedia)}>
         {item.image ? (
           <SiteImage
             src={item.image.src}
             alt={item.image.alt}
-            sizes={lead ? '(min-width: 1024px) 58vw, 100vw' : '(min-width: 1024px) 40vw, (min-width: 768px) 50vw, 100vw'}
+            sizes={lead ? '(min-width: 768px) 640px, 82vw' : '(min-width: 768px) 464px, 82vw'}
           />
         ) : (
           <div aria-hidden="true" className="flex h-full items-center justify-center">
@@ -101,7 +95,7 @@ function WorkCard({ item, lead }: { item: FeaturedWork; lead: boolean }) {
           </Link>
         </h3>
         {item.title && <p className="mt-1 font-medium text-hb-ink">{item.title}</p>}
-        {item.context && <p className="mt-3 max-w-[36rem] leading-relaxed text-hb-fg-body">{item.context}</p>}
+        {item.context && <p className={cn('mt-3 max-w-[36rem] leading-relaxed text-hb-fg-body', journey.workText)}>{item.context}</p>}
 
         {item.result && (
           <p className="mt-4 flex items-baseline gap-2">

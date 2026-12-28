@@ -16,7 +16,7 @@ import styles from './home-conversion.module.css'
  */
 export function HomeProblemPicker() {
   return (
-    <SiteSection tone="mist" aria-labelledby="home-picker-title">
+    <SiteSection tone="mist" spacing="compact" aria-labelledby="home-picker-title">
       <SiteReveal>
         <SiteDisplayHeading id="home-picker-title">{PICKER.headline}</SiteDisplayHeading>
         <SiteLede className="mt-4">{PICKER.text}</SiteLede>

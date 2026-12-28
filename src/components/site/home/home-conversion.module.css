@@ -150,16 +150,7 @@
   }
 }
 .proofCaption { max-width: 48rem; margin-top: 1rem; line-height: 1.6; color: var(--hb-fg-body); }
-.moreTitle { margin-top: clamp(2rem, 1.5rem + 2vw, 3rem); font-size: var(--hb-text-h4); font-weight: 700; }
-.projects { display: grid; gap: 0.75rem; margin-top: 1rem; list-style: none; }
-.project { position: relative; display: grid; grid-template-columns: 6.5rem minmax(0, 1fr) auto; align-items: center; gap: 1rem; padding: 0.75rem 1.125rem 0.75rem 0.75rem; border: 1px solid var(--hb-border); border-radius: var(--hb-radius-md); background: var(--hb-midnight); font-size: 0.9375rem; line-height: 1.4; }
-.projectImage { position: relative; overflow: hidden; aspect-ratio: 3 / 2; border-radius: var(--hb-radius-sm); background: var(--hb-deep-navy); }
-.projectName { font-size: 1.0625rem; font-weight: 700; line-height: 1.3; }
-.projectName a::after { content: ''; position: absolute; inset: 0; border-radius: var(--hb-radius-md); }
-.project:hover .projectName { text-decoration: underline; text-underline-offset: 4px; }
-.projectArrow { color: var(--hb-link); }
 @media (min-width: 900px) {
-  .projects { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 /* White cards on the dark section: the light tone's text roles come back. */
 .quotes { --hb-fg: var(--hb-ink); --hb-fg-body: var(--hb-slate); --hb-border: var(--hb-border-soft); display: grid; gap: var(--hb-grid-gap); margin-top: 2rem; }
@@ -180,14 +171,6 @@
 .face img { object-position: top; }
 .sideTitle { font-size: var(--hb-text-h4); font-weight: 700; }
 .questions.questions { margin-top: 0.75rem; }
-.reading { display: grid; gap: 0.75rem; margin-top: 0.75rem; list-style: none; }
-.reading a { display: flex; height: 100%; min-height: 64px; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.875rem 1.125rem; border: 1px solid var(--hb-border); border-radius: var(--hb-radius-md); background: var(--hb-white); font-weight: 600; line-height: 1.4; color: var(--hb-fg); }
-.reading a > :last-child { color: var(--hb-link); }
-.reading a:hover > span:first-child { text-decoration: underline; text-underline-offset: 4px; }
-@media (min-width: 900px) {
-  .reading { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-}
-
 @media (prefers-reduced-motion: reduce) {
   .stepFigure { transition: none; }
 }

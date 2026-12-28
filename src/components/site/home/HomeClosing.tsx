@@ -1,9 +1,7 @@
 import Link from 'next/link'
 import { cn } from '@/lib/cn'
 import { getPackage, standardPrice, PRICING_PATH } from '@/lib/pricing/packages'
-import type { InsightCard } from '@/lib/site/home-data'
 import type { TeamMember } from '@/lib/site/about-data'
-import { insightHref } from '@/lib/site/routes'
 import { BookingCta } from '../booking/BookingCta'
 import { HbeeModuleGlyph } from '../module/HbeeModule'
 import { SiteReveal } from '../motion/SiteReveal'
@@ -21,17 +19,18 @@ import shared from '../growth-support/growth-support.module.css'
 import surface from '../module/hbee-surface.module.css'
 import pricing from '../pricing/pricing.module.css'
 import servicesStyles from '../services/services.module.css'
+import swipe from '../motion/swipe-row.module.css'
 import styles from './home-conversion.module.css'
 
 /* ── 5. Offers: the same three cards, captions and prices as /pricing, in short form ── */
 
 export function HomeOffers() {
   return (
-    <SiteSection tone="mist" aria-labelledby="home-offers-title">
+    <SiteSection tone="mist" spacing="compact" aria-labelledby="home-offers-title">
       <SiteReveal>
         <SiteDisplayHeading id="home-offers-title">{CARDS.headline}</SiteDisplayHeading>
       </SiteReveal>
-      <ul className={cn(pricing.cards, styles.offers)}>
+      <ul className={cn(pricing.cards, styles.offers, swipe.row)}>
         {CARDS.main.map(({ slug, caption, summary, lead }) => {
           const pkg = getPackage(slug)
           const link = packageLinkFromSite(pkg)
@@ -67,13 +66,13 @@ export function HomeFit() {
   )
 }
 
-/* ── 8. People, questions and evergreen reading ── */
+/* ── 8. People and questions ── */
 
-export function HomePeople({ team, reading }: { team: TeamMember[]; reading: InsightCard[] }) {
+export function HomePeople({ team }: { team: TeamMember[] }) {
   const founder = team.find((member) => member.portrait && member.name.startsWith(PEOPLE.founder))
   const others = team.filter((member) => member.portrait && member !== founder)
   return (
-    <SiteSection tone="mist" aria-labelledby="home-people-title">
+    <SiteSection tone="mist" spacing="compact" aria-labelledby="home-people-title">
       <SiteGrid className="gap-y-12">
         <div className="col-span-4 md:col-span-8 lg:col-span-6">
           <SiteDisplayHeading id="home-people-title">{PEOPLE.headline}</SiteDisplayHeading>
@@ -105,21 +104,6 @@ export function HomePeople({ team, reading }: { team: TeamMember[]; reading: Ins
             ))}
           </div>
         </div>
-        {reading.length > 0 && (
-          <div className="col-span-4 md:col-span-8 lg:col-span-12">
-            <h3 className={styles.sideTitle}>{PEOPLE.readingTitle}</h3>
-            <ul className={styles.reading}>
-              {reading.map((post) => (
-                <li key={post.id}>
-                  <Link href={insightHref(post.slug)}>
-                    <span>{post.title}</span>
-                    <SiteActionArrow />
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-        )}
       </SiteGrid>
     </SiteSection>
   )
