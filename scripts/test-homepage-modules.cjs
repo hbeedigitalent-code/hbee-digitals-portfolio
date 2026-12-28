@@ -61,6 +61,15 @@ const read = (f) => fs.readFileSync(path.join(root, f), 'utf8')
   assert.match(css, /heroIn[\s\S]*?translate3d/)
   assert.doesNotMatch(css.match(/@keyframes heroIn[^}]*\}[^}]*\}/)[0], /opacity/, 'hero entrance cannot delay the LCP image')
 
+  /* ── One 3D standard: public pages never draw a module in CSS beside the real renders ── */
+  for (const file of ['work/WorkSystem', 'about/AboutVisuals', 'contact/ContactSections', 'not-found/SiteNotFound']) {
+    const source = read(`src/components/site/${file}.tsx`)
+    assert.match(source, /HbeeRender/, file); assert.doesNotMatch(source, /<HbeeModule\b|HbeeModuleStandalone|HbeeSpine/, file + ' uses the renders')
+  }
+  assert.match(read('src/components/site/module/HbeeRender.tsx'), /\/brand\/modules\/stage\.webp/); assert.match(read('src/components/site/work/WorkSystem.tsx'), /MODULE_IMAGE\[d\.label\]/)
+  const nav = read('src/components/site/layout/SiteNav.tsx')
+  assert.match(nav, /<SiteButton href=\{UTILITY_NAV\.href\}[^>]*>\s*<span[^>]*><SitePortalIcon size=\{20\} \/>\{UTILITY_NAV\.label\}<\/span>/, 'the phone menu shows the portal icon and keeps the words')
+
   /* ── H1 flat surfaces preserved ── */
   assert.match(read('src/components/site/home/HomeCapabilities.tsx'), /hbee-surface\.module\.css/)
   assert.match(read('src/components/site/home/HomeDiagnostic.tsx'), /hbee-surface\.module\.css/)

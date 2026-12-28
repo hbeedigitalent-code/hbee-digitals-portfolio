@@ -1,7 +1,7 @@
 import Image from 'next/image'
 import Link from 'next/link'
 import { cn } from '@/lib/cn'
-import { SiteActionArrow } from '../primitives/SiteIcons'
+import { ArrowLabel } from '../primitives/SiteIcons'
 import { CAPABILITY_ENTITIES, MODULE_IMAGE, type CapabilityEntity } from '../services/capability-entities'
 import surface from './hbee-surface.module.css'
 import styles from './capability-module.module.css'
@@ -128,8 +128,7 @@ export function CapabilityModuleCard({
           <p className={styles.here}>You are viewing this capability</p>
         ) : (
           <Link href={entity.href} className={cn(styles.cta, styles.stretch)}>
-            <span>{entity.linkLabel}</span>
-            <SiteActionArrow />
+            <ArrowLabel>{entity.linkLabel}</ArrowLabel>
           </Link>
         )}
       </div>

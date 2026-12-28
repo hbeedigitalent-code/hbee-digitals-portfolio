@@ -10,8 +10,6 @@ export interface JourneyPanel {
   key: string
   /** In-page anchor on the panel. A link to it brings the panel into view, pinned or not. */
   id?: string
-  /** Short name in the progress row. */
-  label: string
   /** Panel width in rem while the section is pinned on a tablet or desktop. */
   width: number
   /** Where the panel sits in the pinned view, so the row steps up and down. */
@@ -29,12 +27,13 @@ interface SiteJourneyProps {
   panels: JourneyPanel[]
   /** `ol` when the order means something. */
   as?: 'ol' | 'ul'
-  /** Phones: a natural swipe row (default), or the same pinned sequence when it is the main content of its page (needs `intro`). */
-  phone?: 'swipe' | 'pin'
-  /** A line that runs behind the panels and carries the orange Signal. */
+  /**
+   * Two rows on a desktop screen, driven by the same scroll: the first moves right to left, the second left to right. Panels
+   * keep their reading order (1 over 2, 3 over 4…). Tablets and phones use one row.
+   */
+  rows?: 2
+  /** A line that joins the panels. It belongs to the row and moves with it. */
   rail?: boolean
-  /** What "Skip" leaves out, for screen readers: "Skip the five stages". */
-  skip: string
   /** Follows the section in normal flow, below the panels. */
   after?: ReactNode
   className?: string
@@ -50,25 +49,76 @@ const HOLD = 0.05
  * Nothing intercepts the wheel, touch or keys. The section is simply taller than the screen with a `position: sticky` view
  * inside, and the shared scroll controller writes how far through it the page is (--hb-p). All movement is one CSS transform.
  *
- * It is pinned only when motion is allowed, scripts are running and the window is tall enough. Otherwise the same panels are
- * a normal grid (or a swipe row on phones), so no content depends on this component.
+ * It is pinned only when motion is allowed, scripts are running and the window is tall enough. When the page starts slowly it
+ * is a grid at first, and pins later if the visitor has not reached it yet. Otherwise the same panels are a normal grid, one
+ * under another on a phone, so no content depends on this component and nobody has to swipe sideways.
  */
-export function SiteJourney({ id, tone = 'cloud', titleId, intro, introWidth = 25, panels, as: List = 'ul', phone = 'swipe', rail, skip, after, className }: SiteJourneyProps) {
+export function SiteJourney({ id, tone = 'cloud', titleId, intro, introWidth = 25, panels, as: List = 'ul', rows, rail, after, className }: SiteJourneyProps) {
   const root = useRef<HTMLDivElement | null>(null)
+
+  /* A slow start. The page shows everything after three seconds without scripts (SiteMotionScript), and opening a page from
+     another one never runs that gate. Either way the section is a grid by the time this runs. It becomes the sideways
+     sequence only while it is wholly below the screen, so nothing the visitor can see ever moves. */
+  useEffect(() => {
+    const node = root.current
+    const surface = node?.closest('[data-surface-root]')
+    if (!node || !surface || typeof IntersectionObserver === 'undefined') return
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    let view: IntersectionObserver | null = null
+    const start = () => {
+      if (view || surface.hasAttribute('data-motion-ready')) return
+      gate.disconnect()
+      view = new IntersectionObserver(([entry]) => {
+        if (entry.isIntersecting || entry.boundingClientRect.top <= 0) return
+        node.setAttribute('data-late', '')
+        view?.disconnect()
+      })
+      view.observe(node)
+    }
+    const gate = new MutationObserver(start)
+    gate.observe(surface, { attributes: true, attributeFilter: ['data-motion-ready'] })
+    start()
+    return () => { gate.disconnect(); view?.disconnect() }
+  }, [])
+
+  /* Pictures. A browser does not load ahead for a picture that waits beside a clipped row, so a panel could arrive empty.
+     One screen before the section, its pictures are asked for together. */
+  useEffect(() => {
+    const node = root.current
+    if (!node || typeof IntersectionObserver === 'undefined') return
+    const near = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return
+      near.disconnect()
+      for (const image of node.querySelectorAll<HTMLImageElement>('img[loading="lazy"]')) image.loading = 'eager'
+    }, { rootMargin: '100% 0px' })
+    near.observe(node)
+    return () => near.disconnect()
+  }, [])
 
   /** Scrolls the page to where this panel is centred. True when the section is pinned. */
   const bringIntoView = useCallback((panel: HTMLElement): boolean => {
+    const list = panel.parentElement
     const pane = root.current?.querySelector<HTMLElement>('[data-journey-pane]')
     const view = root.current?.querySelector<HTMLElement>('[data-journey-view]')
     const track = root.current?.querySelector<HTMLElement>('[data-journey-track]')
     const scene = pane?.parentElement
-    if (!pane || !view || !track || !scene || getComputedStyle(pane).position !== 'sticky') return false
-    const box = panel.getBoundingClientRect()
-    const centre = box.left - track.getBoundingClientRect().left + box.width / 2
-    const distance = track.offsetWidth - view.offsetWidth
-    const share = distance > 0 ? Math.min(Math.max((centre - view.offsetWidth / 2) / distance, 0), 1) : 0
+    if (!list || !pane || !view || !track || !scene || getComputedStyle(pane).position !== 'sticky') return false
+    const clamp = (value: number) => Math.min(Math.max(value, 0), 1)
+    let share: number
+    if (getComputedStyle(list).display === 'grid') {
+      // Two rows: the same distance for both, travelled in opposite directions.
+      const last = list.lastElementChild as HTMLElement
+      const distance = last.offsetLeft + last.offsetWidth + parseFloat(getComputedStyle(track).paddingLeft) - list.offsetWidth
+      const along = distance > 0 ? clamp((panel.offsetLeft + panel.offsetWidth / 2 - list.offsetWidth / 2) / distance) : 0
+      share = Array.prototype.indexOf.call(list.children, panel) % 2 ? 1 - along : along
+    } else {
+      const box = panel.getBoundingClientRect()
+      const centre = box.left - track.getBoundingClientRect().left + box.width / 2
+      const distance = track.offsetWidth - view.offsetWidth
+      share = distance > 0 ? clamp((centre - view.offsetWidth / 2) / distance) : 0
+    }
     const progress = HOLD + share * (1 - 2 * HOLD)
-    window.scrollTo({ top: scene.getBoundingClientRect().top + window.scrollY + progress * (scene.offsetHeight - window.innerHeight), behavior: 'instant' })
+    window.scrollTo({ top: scene.getBoundingClientRect().top + window.scrollY + progress * (scene.offsetHeight - pane.offsetHeight), behavior: 'instant' })
     return true
   }, [])
 
@@ -123,29 +173,22 @@ export function SiteJourney({ id, tone = 'cloud', titleId, intro, introWidth = 2
     }
   }, [bringIntoView])
 
-  const end = `${titleId}-end`
   const size = {
     '--n': panels.length,
     '--sum': panels.reduce((sum, panel) => sum + panel.width, intro ? introWidth : 0),
     '--lead': intro ? introWidth : 0,
+    '--cols': Math.ceil(panels.length / 2),
     '--gaps': panels.length - (intro ? 0 : 1),
   } as CSSProperties
 
   return (
     <SiteSection id={id} tone={tone} spacing="none" contained={false} aria-labelledby={titleId} className={className}>
-      <div ref={root} className={styles.journey} data-phone={phone} style={size}>
+      <div ref={root} className={styles.journey} data-rows={rows} style={size}>
         <SiteScene anchor="pin" className={styles.scene}>
           <div className={styles.pane} data-journey-pane="">
-            <a href={`#${end}`} className={styles.skip}>
-              Skip<span className="sr-only"> {skip}</span>
-            </a>
             <div className={styles.view} data-journey-view="">
               <div className={styles.track} data-journey-track="">
-                {rail && (
-                  <span aria-hidden="true" className={styles.rail}>
-                    <span className={styles.signal} />
-                  </span>
-                )}
+                {rail && <span aria-hidden="true" className={styles.rail} />}
                 {intro && <div className={styles.intro} style={{ '--w': introWidth } as CSSProperties}>{intro}</div>}
                 <List className={styles.panels} onFocus={onFocus}>
                   {panels.map((panel, i) => (
@@ -163,15 +206,8 @@ export function SiteJourney({ id, tone = 'cloud', titleId, intro, introWidth = 2
                 </List>
               </div>
             </div>
-            <div aria-hidden="true" className={styles.progress}>
-              <span className={styles.bar} />
-              <span className={styles.names}>
-                {panels.map((panel, i) => <span key={panel.key} style={{ '--i': i } as CSSProperties}>{panel.label}</span>)}
-              </span>
-            </div>
           </div>
         </SiteScene>
-        <span id={end} tabIndex={-1} className={styles.end} />
         {after && <div className={cn('hb-container', styles.after)}>{after}</div>}
       </div>
     </SiteSection>

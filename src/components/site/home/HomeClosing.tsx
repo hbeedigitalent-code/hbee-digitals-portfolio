@@ -19,7 +19,6 @@ import shared from '../growth-support/growth-support.module.css'
 import surface from '../module/hbee-surface.module.css'
 import pricing from '../pricing/pricing.module.css'
 import servicesStyles from '../services/services.module.css'
-import swipe from '../motion/swipe-row.module.css'
 import styles from './home-conversion.module.css'
 
 /* ── 5. Offers: the same three cards, captions and prices as /pricing, in short form ── */
@@ -30,7 +29,7 @@ export function HomeOffers() {
       <SiteReveal>
         <SiteDisplayHeading id="home-offers-title">{CARDS.headline}</SiteDisplayHeading>
       </SiteReveal>
-      <ul className={cn(pricing.cards, styles.offers, swipe.row)}>
+      <ul className={cn(pricing.cards, styles.offers)}>
         {CARDS.main.map(({ slug, caption, summary, lead }) => {
           const pkg = getPackage(slug)
           const link = packageLinkFromSite(pkg)

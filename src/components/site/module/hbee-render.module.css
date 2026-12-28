@@ -1,0 +1,12 @@
+/* The 3D brand render with a live icon and name on its face. Positions follow the six original renders; every size is a share
+   of the module's width, so it looks the same at any scale. */
+.render { position: relative; display: block; container-type: inline-size; }
+.art { display: block; width: 100%; height: auto; aspect-ratio: 512 / 500; object-fit: contain; filter: drop-shadow(0 14px 16px rgba(4, 18, 46, 0.2)); }
+.icon, .label { position: absolute; left: 38%; color: #ffffff; }
+.icon { top: 21%; width: 20cqw; height: 20cqw; }
+.icon > svg { display: block; width: 100%; height: 100%; stroke-width: 2; }
+/* The last line sits on the same baseline whether the name has one word or two. */
+.label { bottom: 24.5%; font-family: var(--hb-font-display); font-size: 13.4cqw; font-weight: 700; line-height: 1.04; letter-spacing: -0.03em; white-space: nowrap; }
+.label > span { display: block; }
+.label[data-size='m'] { font-size: 10.8cqw; }
+.label[data-size='s'] { font-size: 9cqw; }

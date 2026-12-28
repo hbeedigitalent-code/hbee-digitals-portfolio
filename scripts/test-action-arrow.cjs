@@ -62,6 +62,7 @@ assert.equal(kind(html(SiteButton, { type: 'submit', arrow: true }, 'Send')), 's
 assert.equal(kind(html(SiteButton, { arrow: true, onClick() {} }, 'Show times')), 'steady')
 assert.equal(kind(html(SiteButton, { type: 'submit', purpose: 'next', arrow: true }, 'Next')), 'forward')
 assert.equal(kind(html(SiteLinkArrow, { href: '/work' }, 'Work')), 'forward')
+assert.match(html(SiteLinkArrow, { href: '/work' }, 'See all work'), /<span>See all <span class="whitespace-nowrap">work<span data-action-arrow/, 'the arrow of a text link never wraps away from its last word')
 assert.equal(kind(html(SiteButton, { href: '/work' }, 'Work')), undefined, 'no arrow unless asked for')
 assert.ok(!/purpose=/.test(html(SiteButton, { purpose: 'next', arrow: true }, 'Next')), 'purpose never reaches the DOM')
 

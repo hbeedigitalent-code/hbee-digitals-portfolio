@@ -1,8 +1,10 @@
-import { Unplug, Tag, Lightbulb } from 'lucide-react'
-import { HbeeModuleStandalone } from '../module/HbeeModule'
+import Image from 'next/image'
+import { Unplug } from 'lucide-react'
+import { HbeeRender } from '../module/HbeeRender'
 import { SiteButton } from '../primitives/SiteButton'
 import { SiteDisplayHeading, SiteEyebrow, SiteLede } from '../primitives/SiteTypography'
 import { ALL_WORK_HREF } from '@/lib/site/routes'
+import { MODULE_IMAGE } from '../services/capability-entities'
 import styles from './not-found.module.css'
 
 /** Server-rendered error narrative; visual reconnection is optional CSS decoration. */
@@ -25,10 +27,10 @@ export function SiteNotFound() {
           <circle cx="30" cy="43" r="1.5" fill="var(--hb-orange)" />
           <circle cx="65" cy="53" r="1.2" fill="var(--hb-electric)" />
         </svg>
-        <div className={styles.brokenNode}><HbeeModuleStandalone width={76} label="404" icon={<Unplug />} sweep="tr" signal /></div>
+        <div className={styles.brokenNode}><HbeeRender label="404" icon={<Unplug />} signal sizes="(min-width: 640px) 264px, 170px" /></div>
         <div className={styles.brand}><img src="/svgs/logo.png" width="128" height="128" alt="" /></div>
-        <div className={styles.brandNode}><HbeeModuleStandalone width={76} label="Brand" icon={<Tag />} sweep="tr" /></div>
-        <div className={styles.creativeNode}><HbeeModuleStandalone width={76} label="Creative" icon={<Lightbulb />} /></div>
+        <div className={styles.brandNode}><Image src={MODULE_IMAGE.Brand} alt="" width={512} height={520} sizes="210px" /></div>
+        <div className={styles.creativeNode}><Image src={MODULE_IMAGE.Creative} alt="" width={512} height={508} sizes="210px" /></div>
       </div>
     </div>
   </section>

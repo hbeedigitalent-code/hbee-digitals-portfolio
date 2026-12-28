@@ -13,7 +13,6 @@ import { SiteSection } from '../primitives/SiteSection'
 import { SiteDisplayHeading, SiteEyebrow, SiteLede } from '../primitives/SiteTypography'
 import { FINAL_CTA, PRINCIPLES } from './home-content'
 import { HomeDiagnostic } from './HomeDiagnostic'
-import swipe from '../motion/swipe-row.module.css'
 import styles from './home.module.css'
 
 /* ── 09 — Self-diagnostic (server shell around the client leaf) ── */
@@ -96,7 +95,7 @@ export function HomeInsights({ posts }: { posts: InsightCard[] }) {
         <SiteLinkArrow href={ALL_INSIGHTS_HREF}>View all insights</SiteLinkArrow>
       </div>
 
-      <ul className={cn('mt-10 grid gap-x-[var(--hb-grid-gap)] gap-y-12 md:grid-cols-2 lg:grid-cols-3', swipe.row)}>
+      <ul className="mt-10 grid gap-x-[var(--hb-grid-gap)] gap-y-12 md:grid-cols-2 lg:grid-cols-3">
         {posts.map((post, i) => (
           <SiteReveal as="li" key={post.id} motion="card" index={i}>
             <article className={cn(styles.mediaHover, 'group relative flex h-full flex-col')}>

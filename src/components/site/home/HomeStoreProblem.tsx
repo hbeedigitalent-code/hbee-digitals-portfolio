@@ -3,7 +3,7 @@ import { GROWTH_PROGRAMME } from '@/lib/growth-programme/settings'
 import { BookingCta } from '../booking/BookingCta'
 import { SiteButton, SiteLinkArrow } from '../primitives/SiteButton'
 import { SiteContainer, SiteGrid } from '../primitives/SiteContainer'
-import { SiteActionArrow } from '../primitives/SiteIcons'
+import { ArrowLabel } from '../primitives/SiteIcons'
 import { SiteSection } from '../primitives/SiteSection'
 import { SiteLede } from '../primitives/SiteTypography'
 import { BOOK, HERO, PROMO } from './home-page-content'
@@ -18,8 +18,7 @@ export function HomePromoStrip() {
     <aside aria-label="Growth Programme" data-tone="night" className={styles.strip}>
       <SiteContainer>
         <Link href={PROMO.href} className={styles.stripLink}>
-          <span><strong>{PROMO.name}</strong> {PROMO.text}</span>
-          <SiteActionArrow />
+          <span><strong>{PROMO.name}</strong> <ArrowLabel>{PROMO.text}</ArrowLabel></span>
         </Link>
       </SiteContainer>
     </aside>

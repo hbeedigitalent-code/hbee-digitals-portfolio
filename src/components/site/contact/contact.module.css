@@ -34,11 +34,11 @@
   .formCol { padding-top: 8.5rem; }
   .module {
     position: absolute;
-    top: -0.25rem;
+    top: -1.75rem;
     right: 2rem;
     z-index: 0;
     display: block;
-    width: 11rem;
+    width: 10rem;
     pointer-events: none;
   }
   .moduleLine {

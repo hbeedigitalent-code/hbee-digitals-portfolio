@@ -197,6 +197,52 @@
 }
 .menuLink:hover { background: var(--hb-mist); color: var(--hb-fg); }
 
+.menuTitle { display: block; font-family: var(--hb-font-display); font-size: 1.0625rem; font-weight: 700; line-height: 1.25; letter-spacing: -0.01em; color: var(--hb-fg); }
+.menuText { margin-top: 0.25rem; font-size: 0.875rem; line-height: 1.4; color: var(--hb-fg-body); }
+
+/* How We Work: five module-shaped marks on one line; the orange Signal sits on the last. */
+.steps { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--hb-grid-gap); margin-top: 0.75rem; list-style: none; }
+.steps > li { position: relative; }
+.steps > li:not(:last-child)::before { content: ''; position: absolute; top: calc(0.75rem + 1.1875rem - 1px); left: 2.875rem; right: calc(var(--hb-grid-gap) * -1 - 0.375rem); height: 2px; background: var(--hb-structure-soft); }
+.stepMark {
+  position: relative;
+  display: grid;
+  width: 2.375rem;
+  height: 2.375rem;
+  margin-bottom: 0.875rem;
+  place-items: center;
+  border-radius: 9px 9px 15px 9px;
+  background: linear-gradient(155deg, #3b82ff, var(--hb-blue) 55%, var(--hb-deep-blue));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 3px 0 #052a75, 0 10px 16px -10px rgba(7, 51, 143, 0.8);
+  font-family: var(--hb-font-display);
+  font-size: 1rem;
+  font-weight: 700;
+  color: #ffffff;
+}
+.steps > li:last-child .stepMark::after { content: ''; position: absolute; top: -3px; right: -9px; width: 18px; height: 9px; border-radius: 2px 999px 999px 2px; background: var(--hb-orange); box-shadow: 0 0 0 2px var(--hb-white); }
+
+/* Insights: one lead destination, then the six topics with the icon of their capability. */
+.menuLead { position: relative; padding: 1.25rem 3.25rem 1.25rem 1.25rem; border-radius: 10px 10px 24px 10px; background: var(--hb-mist); transition: background-color var(--hb-dur-fast) var(--hb-ease); }
+.menuLead:hover { background: var(--hb-ice); }
+.leadArrow { position: absolute; top: 1.3125rem; right: 1.25rem; color: var(--hb-link); }
+.topics { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.125rem var(--hb-grid-gap); margin-top: 0.75rem; list-style: none; }
+.topic { display: flex; min-height: 48px; align-items: center; gap: 0.75rem; margin-inline: -0.5rem; padding: 0.375rem 0.5rem; border-radius: var(--hb-radius-sm); font-size: 0.9375rem; font-weight: 600; line-height: 1.25; color: var(--hb-fg); transition: background-color var(--hb-dur-fast) var(--hb-ease); }
+.topic:hover { background: var(--hb-mist); }
+.topicIcon { display: grid; width: 2.125rem; height: 2.125rem; flex: none; place-items: center; padding: 0.4375rem; border-radius: 8px 8px 13px 8px; background: var(--hb-mist); color: var(--hb-blue); transition: background-color var(--hb-dur-fast) var(--hb-ease), color var(--hb-dur-fast) var(--hb-ease); }
+.topic:is(:hover, :focus-visible) .topicIcon { background: var(--hb-blue); color: #ffffff; }
+
+/* About: three pages side by side, each on its own blue line. */
+.pages { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--hb-grid-gap); margin-top: 1rem; list-style: none; }
+.page { position: relative; height: 100%; padding: 1rem 0.75rem 1rem 1rem; border-left: 3px solid var(--hb-blue); border-radius: 2px 10px 18px 2px; transition: background-color var(--hb-dur-fast) var(--hb-ease); }
+.page:is(:hover, :focus-within) { background: var(--hb-mist); }
+
+/* Client Portal in the header: an icon with its name on hover and focus. */
+.portal { position: relative; display: none; width: 44px; height: 44px; flex: none; align-items: center; justify-content: center; border-radius: var(--hb-radius-md); color: var(--hb-fg-body); transition: background-color var(--hb-dur-fast) var(--hb-ease), color var(--hb-dur-fast) var(--hb-ease); }
+.portal:hover { background: var(--hb-plane); color: var(--hb-link); }
+@media (min-width: 1024px) { .portal { display: inline-flex; } }
+.portalTip { position: absolute; z-index: 1; top: calc(100% + 0.25rem); left: 50%; visibility: hidden; padding: 0.375rem 0.625rem; border-radius: 6px; background: var(--hb-night); font-size: 0.8125rem; font-weight: 600; line-height: 1.2; white-space: nowrap; color: #ffffff; opacity: 0; transform: translateX(-50%); pointer-events: none; transition: opacity var(--hb-dur-fast) var(--hb-ease); }
+.portal:is(:hover, :focus-visible) .portalTip { visibility: visible; opacity: 1; }
+
 /* Overview / action link with the SVG arrow; the arrow is SiteActionArrow. */
 .menuAction {
   display: inline-flex;

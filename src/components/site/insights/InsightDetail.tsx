@@ -9,7 +9,7 @@ import { packagePath } from '@/lib/pricing/packages'
 import type { InsightDetail } from '@/lib/site/insights-data'
 import { SiteReveal } from '../motion/SiteReveal'
 import { SiteImage } from '../primitives/SiteImage'
-import { SiteActionArrow, SiteArrow } from '../primitives/SiteIcons'
+import { ArrowLabel, SiteArrow } from '../primitives/SiteIcons'
 import { SiteSection } from '../primitives/SiteSection'
 import { InsightCard, InsightMeta, InsightsCta, TopicLabel } from './InsightsSections'
 import styles from './insights.module.css'
@@ -130,8 +130,7 @@ function RelatedPackage({ pkg }: { pkg: ReturnType<typeof insightPackage> }) {
         Related package
       </p>
       <Link href={packagePath(pkg.slug)} className={styles.capabilityLink}>
-        {pkg.name}
-        <SiteActionArrow size={15} />
+        <ArrowLabel size={15}>{pkg.name}</ArrowLabel>
       </Link>
       <p className={styles.capabilityAlso}>
         {pkg.problem}? {packageFacts(pkg)}
@@ -149,8 +148,7 @@ function RelatedCapability({ detail }: { detail: InsightDetail }) {
         Related Hbee capability
       </p>
       <Link href={primary.href} className={styles.capabilityLink}>
-        {primary.name}
-        <SiteActionArrow size={15} />
+        <ArrowLabel size={15}>{primary.name}</ArrowLabel>
       </Link>
       {others.length > 0 && (
         <p className={styles.capabilityAlso}>

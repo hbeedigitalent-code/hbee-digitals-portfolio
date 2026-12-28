@@ -300,7 +300,8 @@ async function main() {
       'Send my application', 'We use these details only to review your store and reply about the programme.',
     ]) assert.ok(text.includes(copy), copy)
     assert.equal((html.match(/<h1\b/g) || []).length, 1)
-    assert.ok(html.includes('href="/privacy"'))
+    assert.ok(html.includes('href="/privacy"') && html.includes('href="/pricing"') && html.includes('href="/about#team"'))
+    assert.ok(text.includes('This is an example. Your plan follows what your store needs most.'), 'the example plan is not a promise')
     assert.match(html, /<input type="hidden" name="source"/)
     assert.match(html, /name="hb_extra" tabindex="-1"/i)
     assert.ok(!/growth-support["']/.test(html.replace(/class="[^"]*"/g, '')), 'no link to /growth-support')
@@ -334,7 +335,7 @@ async function main() {
     assert.equal(`${success.title} ${success.text}`, 'Application received. Thank you, Ada. We’ll look at your store and reply to ada@example.com within 24 hours.')
     assert.equal(`${FORM.error} ${COMPANY.whatsapp.display}.`, 'We couldn’t send your application. Your answers are still here. Please try again, or message us on WhatsApp at +234 815 315 3827.')
     assert.equal(META.title, '2027 Store Growth Programme | Hbee Digitals')
-    assert.equal(META.description, 'Apply for one of 10 places. Get a free store review, a one-page 2027 growth plan and a check-in every quarter. Paid help is optional.')
+    assert.equal(META.description, 'Free for 10 online stores: a store review, a one-page 2027 growth plan, a 30-minute call and a check-in every quarter. Paid help is optional.')
   })
 
   await check('search: canonical path, sitemap entry and truthful page data only', () => {

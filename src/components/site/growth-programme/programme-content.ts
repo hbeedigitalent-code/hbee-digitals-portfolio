@@ -1,5 +1,6 @@
 /**
- * 2027 Store Growth Programme (/growth-programme): the approved copy, word for word (implementation guide, chapter 7).
+ * 2027 Store Growth Programme (/growth-programme): the approved copy, word for word (implementation guide, chapter 7), plus the
+ * programme's name above the headline, the example plan's note and two links beside the questions (December 2026).
  * The number of places always comes from lib/growth-programme/settings.ts. Do not add promises, prices or eligibility rules here.
  */
 
@@ -12,10 +13,11 @@ export const APPLY_ID = 'apply'
 
 export const META = {
   title: '2027 Store Growth Programme | Hbee Digitals',
-  description: `Apply for one of ${places} places. Get a free store review, a one-page 2027 growth plan and a check-in every quarter. Paid help is optional.`,
+  description: `Free for ${places} online stores: a store review, a one-page 2027 growth plan, a 30-minute call and a check-in every quarter. Paid help is optional.`,
 }
 
 export const HERO = {
+  eyebrow: '2027 Store Growth Programme',
   headline: `We’re choosing ${places} online stores to plan 2027 with`,
   text: 'The 2027 Store Growth Programme is run by Hbee Digitals. Each store we accept gets a free store review, a one-page growth plan and a check-in every quarter.',
   button: 'Apply for a place',
@@ -44,6 +46,7 @@ export const STEPS = {
 /** The sample year. It illustrates the plan's shape; it is not what every store will be told to do. */
 export const EXAMPLE_PLAN = {
   label: 'Example plan',
+  note: 'This is an example. Your plan follows what your store needs most.',
   quarters: [
     { name: 'Q1', months: 'January to March', focus: 'Product pages' },
     { name: 'Q2', months: 'April to June', focus: 'Search' },
@@ -75,6 +78,10 @@ export const FORM = {
 
 export const QUESTIONS = {
   headline: 'Programme questions',
+  links: [
+    { label: 'See packages and prices', href: '/pricing' },
+    { label: 'Meet the team', href: '/about#team' },
+  ],
   items: [
     {
       q: 'Why is it free?',

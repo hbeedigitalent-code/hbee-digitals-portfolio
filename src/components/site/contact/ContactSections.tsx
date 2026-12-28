@@ -4,7 +4,7 @@ import { COMPANY, COMPANY_COPY } from '@/lib/site/company'
 import { BOOK_CALL_HREF } from '@/lib/site/routes'
 import { BarChart3, LayoutGrid, MessagesSquare, UserRound } from 'lucide-react'
 import { configuredReplyTo } from '@/lib/emails/layout'
-import { HbeeModuleStandalone } from '../module/HbeeModule'
+import { HbeeRender } from '../module/HbeeRender'
 import { SiteReveal } from '../motion/SiteReveal'
 import { SiteButton, SiteLinkArrow } from '../primitives/SiteButton'
 import { SiteGrid } from '../primitives/SiteContainer'
@@ -65,7 +65,7 @@ export function ContactIntro() {
           {/* Restrained module presence — desktop only, decorative. */}
           <span aria-hidden="true" className={styles.moduleLine} />
           <div aria-hidden="true" className={styles.module}>
-            <HbeeModuleStandalone icon={<MessagesSquare strokeWidth={1.75} width="100%" height="100%" />} label="Conversation" sweep="br" signal width={70} />
+            <HbeeRender icon={<MessagesSquare />} label="Conversation" signal sizes="176px" />
           </div>
           <div className={`${gr.card} ${styles.formCard}`}>
             <ContactForm supportEmail={support} />

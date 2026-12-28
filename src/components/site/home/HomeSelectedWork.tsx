@@ -40,12 +40,11 @@ export function HomeSelectedWork({ work }: { work: FeaturedWork[] }) {
     <SiteJourney
       tone="cloud"
       titleId="home-work-title"
-      skip="the selected projects"
       intro={<WorkHeading />}
       introWidth={22}
       panels={work.map((item, i) => {
         const look = i === 0 ? LOOK[0] : LOOK[((i - 1) % 3) + 1]
-        return { key: item.id, label: item.client, ...look, content: <WorkCard item={item} lead={i === 0} /> }
+        return { key: item.id, ...look, content: <WorkCard item={item} lead={i === 0} /> }
       })}
     />
   )

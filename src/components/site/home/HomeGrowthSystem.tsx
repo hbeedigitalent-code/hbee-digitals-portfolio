@@ -17,7 +17,7 @@ const LOOK = [
 
 /**
  * 06 — Hbee Growth System. The five stages on one rail: the page scrolls down, the rail runs from Assess to Optimize and the
- * orange Signal travels with it. Phones swipe through the same cards.
+ * visitor follows it. Phones show the same sequence, one card at a time.
  */
 export function HomeGrowthSystem() {
   return (
@@ -26,7 +26,6 @@ export function HomeGrowthSystem() {
       titleId="home-system-title"
       as="ol"
       rail
-      skip="the five stages"
       intro={
         <>
           <SiteEyebrow signal>The Hbee Growth System</SiteEyebrow>
@@ -44,7 +43,6 @@ export function HomeGrowthSystem() {
       }
       panels={STAGES.map((stage, i) => ({
         key: stage.name,
-        label: stage.name,
         width: LOOK[i].width,
         align: LOOK[i].align,
         content: (

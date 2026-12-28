@@ -100,7 +100,7 @@
   --hb-surface-raised: var(--hb-white);
   --hb-fg: var(--hb-ink);
   --hb-fg-body: var(--hb-slate);
-  --hb-fg-muted: var(--hb-muted);
+  --hb-fg-muted: #5d6b82;      /* 5.1:1 on Cloud: small labels and dates use it */
   --hb-border: var(--hb-border-soft);
   --hb-structure: var(--hb-blue);
   --hb-structure-soft: var(--hb-ice);

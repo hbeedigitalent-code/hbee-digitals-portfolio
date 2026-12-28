@@ -16,7 +16,8 @@ import styles from './about.module.css'
 /* ── 04 — Our people ──
    Real team_members rows only (getAboutData). The first person in the
    editor's display order receives the larger profile, shown with exactly the
-   role the editor entered — no "Founder" label is added. Without a portrait
+   role the editor entered — no "Founder" label is added. Names, roles and
+   LinkedIn only: the longer descriptions stay in Admin. Without a portrait
    a person shows their initials on a branded plane, never a stand-in face.
    With no team data the section says so plainly instead of inventing people. */
 
@@ -67,13 +68,12 @@ function LeadProfile({ member }: { member: TeamMember }) {
       <article className={styles.leadCard} aria-labelledby="about-lead-name">
         <Portrait member={member} sizes="(min-width: 1152px) 22vw, (min-width: 640px) 40vw, 100vw" className={styles.leadPortrait} />
         <div className={styles.leadBody}>
-          {member.role && <p className={styles.role}>{member.role}</p>}
           <h3 id="about-lead-name" className={styles.leadName}>
             {member.name}
           </h3>
-          {member.bio && <p className={styles.leadBio}>{member.bio}</p>}
+          {member.role && <p className={styles.role}>{member.role}</p>}
           {member.linkedin && (
-            <div className="mt-auto pt-6">
+            <div className="pt-6">
               <LinkedIn member={member} />
             </div>
           )}
@@ -96,7 +96,6 @@ function TeamCard({ member, index }: { member: TeamMember; index: number }) {
             </div>
             <LinkedIn member={member} />
           </div>
-          {member.bio && <p className={styles.memberBio}>{member.bio}</p>}
         </div>
       </article>
     </SiteReveal>

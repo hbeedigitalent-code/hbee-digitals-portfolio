@@ -31,6 +31,6 @@ assert.ok(
   'Growth Review defined in its introduction',
 )
 const services = read('src/app/(site)/services/page.tsx')
-assert.match(services, /Shopify and e-commerce brands/, 'Services meta description states Shopify/e-commerce')
+assert.match(services, /Shopify and ecommerce brands/, 'Services meta description uses the fixed entity wording')
 
 console.log('PASS: entity clarity - Organization @id reused for publisher, author URL present, no duplicate Organization, copy updated, sameAs from the company profiles.')

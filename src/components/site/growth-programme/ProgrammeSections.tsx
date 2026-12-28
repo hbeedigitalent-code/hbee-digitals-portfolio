@@ -1,10 +1,10 @@
 import { cn } from '@/lib/cn'
 import { GROWTH_PROGRAMME } from '@/lib/growth-programme/settings'
 import { SiteReveal } from '../motion/SiteReveal'
-import { SiteButton } from '../primitives/SiteButton'
+import { SiteButton, SiteLinkArrow } from '../primitives/SiteButton'
 import { SiteGrid } from '../primitives/SiteContainer'
 import { SiteSection } from '../primitives/SiteSection'
-import { SiteDisplayHeading, SiteLede } from '../primitives/SiteTypography'
+import { SiteDisplayHeading, SiteEyebrow, SiteLede } from '../primitives/SiteTypography'
 import { ProgrammeForm } from './ProgrammeForm'
 import { ClosedMessage } from './ClosedMessage'
 import { StorefrontVisual } from './StorefrontVisual'
@@ -19,7 +19,8 @@ export function ProgrammeHero() {
     <SiteSection tone="night" spacing="none" aria-labelledby="gp-title" className={styles.hero}>
       <SiteGrid className="items-center gap-y-10">
         <div data-hero-copy="" className="col-span-4 md:col-span-8 lg:col-span-7">
-          <SiteDisplayHeading as="h1" size="h1" id="gp-title">{HERO.headline}</SiteDisplayHeading>
+          <SiteEyebrow signal>{HERO.eyebrow}</SiteEyebrow>
+          <SiteDisplayHeading as="h1" size="h1" id="gp-title" className="mt-5">{HERO.headline}</SiteDisplayHeading>
           <SiteLede className="mt-5 max-w-[36rem]">{HERO.text}</SiteLede>
           {GROWTH_PROGRAMME.applicationsOpen ? (
             <>
@@ -66,6 +67,7 @@ function ExamplePlan() {
   return (
     <div role="group" aria-labelledby="gp-plan-title" className={styles.plan}>
       <p id="gp-plan-title" className={styles.planLabel}>{EXAMPLE_PLAN.label}</p>
+      <p className={styles.planNote}>{EXAMPLE_PLAN.note}</p>
       <div className={styles.quarters}>
         {EXAMPLE_PLAN.quarters.map((quarter, i) => (
           <details key={quarter.name} name="gp-quarter" open={i === 0} className={styles.quarter}>
@@ -110,17 +112,24 @@ export function ProgrammeApplication() {
 export function ProgrammeQuestions() {
   return (
     <SiteSection tone="white" aria-labelledby="gp-questions-title">
-      <SiteReveal>
-        <SiteDisplayHeading id="gp-questions-title">{QUESTIONS.headline}</SiteDisplayHeading>
-      </SiteReveal>
-      <div className={shared.faq}>
-        {QUESTIONS.items.map((item) => (
-          <details key={item.q} className={shared.faqItem}>
-            <summary className={shared.faqQ}>{item.q}</summary>
-            <p className={shared.faqA}>{item.a}</p>
-          </details>
-        ))}
-      </div>
+      <SiteGrid className="items-start gap-y-8">
+        <SiteReveal className="col-span-4 md:col-span-8 lg:col-span-4">
+          <SiteDisplayHeading id="gp-questions-title">{QUESTIONS.headline}</SiteDisplayHeading>
+          <ul className={styles.links}>
+            {QUESTIONS.links.map((link) => (
+              <li key={link.href}><SiteLinkArrow href={link.href} className="min-h-[44px]">{link.label}</SiteLinkArrow></li>
+            ))}
+          </ul>
+        </SiteReveal>
+        <div className={cn('col-span-4 md:col-span-8 lg:col-span-8', shared.faq, styles.faq)}>
+          {QUESTIONS.items.map((item) => (
+            <details key={item.q} className={shared.faqItem}>
+              <summary className={shared.faqQ}>{item.q}</summary>
+              <p className={shared.faqA}>{item.a}</p>
+            </details>
+          ))}
+        </div>
+      </SiteGrid>
     </SiteSection>
   )
 }

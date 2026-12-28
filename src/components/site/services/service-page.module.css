@@ -43,7 +43,7 @@
 .readingService.readingService { position: relative; flex-direction: column; padding: 1.5rem; border-radius: var(--hb-radius-md) var(--hb-radius-md) var(--hb-radius-sweep) var(--hb-radius-md); background: var(--hb-blue); color: var(--hb-white); }
 .readingArt { width: 9rem; height: 9rem; margin-bottom: auto; object-fit: contain; }
 .readingKind { display: block; margin-top: 1rem; font-size: 0.875rem; font-weight: 600; color: var(--hb-ice); }
-.readingName { margin-top: 0.25rem; font-family: var(--hb-font-display); font-size: 1.375rem; font-weight: 700; line-height: 1.25; letter-spacing: -0.02em; }
+.readingName { margin-top: 0.25rem; font-family: var(--hb-font-display); font-size: 1.375rem; font-weight: 700; line-height: 1.25; letter-spacing: -0.02em; color: var(--hb-white); }
 .readingName a::after { content: ''; position: absolute; inset: 0; }
 .readingName a:hover { text-decoration: underline; text-underline-offset: 6px; }
 @media (min-width: 768px) { .reading { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

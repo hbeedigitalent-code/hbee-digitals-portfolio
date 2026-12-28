@@ -1,17 +1,17 @@
+import Image from 'next/image'
 import Link from 'next/link'
 import type { CSSProperties } from 'react'
 import { cn } from '@/lib/cn'
 import { CONTACT_HREF, GROWTH_REVIEW_HREF } from '@/lib/site/routes'
 import { UTILITY_NAV } from '../navigation'
-import { HbeeModuleGlyph, HbeeModuleStandalone } from '../module/HbeeModule'
+import { HbeeModuleGlyph } from '../module/HbeeModule'
 import { SiteJourney } from '../motion/SiteJourney'
 import { SiteReveal } from '../motion/SiteReveal'
 import { SiteButton, SiteLinkArrow } from '../primitives/SiteButton'
 import { SiteGrid } from '../primitives/SiteContainer'
 import { SiteSection } from '../primitives/SiteSection'
 import { SiteDisplayHeading, SiteEyebrow, SiteLede } from '../primitives/SiteTypography'
-import { CAPABILITY_ENTITIES, CAPABILITY_ORDER, type CapabilitySlug } from '../services/capability-entities'
-import { CAPABILITY_ICONS } from '../capability/capability-icons'
+import { CAPABILITY_ENTITIES, CAPABILITY_ORDER, MODULE_IMAGE } from '../services/capability-entities'
 import { ConnectedSystem } from './ConnectedSystem'
 import {
   CAPABILITIES_INTRO,
@@ -31,19 +31,10 @@ import {
   WORKING_PRINCIPLES,
 } from './how-we-work-content'
 import { ProcessSystem } from './ProcessSystem'
+import { StageModule } from './StageModule'
 import homeStyles from '../home/home.module.css'
 import capabilityStyles from '../capability/capability.module.css'
 import styles from './how-we-work.module.css'
-
-/** Icon per capability (same mapping as the Services capability system). */
-const CAPABILITY_ICON: Record<CapabilitySlug, 'brand' | 'systems' | 'creative' | 'discovery' | 'commerce' | 'retention'> = {
-  'brand-positioning': 'brand',
-  'digital-systems': 'systems',
-  'creative-ugc': 'creative',
-  'discovery-traffic': 'discovery',
-  'commerce-experience': 'commerce',
-  'retention-growth': 'retention',
-}
 
 /* ── 01 — Hero (Cloud). Text visible immediately; the process system plays once. ── */
 
@@ -60,7 +51,7 @@ export function HowWeWorkHero() {
       </div>
       <SiteGrid className={`items-center gap-y-12 pb-[var(--hb-space-section-compact)] pt-[clamp(2.5rem,5vw,4.5rem)] lg:pt-12 ${styles.heroLayout}`}>
         <div data-hero-copy="" className="col-span-4 md:col-span-8 lg:col-span-6">
-          <p className={homeStyles.eyebrow}>
+          <p className={cn(homeStyles.eyebrow, styles.heroEyebrow)}>
             <span aria-hidden="true" className={homeStyles.eyebrowSignal} />
             {HOW_HERO.eyebrow}
           </p>
@@ -125,15 +116,10 @@ export function IsolatedFixes() {
 
 /* ── 03 — The five-stage Growth System (Night): one connected sequence that moves sideways as the page scrolls ── */
 
-/** Panels change side, width and height along the row: the number block sits left, then right. */
-const STAGE_LOOK = [
-  { width: 33, align: 'start', sweep: 'tr' },
-  { width: 29, align: 'end', sweep: 'br' },
-  { width: 36, align: 'center', sweep: 'br' },
-  { width: 29, align: 'start', sweep: 'tr' },
-  { width: 33, align: 'end', sweep: 'bl' },
-] as const
-
+/**
+ * The five stages stand on one line: every module sits on the rail at the same height, and its words start on the same line
+ * below it, so the row reads as one process and not as five separate cards.
+ */
 export function GrowthProcess() {
   return (
     <SiteJourney
@@ -141,10 +127,8 @@ export function GrowthProcess() {
       tone="night"
       titleId="how-process-title"
       as="ol"
-      phone="pin"
       rail
-      skip="the five stages"
-      className={styles.anchor}
+      className={cn(styles.anchor, styles.process)}
       introWidth={27}
       intro={
         <>
@@ -156,22 +140,11 @@ export function GrowthProcess() {
       panels={PROCESS_STAGES.map((stage, i) => ({
         key: stage.id,
         id: stage.id,
-        label: stage.name,
-        width: STAGE_LOOK[i].width,
-        align: STAGE_LOOK[i].align,
+        width: 24,
         content: (
-          <div data-side={i % 2 ? 'right' : 'left'} className={styles.stagePanel}>
-            <div aria-hidden="true" className={styles.stageArt}>
-              <HbeeModuleStandalone
-                width={74}
-                icon={<span className={styles.stageNumber}>{String(i + 1).padStart(2, '0')}</span>}
-                label={stage.name}
-                sweep={STAGE_LOOK[i].sweep}
-                signal={stage.id === 'optimize'}
-                gloss
-              />
-            </div>
-            <div>
+          <div className={styles.stagePanel}>
+            <StageModule number={i + 1} signal={stage.id === 'optimize'} sizes="(min-width: 768px) 272px, 208px" className={styles.stageArt} />
+            <div className={styles.stageWords}>
               <h3 className={styles.stagePanelName}>
                 <span className="sr-only">Stage {i + 1}: </span>
                 {stage.name}
@@ -216,9 +189,7 @@ export function ProcessCapabilities() {
                 {CAPABILITY_ORDER.map((slug) => (
                   <li key={slug}>
                     <Link href={CAPABILITY_ENTITIES[slug].href} className={styles.capTile} aria-label={CAPABILITY_ENTITIES[slug].linkLabel}>
-                      <span aria-hidden="true" className={styles.capTileIcon}>
-                        {CAPABILITY_ICONS[CAPABILITY_ICON[slug]]}
-                      </span>
+                      <Image src={MODULE_IMAGE[CAPABILITY_ENTITIES[slug].module]} alt="" width={128} height={128} sizes="64px" className={styles.capTileArt} />
                       {CAPABILITY_ENTITIES[slug].name}
                     </Link>
                   </li>

@@ -25,7 +25,7 @@ import { getFeaturedWork } from '@/lib/site/home-data'
 export const revalidate = 300
 
 const DESCRIPTION =
-  'Hbee Digitals helps Shopify and e-commerce brands grow through six connected capabilities: brand, website, systems, creative, traffic and retention.'
+  'Hbee Digitals helps Shopify and ecommerce brands grow through six connected capabilities: brand, website, systems, creative, traffic and retention.'
 
 export const metadata: Metadata = pageMetadata({
   title: 'Ecommerce Growth Services for Shopify Brands',

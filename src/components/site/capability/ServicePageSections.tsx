@@ -14,7 +14,7 @@ import { PriceChoices } from '../pricing/PriceChoices'
 import { PackageFacts } from '../pricing/PricingSections'
 import { SiteButton, SiteLinkArrow } from '../primitives/SiteButton'
 import { SiteGrid } from '../primitives/SiteContainer'
-import { SiteActionArrow } from '../primitives/SiteIcons'
+import { ArrowLabel } from '../primitives/SiteIcons'
 import { SiteImage } from '../primitives/SiteImage'
 import { SiteSection } from '../primitives/SiteSection'
 import { SiteDisplayHeading, SiteEyebrow, SiteLede } from '../primitives/SiteTypography'
@@ -26,7 +26,6 @@ import shared from '../growth-support/growth-support.module.css'
 import conversion from '../home/home-conversion.module.css'
 import pricing from '../pricing/pricing.module.css'
 import servicesStyles from '../services/services.module.css'
-import swipe from '../motion/swipe-row.module.css'
 import styles from '../services/service-page.module.css'
 
 /** "See the price" always leads to the matching package. */
@@ -152,12 +151,12 @@ export function ServiceReading({ detail, slug, reading }: { detail: CapabilityDe
   return (
     <SiteSection tone="mist" spacing="compact" aria-labelledby="service-reading-title">
       <SiteDisplayHeading id="service-reading-title" size="h3">Related reading</SiteDisplayHeading>
-      <ul className={cn(styles.reading, swipe.row)}>
+      <ul className={styles.reading}>
         {reading.map((post) => <li key={post.id}><InsightCard item={post} /></li>)}
         <li data-arrow-host="" className={styles.readingService}>
           <Image src={MODULE_IMAGE[related.module]} alt="" width={360} height={360} sizes="160px" className={styles.readingArt} />
           <span className={styles.readingKind}>Related service</span>
-          <h3 className={styles.readingName}><Link href={related.href}>{related.name} <SiteActionArrow /></Link></h3>
+          <h3 className={styles.readingName}><Link href={related.href}><ArrowLabel size={18}>{related.name}</ArrowLabel></Link></h3>
         </li>
       </ul>
       <p className="mt-4 text-[0.9375rem] leading-relaxed text-hb-fg-body">{detail.systemFit.relations[related.slug]}</p>

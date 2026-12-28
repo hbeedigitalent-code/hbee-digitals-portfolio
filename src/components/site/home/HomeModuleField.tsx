@@ -20,7 +20,8 @@ import styles from './home-modules.module.css'
  *
  * Uses the six individual canonical module images (alpha preserved, never stretched or recoloured). Stage is
  * 100 × 92 units; x / y / w are in those units. Reduced motion, no JS: the scene renders CONNECTED (p = 1).
- * Mobile: the existing staggered two-column grid; the same story, told with ≤16px of vertical movement.
+ * Phones: the same ring, made for a narrow screen (PHONE below): taller, larger modules, the glyph and its spokes in the
+ * middle. The ring starts part of a turn away, a little smaller, and turns into place as the visitor scrolls.
  */
 
 interface FieldModule {
@@ -59,6 +60,16 @@ const MODULES: FieldModule[] = [
   { key: 'growth', label: 'Growth', px: [1015, 992], x: 68, y: 54, w: 31, z: 4, drift: { dur: 12.5, delay: -7, amp: 6 }, ring: ringAt(60) },
 ]
 
+/**
+ * Phones. Stage 100 × 130; the modules sit on an oval around the glyph (50, 65), in RING_ORDER from the top. Every start
+ * position is on the same oval, so nothing can leave the screen on the way.
+ */
+const PHONE = { h: 130, cy: 65, rx: 35.5, ry: 47, w: 33, turn: -34, start: 0.86 } as const
+const ovalAt = (deg: number, radius = 1): readonly [number, number] => [
+  50 + PHONE.rx * radius * Math.cos((deg * Math.PI) / 180),
+  PHONE.cy + PHONE.ry * radius * Math.sin((deg * Math.PI) / 180),
+]
+
 const STAGE_H = 92
 const aspect = (m: FieldModule) => m.px[1] / m.px[0]
 /** Scattered centre. */
@@ -79,6 +90,15 @@ const LINKS: ReadonlyArray<readonly [string, string]> = [
 /** Connected links: the six modules close into one ring (brand → experience → technology → growth → discovery → creative). */
 const RING_ORDER = ['brand', 'experience', 'technology', 'growth', 'discovery', 'creative'] as const
 const SPOKE_START = 12.5
+const PHONE_SLOTS = RING_ORDER.map((key, i) => {
+  const deg = -90 + i * 60
+  const [x, y] = ovalAt(deg)
+  const [fromX, fromY] = ovalAt(deg + PHONE.turn, PHONE.start)
+  // The spoke starts outside the glyph.
+  const [sx, sy] = ovalAt(deg, 0.34)
+  return { key, x, y, fromX, fromY, sx, sy }
+})
+const phoneSlot = Object.fromEntries(PHONE_SLOTS.map((slot) => [slot.key, slot]))
 
 function spoke(m: FieldModule) {
   const [x, y] = m.ring
@@ -130,14 +150,27 @@ export function HomeModuleField({ className }: { className?: string }) {
         </g>
       </svg>
 
-      {/* Mobile only: the connected state is a simple drawn rail between the two columns, with the Signal at its end. */}
-      <span aria-hidden="true" data-layer="" style={win(0.45, 0.9)} className={styles.fieldRail} />
-      <span aria-hidden="true" data-layer="" style={win(0.88, 1)} className={styles.fieldRailSignal} />
+      {/* Phones: the oval, its spokes and the Signal, for the taller stage. */}
+      <svg className={styles.linesPhone} viewBox={`0 0 100 ${PHONE.h}`} aria-hidden="true" focusable="false">
+        {PHONE_SLOTS.map((a, i) => {
+          const b = PHONE_SLOTS[(i + 1) % PHONE_SLOTS.length]
+          return (
+            <g key={a.key}>
+              <path data-layer="" style={win(0.45 + i * 0.03, 0.75 + i * 0.03)} className={styles.draw} pathLength={1} d={`M${fixed(a.sx)} ${fixed(a.sy)}L${fixed(a.x)} ${fixed(a.y)}`} />
+              <path data-layer="" style={win(0.55 + i * 0.05, 0.75 + i * 0.05)} className={styles.draw} pathLength={1} d={`M${fixed(a.x)} ${fixed(a.y)}L${fixed(b.x)} ${fixed(b.y)}`} />
+              <circle className={styles.lineNode} data-layer="" cx={fixed((a.x + b.x) / 2)} cy={fixed((a.y + b.y) / 2)} r="1" />
+            </g>
+          )
+        })}
+        <circle data-layer="" style={win(0.88, 1)} className={styles.signal} cx={fixed((phoneSlot.creative.x + phoneSlot.discovery.x) / 2)} cy={fixed((phoneSlot.creative.y + phoneSlot.discovery.y) / 2)} r="1.7" />
+      </svg>
 
       <ul className={styles.fieldList}>
         {MODULES.map((m, i) => {
           const [cx, cy] = centre(m)
           const height = m.w * aspect(m)
+          const phone = phoneSlot[m.key]
+          const phoneHeight = PHONE.w * aspect(m)
           return (
             <li
               key={m.key}
@@ -152,6 +185,11 @@ export function HomeModuleField({ className }: { className?: string }) {
                 '--tx': ((m.ring[0] - cx) / m.w) * 100,
                 '--ty': ((m.ring[1] - cy) / height) * 100,
                 '--sf': RING_W / m.w,
+                // Phones: the finished place, and how far away (in the module's own box) it starts.
+                '--px': phone.x - PHONE.w / 2,
+                '--py': ((phone.y - phoneHeight / 2) / PHONE.h) * 100,
+                '--pfx': ((phone.fromX - phone.x) / PHONE.w) * 100,
+                '--pfy': ((phone.fromY - phone.y) / phoneHeight) * 100,
                 '--s': i * 0.03,
                 '--e': 0.72 + i * 0.03,
               } as CSSProperties}
@@ -162,7 +200,7 @@ export function HomeModuleField({ className }: { className?: string }) {
                   alt={m.label}
                   width={m.px[0]}
                   height={m.px[1]}
-                  sizes="(min-width: 1024px) 24vw, (min-width: 768px) 30vw, 46vw"
+                  sizes="(min-width: 1024px) 24vw, (min-width: 768px) 30vw, 34vw"
                   className={styles.itemImage}
                 />
               </span>

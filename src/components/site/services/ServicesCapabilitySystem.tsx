@@ -35,7 +35,6 @@ export function ServicesCapabilitySystem() {
       id="capabilities"
       tone="white"
       titleId="services-system-title"
-      skip="the six services"
       introWidth={23}
       intro={
         <>
@@ -50,7 +49,6 @@ export function ServicesCapabilitySystem() {
         return {
           key: slug,
           id: slug,
-          label: service.module,
           width,
           align,
           content: (

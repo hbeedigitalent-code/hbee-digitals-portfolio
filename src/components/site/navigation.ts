@@ -85,9 +85,11 @@ export interface NavMenuColumn {
    * stack  name + description, one per row        (Services)
    * grid   names only, two per row                (Work, Insight topics)
    * steps  numbered sequence across the panel     (How We Work)
-   * list   names only, one per row                (About, Latest)
+   * lead   one prominent destination              (Latest insights)
+   * topics capability icon + name, two per row    (Insight topics)
+   * pages  name + description, side by side       (About)
    */
-  layout: 'stack' | 'grid' | 'steps' | 'list'
+  layout: 'stack' | 'grid' | 'steps' | 'lead' | 'topics' | 'pages'
   /** Relative width inside the panel's primary area (default 1). */
   span?: number
   /** grid only: links per row (default 2). */
@@ -198,18 +200,19 @@ export const NAV_MENUS: Record<string, NavMenu> = {
     ],
     overview: { label: 'Explore How We Work', href: '/how-we-work' },
     aside: { emphasis: 'quiet', text: 'We start with the business, not the service.' },
+    split: { primary: 9, aside: 3 },
   },
   '/insights': {
     depth: 'medium',
     columns: [
       {
         title: 'Latest',
-        layout: 'list',
-        links: [{ label: 'Latest insights', href: '/insights' }],
+        layout: 'lead',
+        links: [{ label: 'Latest insights', href: '/insights', description: 'Every article, newest first.' }],
       },
       {
         title: 'By capability',
-        layout: 'grid',
+        layout: 'topics',
         span: 2,
         // Same capability keys the /insights hub filters on (one source: insight-capabilities).
         links: INSIGHT_CAPABILITIES.map((capability) => ({ label: capability.name, href: insightCapabilityHref(capability.slug) })),
@@ -222,11 +225,11 @@ export const NAV_MENUS: Record<string, NavMenu> = {
     columns: [
       {
         title: 'About Hbee',
-        layout: 'list',
+        layout: 'pages',
         links: [
-          { label: 'About Hbee', href: '/about' },
-          { label: 'Our approach', href: '/about#approach' },
-          { label: 'Contact', href: '/contact' },
+          { label: 'About Hbee', href: '/about', description: 'Who we are and the people behind the work.' },
+          { label: 'Our approach', href: '/about#approach', description: 'Diagnose first. Then build.' },
+          { label: 'Contact', href: '/contact', description: 'Send a message or find our details.' },
         ],
       },
     ],
@@ -235,7 +238,6 @@ export const NAV_MENUS: Record<string, NavMenu> = {
       text: 'Digital growth works better when brand, experience, technology, creative and growth systems connect.',
       cta: { label: 'Talk to Our Team', href: '/contact', variant: 'secondary' },
     },
-    split: { primary: 4, aside: 6 },
   },
 }
 

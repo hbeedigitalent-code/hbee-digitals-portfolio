@@ -20,6 +20,8 @@ interface Scene {
   range: SceneRange
   docTop: number
   height: number
+  /** Pinned scenes: height of the sticky pane. Unlike the window it does not change when a phone's address bar hides. */
+  pane: number
   last: number | null
   active: boolean
 }
@@ -41,6 +43,7 @@ function measure(scene: Scene) {
   const rect = scene.el.getBoundingClientRect()
   scene.docTop = rect.top + window.scrollY
   scene.height = rect.height
+  scene.pane = scene.range.anchor === 'pin' ? (scene.el.firstElementChild as HTMLElement | null)?.offsetHeight ?? 0 : 0
 }
 
 function measureViewport() {
@@ -56,7 +59,7 @@ function write(scene: Scene, value: number) {
 function update(scene: Scene, force = false) {
   const value = sceneProgress(
     scene,
-    { scrollY: window.scrollY, viewportHeight, documentHeight },
+    { scrollY: window.scrollY, viewportHeight: scene.pane || viewportHeight, documentHeight },
     scene.range,
   )
   if (force || shouldWriteProgress(scene.last, value, scene.range.anchor === 'pin' ? PIN_EPSILON : undefined)) write(scene, value)
@@ -158,7 +161,7 @@ export function registerScene(el: HTMLElement, range: SceneRange): () => void {
   el.removeAttribute('data-scene-static')
   attach()
   measureViewport()
-  const scene: Scene = { el, range, docTop: 0, height: 0, last: null, active: false }
+  const scene: Scene = { el, range, docTop: 0, height: 0, pane: 0, last: null, active: false }
   measure(scene)
   scenes.set(el, scene)
   update(scene, true)

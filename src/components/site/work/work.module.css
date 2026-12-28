@@ -17,55 +17,31 @@
   .heroVisual > figure { max-width: 520px; }
 }
 
-/* ═══ Hero — Work system ═══════════════════════════════════════════ */
-.systemViewport.systemViewport { aspect-ratio: 100 / 92; }
-@container (max-width: 400px) {
-  .systemViewport.systemViewport { aspect-ratio: 100 / 112; }
+/* ═══ Hero — Work system ═══ The homepage renders and line language; nothing here is drawn in CSS. */
+.system { position: relative; width: 100%; }
+.system::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: -6% -8%;
+  background: radial-gradient(closest-side, rgba(207, 224, 255, 0.9), rgba(234, 242, 255, 0.45) 55%, rgba(234, 242, 255, 0));
+  pointer-events: none;
 }
+.systemStage { position: relative; aspect-ratio: 100 / 90; }
+.systemStage > ul { margin: 0; padding: 0; list-style: none; }
+.systemModule { position: absolute; }
+.systemArt { display: block; width: 100%; height: auto; filter: drop-shadow(0 12px 14px rgba(4, 18, 46, 0.18)); }
+.systemLinks { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.systemLinks path { fill: none; stroke: var(--hb-electric); stroke-opacity: 0.6; stroke-width: 0.35; stroke-linecap: round; }
+.systemLinks circle { fill: var(--hb-electric); }
 
-/* Disciplines: same geometry, lighter material (colour variables only —
-   opacity would flatten the 3D stack); lower face keeps AA label contrast. */
-.disciplineModule.disciplineModule {
-  --hbm-step: 0.15em;
-  --hbm-face-a: #9ab9fb;
-  --hbm-face-b: #6d93f0;
-  --hbm-face-c: #3f6fdd;
-  --hbm-face-d: #3664cf;
-  --hbm-depth-front: #5b80d6;
-  --hbm-depth-back: #3858a8;
-}
-.systemSignal { stroke-dasharray: 1; stroke-dashoffset: 0; }
-
-/* ASSEMBLE → CONNECT → SETTLE, once; gated like every hero (rest state =
-   the untouched composition; reduced motion never animates). */
-@keyframes workFocus {
-  from { transform: translate3d(0, 1.2cqw, calc((var(--z) - 6) * 1cqw)); }
-  to { transform: translate3d(0, 0, calc(var(--z) * 1cqw)); }
-}
-@keyframes workSettle {
-  from { transform: translate3d(calc(var(--ax) * 1cqw), calc(var(--ay) * 1cqw), calc((var(--z) - 3) * 1cqw)); }
-  to { transform: translate3d(0, 0, calc(var(--z) * 1cqw)); }
-}
-@keyframes workFade { from { opacity: 0; } to { opacity: 1; } }
-@keyframes workDraw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
-
-:global([data-surface='site'][data-motion-ready]) .systemMotion .systemCentral { animation: workFocus 560ms var(--hb-ease) 60ms backwards; }
-:global([data-surface='site'][data-motion-ready]) .systemMotion .systemSpine { animation: workFocus 520ms var(--hb-ease) 160ms backwards; }
-:global([data-surface='site'][data-motion-ready]) .systemMotion .systemDiscipline {
-  animation: workSettle 520ms var(--hb-ease) backwards;
-  animation-delay: calc(200ms + (var(--hb-motion-index, 2) - 2) * 50ms);
-}
-:global([data-surface='site'][data-motion-ready]) .systemMotion .systemLinks { animation: workFade 360ms var(--hb-ease) 560ms both; }
-:global([data-surface='site'][data-motion-ready]) .systemMotion .systemSignal { animation: workDraw 380ms var(--hb-ease-in-out) 760ms both; }
-@container (max-width: 400px) {
-  :global([data-surface='site'][data-motion-ready]) .systemMotion .systemDiscipline {
-    animation-duration: 440ms;
-    animation-delay: calc(140ms + (var(--hb-motion-index, 2) - 2) * 35ms);
-  }
-  :global([data-surface='site'][data-motion-ready]) .systemMotion .systemLinks { animation-delay: 420ms; }
-}
+/* Settle once; gated like every hero (rest state = the untouched composition; reduced motion never animates). */
+@keyframes workSettle { from { transform: translate3d(0, 1.25rem, 0) scale(0.97); } }
+@keyframes workFade { from { opacity: 0; } }
+:global([data-surface='site'][data-motion-ready]) .systemModule { animation: workSettle 700ms var(--hb-ease) calc(60ms + var(--hb-motion-index, 0) * 70ms) backwards; }
+:global([data-surface='site'][data-motion-ready]) .systemLinks { animation: workFade 600ms var(--hb-ease) 520ms backwards; }
 @media (prefers-reduced-motion: reduce) {
-  .systemCentral, .systemSpine, .systemDiscipline, .systemLinks, .systemSignal { animation: none !important; }
+  .systemModule, .systemLinks { animation: none !important; }
 }
 
 /* ═══ Collection ═══════════════════════════════════════════════════ */

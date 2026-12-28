@@ -11,7 +11,8 @@ import styles from './home-journeys.module.css'
 /**
  * 07 — Capabilities. The six capabilities in their three groups (Foundation · Activation · Growth), each with its own Hbee
  * module. The first card of a group is wide and opens it; the second is tall and narrow. Surfaces follow the group: outlined,
- * Mist, then Royal Blue for the one stronger brand moment.
+ * Mist, then Royal Blue for the one stronger brand moment. On a desktop screen the two cards of each group pass one another:
+ * the first row moves left while the second moves right.
  */
 const SURFACE = [surface.base, surface.soft, surface.blue] as const
 
@@ -21,7 +22,8 @@ export function HomeCapabilities() {
     <SiteJourney
       tone="white"
       titleId="home-capabilities-title"
-      skip="the six capabilities"
+      rows={2}
+      introWidth={21}
       intro={
         <>
           <SiteEyebrow>Capabilities</SiteEyebrow>
@@ -32,7 +34,6 @@ export function HomeCapabilities() {
       }
       panels={cards.map(({ group, g, cap, lead }) => ({
         key: cap.slug,
-        label: CAPABILITY_ENTITIES[cap.slug as CapabilitySlug].module,
         width: lead ? 30 : 21,
         align: lead ? 'center' : g % 2 ? 'start' : 'end',
         content: (

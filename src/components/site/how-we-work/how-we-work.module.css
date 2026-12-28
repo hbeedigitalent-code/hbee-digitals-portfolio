@@ -16,127 +16,56 @@
   .heroVisual > figure { max-width: 520px; }
 }
 
-/* ═══ Hero — process system (S3.1) ═══
-   Three deliberate compositions, chosen by viewport (tablet) and container (phone):
-   desktop 100 × 92 · tablet (640–1023px) 100 × 70 · phone (container ≤ 400px) 100 × 140. */
-.systemViewport.systemViewport { aspect-ratio: 100 / 92; }
-@media (min-width: 640px) and (max-width: 1023px) {
-  .systemViewport.systemViewport { aspect-ratio: 100 / 70; }
-  .stageSlot.stageSlot { --x: var(--tx); --y: var(--ty); --w-num: var(--tw); --hit: var(--hit-t); }
-}
-@container (max-width: 400px) {
-  .systemViewport.systemViewport { aspect-ratio: 100 / 140; }
-  .stageSlot.stageSlot { --hit: var(--hit-m); }
-}
-.stageSlot { --hit: var(--hit-d); }
+/* The line above the headline takes two rows on a phone: the Signal stays beside it. */
+.heroEyebrow.heroEyebrow { flex-wrap: nowrap; align-items: baseline; line-height: 1.5; }
+.heroEyebrow > span { flex: none; }
 
-/* Material: a deeper contact shadow than the default module, on top of the shared gloss/glass/Signal Insert. */
-.stageModule { --hbm-contact-y: 2.4em; --hbm-contact-blur: 3.2em; --hbm-contact-a: 0.5; }
-.stageNumber {
-  display: block;
-  font-family: var(--hb-font-display);
-  font-size: 1.15em;
-  font-weight: 700;
-  line-height: 1;
-  letter-spacing: -0.02em;
-}
+/* ═══ Stage module: the 3D brand render with live words on its face ═══ */
+.module { position: relative; display: block; container-type: inline-size; }
+.moduleArt { display: block; width: 100%; height: auto; aspect-ratio: 512 / 500; object-fit: contain; filter: drop-shadow(0 14px 16px rgba(4, 18, 46, 0.24)); }
+.moduleNumber, .moduleName { position: absolute; left: 37.5%; font-family: var(--hb-font-display); font-weight: 700; line-height: 1; color: #ffffff; }
+.moduleNumber { top: 24%; font-size: 17cqw; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+.moduleNumber[data-alone] { top: 50%; left: 61%; font-size: 30cqw; transform: translate(-50%, -50%); }
+/* Clear of the orange insert. */
+.moduleNumber[data-signal] { top: 59%; }
+.moduleName { top: 64%; font-size: 11.2cqw; letter-spacing: -0.02em; white-space: nowrap; }
 
-/* Route layers sit on the stage floor, below the modules. Only the set for the current composition is shown. */
-.route {
-  position: absolute;
-  inset: 0;
-  display: none;
-  width: 100%;
-  height: 100%;
-  overflow: visible;
-  transform: translateZ(-3cqw);
-}
-.routeDesktop { display: block; }
-@media (min-width: 640px) and (max-width: 1023px) {
-  .routeDesktop { display: none; }
-  .routeTablet { display: block; }
-}
-@container (max-width: 400px) {
-  .routeDesktop, .routeTablet { display: none; }
+/* ═══ Hero — process system ═══
+   Two compositions of the same five modules: wide 100 × 80 and, when the figure is phone-sized, 100 × 142. */
+.system3d { margin: 0; container-type: inline-size; }
+.systemStage { position: relative; aspect-ratio: 100 / 80; }
+.systemStage ol { list-style: none; }
+.stageSlot { --hit: var(--hit-d); position: absolute; top: var(--dy); left: var(--dx); width: var(--dw); }
+.route { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.routePhone { display: none; }
+@container (max-width: 440px) {
+  .systemStage { aspect-ratio: 100 / 142; }
+  .stageSlot { --hit: var(--hit-m); top: var(--my); left: var(--mx); width: var(--mw); }
+  .routeWide { display: none; }
   .routePhone { display: block; }
 }
-.routeBase {
-  stroke: var(--hb-electric);
-  stroke-opacity: 0.5;
-  stroke-width: 0.5;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-.routeReturn {
-  stroke: var(--hb-electric);
-  stroke-opacity: 0.4;
-  stroke-width: 0.4;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  stroke-dasharray: 0.014 0.022;
-}
-.routeNode {
-  fill: var(--hb-white);
-  stroke: var(--hb-electric);
-  stroke-width: 0.45;
-}
-.returnNode {
-  fill: none;
-  stroke: var(--hb-electric);
-  stroke-opacity: 0.6;
-  stroke-width: 0.4;
-}
-/* The orange signal: a short segment that travels 01 → 05 once and rests at Optimize. Rest state = the segment at the end. */
-.routeSignal {
-  stroke: var(--hb-signal);
-  stroke-width: 1;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  stroke-dasharray: 0.06 1;
-  stroke-dashoffset: -0.94;
-}
-/* One faint pulse back toward Assess (learning feeds the next assessment). Hidden at rest. */
-.returnPulse {
-  stroke: #ffb48f;
-  stroke-width: 0.8;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  stroke-dasharray: 0.08 1;
-  stroke-dashoffset: 0.08;
-  opacity: 0;
-}
+.routeBase, .routeReturn, .routeSignal { stroke-linecap: round; stroke-linejoin: round; }
+.routeBase { stroke: var(--hb-electric); stroke-opacity: 0.6; stroke-width: 0.6; }
+.routeReturn { stroke: var(--hb-electric); stroke-opacity: 0.5; stroke-width: 0.45; stroke-dasharray: 0.008 0.012; }
+.routeNode { fill: var(--hb-white); stroke: var(--hb-electric); stroke-width: 0.45; }
+/* The orange Signal: a short segment that travels 01 → 05 once. Rest state = the segment at the end, behind Optimize. */
+.routeSignal { stroke: var(--hb-signal); stroke-width: 1.1; stroke-dasharray: 0.06 1; stroke-dashoffset: -0.94; }
 
-@keyframes procAssemble {
-  from { transform: translate3d(-1.5cqw, 1.5cqw, calc((var(--z) - 4) * 1cqw)); }
-  to { transform: translate3d(0, 0, calc(var(--z) * 1cqw)); }
-}
-/* A very small response as the signal arrives: the stage lifts toward the viewer and settles. */
-@keyframes procHit {
-  0%, 100% { transform: translate3d(0, 0, calc(var(--z) * 1cqw)); }
-  42% { transform: translate3d(0, -0.5cqw, calc((var(--z) + 1.6) * 1cqw)); }
-}
+@keyframes procAssemble { from { transform: translate3d(0, 1.25rem, 0); } to { transform: none; } }
+@keyframes procHit { 0%, 100% { transform: none; } 42% { transform: translate3d(0, -4%, 0); } }
 @keyframes procFade { from { opacity: 0; } to { opacity: 1; } }
 @keyframes procTravel { from { stroke-dashoffset: 0.06; } to { stroke-dashoffset: -0.94; } }
-@keyframes procReturn {
-  0% { stroke-dashoffset: 0.08; opacity: 0; }
-  12% { opacity: 0.85; }
-  88% { opacity: 0.85; }
-  100% { stroke-dashoffset: -1; opacity: 0; }
-}
-:global([data-surface='site'][data-motion-ready]) .systemMotion .stageSlot {
+:global([data-surface='site'][data-motion-ready]) .system3d .stageSlot {
   animation-name: procAssemble, procHit;
   animation-duration: 520ms, 720ms;
   animation-timing-function: var(--hb-ease), var(--hb-ease-in-out);
   animation-delay: calc(80ms + var(--hb-motion-index, 0) * 70ms), var(--hit);
   animation-fill-mode: backwards, none;
 }
-/* fill BOTH for SVG in the 3D stage (end values = base values). */
-:global([data-surface='site'][data-motion-ready]) .systemMotion .route { animation: procFade 380ms var(--hb-ease) 520ms both; }
-:global([data-surface='site'][data-motion-ready]) .systemMotion .routeSignal { animation: procTravel var(--signal-ms) var(--hb-ease-in-out) var(--signal-start) both; }
-:global([data-surface='site'][data-motion-ready]) .systemMotion .returnPulse { animation: procReturn 1500ms var(--hb-ease-in-out) var(--return-start) 1 both; }
+:global([data-surface='site'][data-motion-ready]) .system3d .route { animation: procFade 380ms var(--hb-ease) 520ms both; }
+:global([data-surface='site'][data-motion-ready]) .system3d .routeSignal { animation: procTravel var(--signal-ms) var(--hb-ease-in-out) var(--signal-start) both; }
 @media (prefers-reduced-motion: reduce) {
-  .stageSlot, .route, .routeSignal, .returnPulse { animation: none !important; }
-  .returnPulse { display: none; }
+  .stageSlot, .route, .routeSignal { animation: none !important; }
 }
 
 /* ═══ Why isolated fixes fail — connected system ═══ */
@@ -192,27 +121,23 @@
 .systemName { max-width: 9rem; font-family: var(--hb-font-display); font-size: 0.9375rem; font-weight: 600; line-height: 1.25; color: var(--hb-fg); }
 .systemNote { margin-top: 1.5rem; font-size: 0.9375rem; color: var(--hb-fg-body); text-align: center; }
 
-/* ═══ Five-stage sequence (Night) ═══ The row itself is motion/site-journey.module.css. */
-.stagePanel {
-  position: relative;
-  display: grid;
-  height: 100%;
-  align-content: start;
-  gap: 1.25rem 1.75rem;
-  padding: 1.5rem;
-  border: 1px solid var(--hb-border);
-  border-radius: var(--hb-radius-md) var(--hb-radius-md) var(--hb-radius-sweep) var(--hb-radius-md);
-  background: linear-gradient(150deg, #0d2340, var(--hb-surface) 60%);
+/* ═══ Five-stage sequence (Night) ═══ The row itself is motion/site-journey.module.css.
+   --panel is the shared height of the five panels, so the rail can run exactly through the middle of every module. */
+.process { --module: clamp(11rem, 30vh, 17rem); --panel: calc(var(--module) + 14rem); --rail-lead: 2.75rem; --rail-at: calc(50% - var(--panel) / 2 + var(--module) / 2); }
+.stagePanel { display: flex; flex-direction: column; gap: 1.5rem; }
+.stageArt { width: var(--module); flex: none; }
+.stageArt > :first-child { filter: drop-shadow(0 18px 22px rgba(0, 0, 0, 0.45)); }
+.stageWords { max-width: 24rem; }
+.stagePanelName { font-family: var(--hb-font-display); font-size: clamp(1.75rem, 1.4rem + 1vw, 2.25rem); font-weight: 700; line-height: 1.1; letter-spacing: -0.03em; color: var(--hb-fg); }
+.stagePanelText { margin-top: 0.625rem; line-height: 1.55; color: var(--hb-fg-body); }
+.stagePanelNext { margin-top: 0.875rem; font-size: 0.875rem; font-weight: 600; color: var(--hb-link); }
+@media (min-width: 768px) and (min-height: 580px) and (prefers-reduced-motion: no-preference) {
+  .stagePanel { min-height: var(--panel); }
 }
-.stageArt { width: 9.5rem; }
-.stagePanelName { font-family: var(--hb-font-display); font-size: clamp(1.75rem, 1.4rem + 1vw, 2.375rem); font-weight: 700; line-height: 1.1; letter-spacing: -0.03em; color: var(--hb-fg); }
-.stagePanelText { margin-top: 0.75rem; line-height: 1.6; color: var(--hb-fg-body); }
-.stagePanelNext { margin-top: 1rem; padding-top: 0.875rem; border-top: 1px solid var(--hb-border); font-size: 0.875rem; font-weight: 600; color: var(--hb-link); }
-@media (min-width: 768px) and (prefers-reduced-motion: no-preference) {
-  .stagePanel { grid-template-columns: 11rem minmax(0, 1fr); align-items: center; padding: 2rem; }
-  .stagePanel[data-side='right'] { grid-template-columns: minmax(0, 1fr) 9.5rem; }
-  .stagePanel[data-side='right'] .stageArt { order: 1; }
-  .stageArt { width: 100%; }
+@media (max-width: 767px) {
+  .process { --module: clamp(8.5rem, 24vh, 13rem); --panel: calc(var(--module) + 15.5rem); }
+  .stagePanel { gap: 1.125rem; }
+  @media (orientation: portrait) and (prefers-reduced-motion: no-preference) { .stagePanel { min-height: var(--panel); } }
 }
 
 /* ═══ Capabilities enter where needed ═══ */
@@ -230,22 +155,23 @@
 @media (min-width: 480px) { .capTiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .capTile {
   display: flex;
-  min-height: 3.5rem;
+  min-height: 4.5rem;
   align-items: center;
   gap: 0.75rem;
-  padding: 0.625rem 0.875rem;
-  border-radius: 10px 10px 18px 10px;
-  background: linear-gradient(160deg, #3b82ff, var(--hb-blue) 58%, var(--hb-deep-blue));
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 3px 0 #052a75, 0 12px 20px -12px rgba(29, 110, 255, 0.7);
+  padding: 0.5rem 1rem 0.5rem 0.5rem;
+  border: 1px solid var(--hb-border);
+  border-radius: 10px 10px 22px 10px;
+  background: var(--hb-white);
+  box-shadow: 0 10px 22px -16px rgba(7, 51, 143, 0.45);
   font-family: var(--hb-font-display);
   font-size: 0.9375rem;
   font-weight: 600;
-  line-height: 1.2;
-  color: #ffffff;
-  transition: transform var(--hb-dur-fast) var(--hb-ease);
+  line-height: 1.25;
+  color: var(--hb-fg);
+  transition: transform var(--hb-dur-fast) var(--hb-ease), border-color var(--hb-dur-fast) var(--hb-ease);
 }
-.capTile:hover { transform: translateY(-2px); }
-.capTileIcon { display: block; width: 1.25rem; height: 1.25rem; flex: none; }
+.capTile:hover { transform: translateY(-2px); border-color: var(--hb-structure-soft); }
+.capTileArt { width: 4rem; height: 4rem; flex: none; object-fit: contain; }
 .rail {
   margin-top: 1.75rem;
   padding: 1.25rem 1.25rem 1rem;
@@ -393,50 +319,6 @@
 
 @media (prefers-reduced-motion: reduce) {
   .flowSignal, .capTile { transition: none; }
-}
-
-/* ═══ Phase 13.1 — MOBILE ONLY: lighter process system ═══════════════
-   Hero (phone container ≤ 400px): two-column zig-zag with no overlap (slot
-   values in ProcessSystem.tsx), shallower extrusion and gentler tilt, so
-   every stage face and label is clear. Desktop/tablet never match. */
-.processStage,
-.stageModule { /* hooks */ }
-@container (max-width: 400px) {
-  .processStage.processStage { transform: rotateX(8deg) rotateY(10deg) rotateZ(-1deg); }
-  .stageModule.stageModule { --hbm-step: 0.09em; }
-}
-
-/* Process section (< 640px): small stage node → clear title → readable
-   explanation on one continuous rail; restrained depth; one orange segment
-   on the rail into Optimize. Tablet (640–1023) and desktop unchanged. */
-@media (max-width: 639px) {
-  .flow { --node: 2.5rem; }
-  .flowList { gap: 1.75rem; }
-  .flowStage { gap: 1rem; }
-  .flowNode {
-    border-width: 1px;
-    border-radius: 9px 9px 14px 9px;
-    font-size: 0.875rem;
-    box-shadow: 0 0 0.9rem -0.35rem rgba(29, 110, 255, 0.6);
-  }
-  .flowStage h3 { font-size: 1.125rem; }
-  .flowStage:not(:last-child)::before {
-    bottom: -1.75rem;
-    width: 1.5px;
-    left: calc(var(--node) / 2 - 0.75px);
-    background: rgba(29, 110, 255, 0.4);
-  }
-  .flowStage:nth-last-child(2)::after {
-    content: '';
-    position: absolute;
-    left: calc(var(--node) / 2 - 2px);
-    bottom: -1.25rem;
-    width: 4px;
-    height: 0.75rem;
-    border-radius: 999px;
-    background: var(--hb-orange);
-    box-shadow: 0 0 10px rgba(252, 93, 28, 0.55);
-  }
 }
 
 /* ═══ Questions merchants ask ═══ */

@@ -8,8 +8,9 @@
  *   admin loaders, no writes. These are the same tables (and the same storage
  *   rule) the live /about page already reads.
  * - Nothing is inferred. A person is rendered only with what the CMS holds:
- *   name, the role the editor entered (`position`), their portrait, their
- *   bio, and a LinkedIn URL. No "Founder" label is ever added — the first
+ *   name, the role the editor entered (`position`), their portrait and a
+ *   LinkedIn URL. The longer description (`bio`) stays in Admin and is not
+ *   read here. No "Founder" label is ever added — the first
  *   person in the editor's display order receives the larger profile, with
  *   their own entered role. `about_stats` is deliberately NOT read: counters
  *   are not rendered until the owner verifies them.
@@ -20,7 +21,7 @@
  */
 
 import { supabase } from '@/lib/supabase'
-import { imageUrl, text, truncate, type Row } from './home-data'
+import { imageUrl, text, type Row } from './home-data'
 
 if (typeof window !== 'undefined') {
   throw new Error('src/lib/site/about-data.ts is server-only')
@@ -31,7 +32,6 @@ export interface TeamMember {
   name: string
   /** The role exactly as the editor entered it (`position`). */
   role?: string
-  bio?: string
   portrait?: { src: string; alt: string }
   linkedin?: string
 }
@@ -61,13 +61,19 @@ function portraitOf(row: Row) {
   return storageUrl(row.image_url, 'team') ?? storageUrl(row.photo_url, 'team') ?? storageUrl(row.avatar_url, 'team')
 }
 
-/** LinkedIn only, https only — never a guessed or constructed profile. */
+/**
+ * LinkedIn only, always opened over https. Editors often paste the address without https:// or with http://, so both are
+ * accepted. Anything that is not a linkedin.com address shows no icon; a profile is never guessed.
+ */
 function linkedinOf(value: unknown): string | undefined {
   const v = text(value)
-  if (!v || !/^https:\/\/[^\s]+$/i.test(v)) return undefined
+  if (!v || /\s/.test(v)) return undefined
   try {
-    const host = new URL(v).hostname.toLowerCase()
-    return host === 'linkedin.com' || host.endsWith('.linkedin.com') ? v : undefined
+    const url = new URL(/^[a-z][a-z\d+.-]*:/i.test(v) ? v : `https://${v.replace(/^\/+/, '')}`)
+    const host = url.hostname.toLowerCase()
+    if (!/^https?:$/.test(url.protocol) || !(host === 'linkedin.com' || host.endsWith('.linkedin.com')) || url.pathname === '/') return undefined
+    url.protocol = 'https:'
+    return url.href
   } catch {
     return undefined
   }
@@ -81,7 +87,6 @@ export function toTeamMember(row: Row, index: number): TeamMember | null {
     id: text(row.id) ?? `member-${index}`,
     name,
     role: text(row.position) ?? text(row.role),
-    bio: truncate(text(row.bio), 320),
     portrait: src ? { src, alt: `Portrait of ${name}` } : undefined,
     linkedin: linkedinOf(row.social_linkedin),
   }
@@ -97,7 +102,7 @@ export function buildAboutData(teamRows: Row[] | null | undefined, aboutRow?: Ro
   return { team, purposeImage: aboutRow ? storageUrl(aboutRow.about_image) : undefined }
 }
 
-const TEAM_FIELDS = 'id, name, position, bio, image_url, social_linkedin, display_order, is_active'
+const TEAM_FIELDS = 'id, name, position, image_url, social_linkedin, display_order, is_active'
 
 export async function getAboutData(): Promise<AboutData> {
   try {

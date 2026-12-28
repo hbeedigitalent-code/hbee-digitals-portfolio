@@ -1,0 +1,81 @@
+/* The About reach map. The rules below describe the FINISHED map; the sequence is added only behind the pre-paint gate, and
+   only transform, opacity and dash offset ever change. */
+.stage { margin-top: clamp(1.75rem, 1rem + 2vw, 2.75rem); }
+
+.trail { display: flex; flex-wrap: wrap; gap: 0.5rem 1.75rem; list-style: none; font-size: 0.9375rem; font-weight: 600; color: var(--hb-fg); }
+.trail li { position: relative; }
+.trail li + li::before { content: ''; position: absolute; top: 50%; left: -1.3125rem; width: 0.875rem; height: 1.5px; background: var(--hb-electric); }
+.trail li:last-child { padding-inline: 0.625rem; margin-left: 0.125rem; border-radius: 3px 999px 999px 3px; background: var(--hb-orange); color: var(--hb-night); }
+
+/* The frame clips the zoom. On a phone the map is wider than the frame, trimmed evenly to the regions it names. */
+.frame { position: relative; margin-top: 1.25rem; overflow: hidden; border: 1px solid var(--hb-border); border-radius: 20px 20px var(--hb-radius-sweep) 20px; background: radial-gradient(70% 90% at 52% 50%, #0b2a5c, #081b3d 70%); }
+.world { position: relative; aspect-ratio: 1000 / 421; }
+.zoom { position: absolute; inset: 0; transform-origin: 52.07% 50.59%; }
+.layer { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+.africa { fill: #1d56a8; }
+.westAfrica { fill: #1d6eff; }
+.nigeria { fill: #cfe0ff; }
+
+.line { fill: none; stroke: #7fb0ff; stroke-width: 1.6; stroke-linecap: round; stroke-dasharray: 1; }
+.traveller { fill: none; stroke: #ffffff; stroke-width: 2.6; stroke-linecap: round; stroke-dasharray: 0.03 1.2; opacity: 0; }
+
+.region, .home { position: absolute; width: 0; height: 0; }
+.dot, .homeDot { position: absolute; top: 0; left: 0; border-radius: 50%; transform: translate(-50%, -50%); }
+.dot { width: 0.6875rem; height: 0.6875rem; border: 2px solid #ffffff; background: var(--hb-electric); box-shadow: 0 0 0 5px rgba(29, 110, 255, 0.3), 0 0 22px 6px rgba(29, 110, 255, 0.65); }
+.homeDot { width: 0.9375rem; height: 0.9375rem; border: 3px solid #ffffff; background: var(--hb-orange); box-shadow: 0 0 0 6px rgba(252, 93, 28, 0.28), 0 0 26px 8px rgba(252, 93, 28, 0.55); }
+.homeDot::after { content: ''; position: absolute; inset: -3px; border: 1.5px solid var(--hb-orange); border-radius: 50%; opacity: 0; }
+.name, .homeName { position: absolute; left: 0; padding: 0.1875rem 0.5rem; border-radius: 6px; background: rgba(6, 18, 42, 0.78); font-size: 0.8125rem; font-weight: 600; line-height: 1.3; color: #ffffff; white-space: nowrap; transform: translateX(-50%); }
+.region:not([data-label='below']) .name { bottom: 0.875rem; }
+.region[data-label='below'] .name { top: 0.875rem; transform: translateX(-20%); }
+.homeName { top: 1rem; left: 0; transform: translateX(-60%); }
+.homeName strong { color: #ffffff; font-weight: 700; }
+
+.facts { display: grid; gap: 1.25rem 2.5rem; margin-top: 1.5rem; }
+.facts dt { font-size: 0.875rem; font-weight: 600; color: var(--hb-fg-body); }
+.facts dd { margin-top: 0.25rem; font-family: var(--hb-font-display); font-size: 1.125rem; font-weight: 600; line-height: 1.35; color: var(--hb-fg); }
+.note { margin-top: 1.25rem; font-size: 0.9375rem; line-height: 1.55; color: var(--hb-fg-body); }
+@media (min-width: 768px) { .facts { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); } }
+
+@media (max-width: 767px) {
+  .world { width: 145%; margin: 1.5rem 0 1.5rem -24.3%; }
+  .region[data-label='start'] .name { transform: translateX(-28%); }
+  .line { stroke-width: 2.6; }
+  .traveller { stroke-width: 4; }
+  .dot { width: 0.5625rem; height: 0.5625rem; box-shadow: 0 0 0 3px rgba(29, 110, 255, 0.3), 0 0 14px 4px rgba(29, 110, 255, 0.65); }
+  .homeDot { width: 0.75rem; height: 0.75rem; border-width: 2px; box-shadow: 0 0 0 4px rgba(252, 93, 28, 0.28), 0 0 16px 5px rgba(252, 93, 28, 0.55); }
+  .name, .homeName { padding: 0.125rem 0.375rem; font-size: 0.75rem; }
+  .homeName { top: 0.75rem; }
+}
+
+/* ── The sequence: Africa, West Africa, Nigeria, Abuja, then outward. Once. ── */
+@keyframes reachZoom {
+  0%, 18% { transform: scale(1.62); animation-timing-function: cubic-bezier(0.45, 0, 0.2, 1); }
+  42%, 62% { transform: scale(4); animation-timing-function: cubic-bezier(0.5, 0, 0.15, 1); }
+  100% { transform: scale(1); }
+}
+@keyframes reachFade { from { opacity: 0; } }
+@keyframes reachStep { from { opacity: 0.35; } }
+@keyframes reachDraw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes reachDot { from { opacity: 0; transform: translate(-50%, -50%) scale(0.2); } }
+@keyframes reachTravel { 0% { stroke-dashoffset: 0; opacity: 0; } 8%, 45% { opacity: 0.95; } 55%, 100% { stroke-dashoffset: -1; opacity: 0; } }
+@keyframes reachPulse { 0% { opacity: 0.8; transform: scale(1); } 70%, 100% { opacity: 0; transform: scale(3.2); } }
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Waiting: the first frame, until the map is on screen. */
+  :global([data-surface='site'][data-motion-ready]) .stage:not([data-play]) .zoom { transform: scale(1.62); }
+  :global([data-surface='site'][data-motion-ready]) .stage:not([data-play]) :is(.africa, .westAfrica, .nigeria, .line, .region, .home) { opacity: 0; }
+
+  :global([data-surface='site'][data-motion-ready]) .stage[data-play] .zoom { animation: reachZoom 5s both; }
+  :global([data-surface='site'][data-motion-ready]) .stage[data-play] .africa { animation: reachFade 600ms ease-out 150ms backwards; }
+  :global([data-surface='site'][data-motion-ready]) .stage[data-play] .westAfrica { animation: reachFade 600ms ease-out 1100ms backwards; }
+  :global([data-surface='site'][data-motion-ready]) .stage[data-play] .nigeria { animation: reachFade 600ms ease-out 1900ms backwards; }
+  :global([data-surface='site'][data-motion-ready]) .stage[data-play] .home { animation: reachFade 500ms ease-out 2600ms backwards; }
+  :global([data-surface='site'][data-motion-ready]) .stage[data-play] .trail li { animation: reachStep 500ms ease-out calc(200ms + var(--i) * 820ms) backwards; }
+  :global([data-surface='site'][data-motion-ready]) .stage[data-play] .line { animation: reachDraw 1000ms cubic-bezier(0.4, 0, 0.2, 1) calc(4500ms + var(--i) * 320ms) backwards; }
+  :global([data-surface='site'][data-motion-ready]) .stage[data-play] .dot { animation: reachDot 500ms var(--hb-ease) calc(5300ms + var(--i) * 320ms) backwards; }
+  :global([data-surface='site'][data-motion-ready]) .stage[data-play] .name { animation: reachFade 400ms ease-out calc(5450ms + var(--i) * 320ms) backwards; }
+  /* After that, one quiet signal at a time leaves Abuja; it rests while the map is off screen. */
+  :global([data-surface='site'][data-motion-ready]) .stage[data-play] .traveller { animation: reachTravel 8s ease-in-out calc(7200ms + var(--i) * 2000ms) infinite backwards; }
+  :global([data-surface='site'][data-motion-ready]) .stage[data-play] .homeDot::after { animation: reachPulse 4s ease-out 3200ms infinite; }
+  .stage[data-rest] .traveller, .stage[data-rest] .homeDot::after { animation-play-state: paused !important; }
+}

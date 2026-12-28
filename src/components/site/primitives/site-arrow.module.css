@@ -1,6 +1,7 @@
 /* SiteActionArrow. One approved SVG that turns: arrow-right.svg rotated -45deg is arrow-diagonal.svg. Only transform changes, so the
    button never resizes and its label never moves. */
-.arrow { display: block; flex: none; line-height: 0; }
+/* The drawing has empty space on both sides; the small negative margin takes it back, so the arrow sits at the gap it was given. */
+.arrow { display: inline-block; flex: none; margin-inline: -0.125rem; line-height: 0; vertical-align: -0.125em; }
 .forward { transition: transform var(--hb-dur-base) var(--hb-ease); }
 
 :is(a, button):is(:hover, :focus-visible, :active) .forward,

@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import type { ButtonHTMLAttributes, ReactNode } from 'react'
-import { SiteActionArrow, type ActionPurpose } from './SiteIcons'
+import { ArrowLabel, SiteActionArrow, type ActionPurpose } from './SiteIcons'
 import { cn } from '@/lib/cn'
 
 /**
@@ -107,12 +107,11 @@ export function SiteLinkArrow({ href, className, children }: { href: string; cla
     <Link
       href={href}
       className={cn(
-        'inline-flex items-center gap-1.5 font-semibold text-hb-link underline-offset-[6px] hover:underline',
+        'inline-flex items-center font-semibold text-hb-link underline-offset-[6px] hover:underline',
         className,
       )}
     >
-      <span>{children}</span>
-      <SiteActionArrow purpose={defaultPurpose({ href })} />
+      <ArrowLabel purpose={defaultPurpose({ href })}>{children}</ArrowLabel>
     </Link>
   )
 }

@@ -1,23 +1,26 @@
 import type { CSSProperties, ReactNode } from 'react'
-import { BarChart3, Boxes, TrendingUp, Users } from 'lucide-react'
+import Image from 'next/image'
+import { BarChart3, Boxes, Users } from 'lucide-react'
 import { cn } from '@/lib/cn'
-import { HbeeModule, HbeeModuleGlyph, type ModuleSweep } from '../module/HbeeModule'
+import { HbeeModuleGlyph } from '../module/HbeeModule'
+import { HbeeRender } from '../module/HbeeRender'
 import { SiteImage } from '../primitives/SiteImage'
+import { MODULE_IMAGE } from '../services/capability-entities'
 import { ABOUT_HERO, HERO_MODULES, type ModuleConcept } from './about-content'
 import styles from './about.module.css'
 
-const ICON = { strokeWidth: 1.75, width: '100%', height: '100%', 'aria-hidden': true, focusable: false } as const
+const ICON = { 'aria-hidden': true, focusable: false } as const
 
 /* ═════════════════════════════════════════════════════════════════
    HERO — PEOPLE SYSTEM
    People are the primary focus: three layered photo frames carry REAL team
    portraits from the CMS (never stock or generated faces). A frame without
    a real photo shows a restrained branded plane instead — it never pretends
-   to be a person. Four small dimensional modules and thin paths add the
-   Hbee system language around them.
+   to be a person. Four 3D brand modules (the homepage renders) and thin
+   paths add the Hbee system language around them.
 
    Coordinates: desktop stage 100 × 84, phones (container ≤ 400px) 100 × 100.
-   Modules are 0.86 × their width tall, so path endpoints meet module edges.
+   A module is about as tall as it is wide; path endpoints meet module edges.
    Motion (CSS, gated on data-motion-ready, plays once on load):
    REVEAL main photo → SHIFT supporting frames → ASSEMBLE modules →
    CONNECT paths → one orange SIGNAL → SETTLE. Reduced motion: final state.
@@ -42,23 +45,24 @@ const FRAMES: Placed[] = [
   { d: { x: 58, y: 36, w: 20, h: 24 }, m: { x: 52, y: 42, w: 22, h: 26 } },
 ]
 
-const MODULE_SLOTS: Record<ModuleConcept, Placed & { sweep: ModuleSweep; glass?: boolean }> = {
-  people: { d: { x: 2, y: 46, w: 22 }, m: { x: 1, y: 56, w: 27 }, sweep: 'br', glass: true },
-  strategy: { d: { x: 50, y: 1, w: 16 }, m: { x: 38, y: 0, w: 22 }, sweep: 'tr' },
-  systems: { d: { x: 81, y: 34, w: 16 }, m: { x: 75, y: 38, w: 23 }, sweep: 'br' },
-  impact: { d: { x: 44, y: 63, w: 15 }, m: { x: 44, y: 76, w: 21 }, sweep: 'tr' },
+const MODULE_SLOTS: Record<ModuleConcept, Placed> = {
+  people: { d: { x: 0, y: 44, w: 24 }, m: { x: 0, y: 55, w: 31 } },
+  strategy: { d: { x: 48, y: -1, w: 20 }, m: { x: 35, y: -2, w: 26 } },
+  systems: { d: { x: 79, y: 32, w: 20 }, m: { x: 73, y: 36, w: 27 } },
+  impact: { d: { x: 43, y: 62, w: 20 }, m: { x: 42, y: 73, w: 26 } },
 }
 
-const MODULE_ICONS: Record<ModuleConcept, ReactNode> = {
+/** Growth is one of the six original modules, so it is its own render; the other three carry their name on the same render. */
+const MODULE_ICONS: Record<Exclude<ModuleConcept, 'impact'>, ReactNode> = {
   people: <Users {...ICON} />,
   strategy: <BarChart3 {...ICON} />,
   systems: <Boxes {...ICON} />,
-  impact: <TrendingUp {...ICON} />,
 }
+const MODULE_SIZES = '(min-width: 1024px) 160px, 28vw'
 
 /* Paths run through the gaps (people → impact, impact → systems, strategy → frame, frame → systems). */
-const PATHS = { d: ['M24 58H34V69.5H44', 'M66 8H70', 'M92 20H94V34'], m: ['M28 70H36V85H44', 'M60 9H62', 'M92 20H95V38'] }
-const SIGNAL = { d: 'M59 69.5H89V47.8', m: 'M65 85H86V57.8' }
+const PATHS = { d: ['M23 57H33V72H44', 'M67 8H70', 'M92 20H94V33'], m: ['M29 71H36V86H43', 'M60 9H62', 'M92 20H95V38'] }
+const SIGNAL = { d: 'M61 72H89V50', m: 'M66 86H86V61' }
 
 function placeStyle({ d, m }: Placed, i: number) {
   return {
@@ -124,9 +128,11 @@ export function AboutPeopleSystem({ photos, className }: { photos: HeroPhoto[]; 
             const slot = MODULE_SLOTS[mod.key]
             return (
               <li key={mod.key} className={styles.heroSlot} style={placeStyle(slot, i)}>
-                <div className={styles.heroSlotStage}>
-                  <HbeeModule label={mod.label} icon={MODULE_ICONS[mod.key]} sweep={slot.sweep} glass={slot.glass} />
-                </div>
+                {mod.key === 'impact' ? (
+                  <Image src={MODULE_IMAGE.Growth} alt={mod.label} width={512} height={500} sizes={MODULE_SIZES} className={styles.heroModuleArt} />
+                ) : (
+                  <HbeeRender label={mod.label} icon={MODULE_ICONS[mod.key]} sizes={MODULE_SIZES} />
+                )}
               </li>
             )
           })}

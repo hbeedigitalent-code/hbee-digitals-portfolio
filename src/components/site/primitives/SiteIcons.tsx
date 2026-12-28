@@ -1,3 +1,4 @@
+import { Children, type ReactNode } from 'react'
 import { cn } from '@/lib/cn'
 import arrow from './site-arrow.module.css'
 
@@ -125,5 +126,21 @@ export function SiteActionArrow({ purpose = 'page', size = 16, className }: Icon
     <span data-action-arrow={forward ? 'forward' : 'steady'} className={cn(arrow.arrow, forward && arrow.forward, className)}>
       <SiteArrow size={size} />
     </span>
+  )
+}
+
+/**
+ * Words with their arrow. The arrow is tied to the last word, so a label that takes two lines keeps the arrow beside its words:
+ * never alone on the next line, never at the far edge.
+ */
+export function ArrowLabel({ purpose, size, children }: { purpose?: ActionPurpose; size?: number; children: ReactNode }) {
+  const parts = Children.toArray(children)
+  const label = parts.every((part) => typeof part === 'string' || typeof part === 'number') ? parts.join('') : null
+  const cut = label === null ? -1 : label.lastIndexOf(' ') + 1
+  const icon = <SiteActionArrow purpose={purpose} size={size} className="!ml-1.5" />
+  return label === null ? (
+    <span>{children}{icon}</span>
+  ) : (
+    <span>{label.slice(0, cut)}<span className="whitespace-nowrap">{label.slice(cut)}{icon}</span></span>
   )
 }

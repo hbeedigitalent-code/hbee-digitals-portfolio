@@ -6,6 +6,7 @@ import { cn } from '@/lib/cn'
 import { NAV_MENUS, PRIMARY_NAV, isNavActive, type NavMenu, type NavMenuAside, type NavMenuColumn } from '../navigation'
 import { SiteButton } from '../primitives/SiteButton'
 import { SiteActionArrow, SiteChevron } from '../primitives/SiteIcons'
+import { CAPABILITY_ICONS } from '../capability/capability-icons'
 import styles from './site-nav.module.css'
 
 const isActive = isNavActive
@@ -172,6 +173,16 @@ export function SiteDesktopNav({ pathname }: { pathname: string }) {
   )
 }
 
+/** Insight topics show the icon of their capability module. */
+const TOPIC_ICON: Record<string, ReactNode> = {
+  'brand-positioning': CAPABILITY_ICONS.brand,
+  'digital-systems': CAPABILITY_ICONS.systems,
+  'creative-ugc': CAPABILITY_ICONS.creative,
+  'discovery-traffic': CAPABILITY_ICONS.discovery,
+  'commerce-experience': CAPABILITY_ICONS.commerce,
+  'retention-growth': CAPABILITY_ICONS.retention,
+}
+
 /* ── Panel ─────────────────────────────────────────────────────── */
 
 /**
@@ -270,19 +281,15 @@ function MenuColumn({ column, first }: { column: NavMenuColumn; first: number })
 
   if (column.layout === 'steps') {
     return (
-      <ol className="mt-4 grid grid-cols-5 gap-x-[var(--hb-grid-gap)]">
+      <ol className={styles.steps}>
         {column.links.map((link, i) =>
           item(
             i,
             link.href,
             <div className={styles.menuStepLink}>
-              <span aria-hidden="true" className="text-[0.75rem] font-semibold tabular-nums tracking-[0.08em] text-hb-link">
-                {String(i + 1).padStart(2, '0')}
-              </span>
-              <Link href={link.href} className={cn(styles.stretchedLink, 'mt-1.5 block font-hb-display text-[1rem] font-semibold tracking-[-0.01em] text-hb-fg')}>
-                {link.label}
-              </Link>
-              {link.description && <p className="mt-1 text-[0.8125rem] leading-snug text-hb-fg-body">{link.description}</p>}
+              <span aria-hidden="true" className={styles.stepMark}>{i + 1}</span>
+              <Link href={link.href} className={cn(styles.stretchedLink, styles.menuTitle)}>{link.label}</Link>
+              {link.description && <p className={styles.menuText}>{link.description}</p>}
             </div>,
           ),
         )}
@@ -290,13 +297,63 @@ function MenuColumn({ column, first }: { column: NavMenuColumn; first: number })
     )
   }
 
+  if (column.layout === 'lead') {
+    return (
+      <ul className="mt-4">
+        {column.links.map((link, n) =>
+          item(
+            n,
+            link.href,
+            <div data-arrow-host="" className={styles.menuLead}>
+              <Link href={link.href} className={cn(styles.stretchedLink, styles.menuTitle)}>{link.label}</Link>
+              {link.description && <p className={styles.menuText}>{link.description}</p>}
+              <SiteActionArrow size={18} className={styles.leadArrow} />
+            </div>,
+          ),
+        )}
+      </ul>
+    )
+  }
+
+  if (column.layout === 'topics') {
+    return (
+      <ul className={styles.topics}>
+        {column.links.map((link, n) =>
+          item(
+            n,
+            link.href,
+            <Link href={link.href} className={styles.topic}>
+              <span aria-hidden="true" className={styles.topicIcon}>{TOPIC_ICON[link.href.split('=')[1]]}</span>
+              {link.label}
+            </Link>,
+          ),
+        )}
+      </ul>
+    )
+  }
+
+  if (column.layout === 'pages') {
+    return (
+      <ul className={styles.pages}>
+        {column.links.map((link, n) =>
+          item(
+            n,
+            link.href,
+            <div className={styles.page}>
+              <Link href={link.href} className={cn(styles.stretchedLink, styles.menuTitle)}>{link.label}</Link>
+              {link.description && <p className={styles.menuText}>{link.description}</p>}
+            </div>,
+          ),
+        )}
+      </ul>
+    )
+  }
+
   return (
     <ul
       className={cn(
         'mt-3',
-        column.layout === 'grid'
-          ? cn('grid gap-x-[var(--hb-grid-gap)]', column.perRow === 3 ? 'grid-cols-3' : 'grid-cols-2')
-          : 'flex flex-col',
+        cn('grid gap-x-[var(--hb-grid-gap)]', column.perRow === 3 ? 'grid-cols-3' : 'grid-cols-2'),
       )}
     >
       {column.links.map((link, n) =>

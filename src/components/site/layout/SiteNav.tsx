@@ -7,7 +7,7 @@ import { cn } from '@/lib/cn'
 import { BookingCta } from '../booking/BookingCta'
 import { HEADER_CTA, NAV_MENUS, PRIMARY_NAV, UTILITY_NAV, isNavActive, type NavMenu, type SiteLink } from '../navigation'
 import { SiteButton } from '../primitives/SiteButton'
-import { SiteActionArrow, SiteChevron } from '../primitives/SiteIcons'
+import { SiteActionArrow, SiteChevron, SitePortalIcon } from '../primitives/SiteIcons'
 import { useReducedMotion } from '../motion/useReducedMotion'
 import styles from './site-nav.module.css'
 import { SiteDesktopNav } from './SiteDesktopNav'
@@ -112,11 +112,10 @@ export function SiteNav() {
       <SiteDesktopNav pathname={pathname} />
 
       <div className="flex shrink-0 items-center gap-2 lg:gap-5 lg:max-[1439px]:gap-3 lg:max-[1279px]:gap-2">
-        <Link
-          href={UTILITY_NAV.href}
-          className="hidden min-h-[44px] items-center whitespace-nowrap text-[0.875rem] font-medium text-hb-fg-body hover:text-hb-fg lg:inline-flex"
-        >
-          {UTILITY_NAV.label}
+        {/* Icon only on wide screens; the phone menu and the footer keep the words. */}
+        <Link href={UTILITY_NAV.href} aria-label={UTILITY_NAV.label} className={styles.portal}>
+          <SitePortalIcon size={22} />
+          <span aria-hidden="true" className={styles.portalTip}>{UTILITY_NAV.label}</span>
         </Link>
         <BookingCta location="header">
           <SiteButton href={HEADER_CTA.href} variant="conversion" arrow className="hidden sm:inline-flex lg:max-[1439px]:px-4 lg:max-[1279px]:[&_svg]:hidden">
@@ -196,7 +195,7 @@ export function SiteNav() {
               </div>
               <div className={styles.item} style={{ '--i': PRIMARY_NAV.length + 2 } as CSSProperties}>
                 <SiteButton href={UTILITY_NAV.href} variant="secondary" size="lg" className="w-full">
-                  {UTILITY_NAV.label}
+                  <span className="inline-flex items-center gap-2.5"><SitePortalIcon size={20} />{UTILITY_NAV.label}</span>
                 </SiteButton>
               </div>
             </div>

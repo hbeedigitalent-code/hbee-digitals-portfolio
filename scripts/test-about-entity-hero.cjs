@@ -63,25 +63,40 @@ const schemaSrc = read('src/lib/site/page-schema.ts')
 /* ═══ A. How We Work hero system ═══ */
 assert.deepEqual(plain(HOW.PROCESS_STAGES.map((s) => s.name)), ['Assess', 'Prioritize', 'Build', 'Activate', 'Optimize'], 'Exactly the five stages, unrenamed')
 assert.ok(/PROCESS_STAGES\.map/.test(processSystem), 'The hero renders the five stages from the one source')
-assert.equal((stripComments(processSystem).match(/\{ x: \d+, y: [\d.]+, w: \d+ \}/g) || []).length, 15, 'Five stage boxes in each of three compositions')
-const desktopBoxes = /const DESKTOP[\s\S]*?boxes: \[(.*?)\],\n/.exec(processSystem)[1]
-const widths = [...desktopBoxes.matchAll(/w: (\d+)/g)].map((m) => +m[1])
-assert.equal(widths.length, 5)
-const build = widths[2]
-assert.ok(widths.every((w, i) => i === 2 || build >= w * 1.4), 'Build is the dominant block (spatial anchor, at least 1.4x any other)')
-assert.ok(widths[0] < widths[1] && widths[4] < widths[1], 'Assess and Optimize recede (smaller than Prioritize)')
-assert.ok(/DEPTH = \[0, 2, 8, 4, 0\]/.test(processSystem), 'Build is nearest; Assess and Optimize sit furthest back')
-assert.ok(/SIGNAL_INSERT = \[false, false, true, false, false\]/.test(processSystem), 'Exactly one Signal Insert (Build)')
-assert.ok(/gloss/.test(stripComments(processSystem)) && /GLASS = \[true, false, true, false, true\]/.test(processSystem), 'Gloss on every stage; glass planes on the receded stages and Build')
-const tablet = processSystem.slice(processSystem.indexOf('const TABLET'), processSystem.indexOf('const PHONE'))
-const phone = processSystem.slice(processSystem.indexOf('const PHONE'), processSystem.indexOf('/* Depth'))
-assert.ok(/ret:/.test(processSystem.slice(processSystem.indexOf('const DESKTOP'), processSystem.indexOf('const TABLET'))) && /ret:/.test(tablet), 'Return channel on desktop and tablet')
-assert.ok(!/ret:/.test(phone), 'No return loop on phones')
+{
+  // The five stages are the 3D brand renders, on two compositions that read like text and never overlap.
+  const layout = (name) => {
+    const source = processSystem.slice(processSystem.indexOf(`const ${name}: Layout`)).split('\n}\n')[0]
+    const boxes = [...source.matchAll(/\{ x: ([\d.]+), y: ([\d.]+), w: ([\d.]+) \}/g)].map((m) => ({ x: +m[1], y: +m[2], w: +m[3] }))
+    const height = +/viewBox: \[100, (\d+)\]/.exec(source)[1]
+    assert.equal(boxes.length, 5, `${name}: five stages`)
+    boxes.forEach((box, i) => {
+      assert.ok(box.x >= 0 && box.x + box.w <= 100 && box.y >= 0 && box.y + box.w <= height, `${name}: stage ${i + 1} is inside the drawing`)
+      for (const other of boxes.slice(i + 1)) {
+        const after = other.y > box.y || (other.y === box.y && other.x > box.x)
+        assert.ok(after, `${name}: stages follow reading order`)
+        assert.ok(other.y >= box.y + box.w || other.x >= box.x + box.w, `${name}: no module covers another`)
+      }
+    })
+    return source
+  }
+  assert.ok(/ret:/.test(layout('WIDE')), 'The return line runs from Optimize to Assess')
+  assert.ok(!/ret:/.test(layout('PHONE')), 'No return line on phones')
+  const stageModule = read('src/components/site/how-we-work/StageModule.tsx')
+  for (const file of ['stage', 'stage-signal']) {
+    assert.ok(stageModule.includes(`/brand/modules/${file}.webp`), `${file}.webp is used`)
+    const size = fs.statSync(path.join(root, `public/brand/modules/${file}.webp`)).size
+    assert.ok(size > 5000 && size < 60000, `${file}.webp exists and is light`)
+  }
+  const howSections = read('src/components/site/how-we-work/HowWeWorkSections.tsx')
+  assert.ok(/<StageModule/.test(processSystem) && /<StageModule/.test(howSections), 'The hero and the five-stage section share the same module')
+  for (const source of [processSystem, howSections]) assert.ok(/signal=\{stage\.id === 'optimize'\}/.test(source), 'One orange insert, on Optimize')
+}
 assert.ok(/roundedPath/.test(processSystem) && /routeNode/.test(processSystem), 'Rounded orthogonal route with connection nodes')
-assert.ok(/data-motion-ready/.test(howCss) && /procTravel/.test(howCss) && /procHit/.test(howCss) && /procReturn/.test(howCss), 'Gated motion: signal travel, per-stage response, one return pulse')
+assert.ok(/data-motion-ready/.test(howCss) && /procTravel/.test(howCss) && /procHit/.test(howCss), 'Gated motion: signal travel and per-stage response')
 assert.ok(!/infinite/.test(howCss), 'No continuous animation on How We Work')
-assert.ok(/prefers-reduced-motion: reduce[\s\S]*?\.routeSignal[\s\S]*?animation: none/.test(howCss) && /returnPulse \{ display: none/.test(howCss), 'Reduced motion: final state, no pulse')
-assert.ok(/@container \(max-width: 400px\)/.test(howCss) && /min-width: 640px\) and \(max-width: 1023px/.test(howCss), 'Deliberate tablet (media) and phone (container) compositions')
+assert.ok(/prefers-reduced-motion: reduce[\s\S]*?\.routeSignal[\s\S]*?animation: none/.test(howCss), 'Reduced motion: final state')
+assert.ok(/@container \(max-width: 440px\)/.test(howCss), 'Deliberate phone composition')
 assert.equal((read('src/components/site/how-we-work/HowWeWorkSections.tsx').match(/<h1\b/g) || []).length, 1, 'Still one H1 on How We Work')
 
 /* ═══ B. Growth Review hero system ═══ */
@@ -153,11 +168,50 @@ for (const person of ['Habeeb', 'Samson', 'Samuel', 'Emmanuel', 'Salam', 'Mubara
 }
 assert.ok(!/escrow/i.test(aboutAll), 'Escrow is not promoted anywhere on the page')
 assert.ok(/team: TeamMember\[\]/.test(aboutTeam) && /getAboutData\(\)/.test(aboutPage), 'The team stays CMS-driven')
+{
+  // Public profiles: name, role, portrait and LinkedIn. The longer description stays in Admin.
+  const mod = { exports: {} }
+  const source = ts.transpileModule(read('src/lib/site/about-data.ts'), { compilerOptions: { target: ts.ScriptTarget.ES2020, module: ts.ModuleKind.CommonJS } }).outputText
+  const homeData = { text: (v) => (typeof v === 'string' && v.trim() ? v.trim() : undefined), imageUrl: () => undefined }
+  new Function('module', 'exports', 'require', source)(mod, mod.exports, (name) => (name === './home-data' ? homeData : { supabase: {} }))
+  const member = (row) => mod.exports.toTeamMember({ id: '1', name: 'Test Person', ...row }, 0)
+  assert.equal(member({ position: 'Example role' }).role, 'Example role', 'the role is what Admin holds')
+  assert.ok(!('bio' in member({ bio: 'A long description' })), 'the description never reaches the page')
+  assert.ok(!/\bbio\b/.test(stripComments(aboutTeam)) && !/TEAM_FIELDS = '[^']*bio/.test(read('src/lib/site/about-data.ts')))
+  const link = (social_linkedin) => member({ social_linkedin }).linkedin
+  for (const typed of ['https://www.linkedin.com/in/test-person', 'http://www.linkedin.com/in/test-person', 'www.linkedin.com/in/test-person', '//www.linkedin.com/in/test-person', ' https://www.linkedin.com/in/test-person ']) {
+    assert.equal(link(typed), 'https://www.linkedin.com/in/test-person', `${typed} works`)
+  }
+  assert.equal(link('ng.linkedin.com/in/test-person'), 'https://ng.linkedin.com/in/test-person')
+  for (const wrong of ['', null, 'test-person', 'https://linkedin.com', 'https://linkedin.com.example.com/in/x', 'https://example.com/linkedin.com', 'javascript:alert(1)//linkedin.com/in/x', 'ftp://linkedin.com/in/x']) {
+    assert.equal(link(wrong), undefined, `${wrong} shows no icon`)
+  }
+}
 
 const claims = /\b(global|worldwide|international|beyond geographical|geographical|results we can stand behind|real impact|offices?|awards?|certified|certifications?|badges?|years of|West Africa)\b/i
-assert.ok(!claims.test(aboutAll), 'No unsupported scale, outcome, award or geographic claims')
-assert.ok(!fs.existsSync(path.join(root, 'src/components/site/about/world-map.ts')) && !/MapScene|ReachField|world-map/.test(aboutAll + aboutSections), 'The illustrative world map is removed')
-assert.equal((aboutAll.match(/Abuja/g) || []).length, 2, 'Abuja is stated plainly in exactly the two places it is already factual (team context and one answer)')
+const reach = strings(ABOUT.REACH)
+const besidesReach = [...strings({ ...ABOUT, REACH: undefined }), stripComments(aboutSections), stripComments(aboutTeam), stripComments(aboutVisuals)].join('\n')
+assert.ok(!claims.test(besidesReach), 'No unsupported scale, outcome, award or geographic claims')
+assert.equal((besidesReach.match(/Abuja/g) || []).length, 2, 'Outside the reach section, Abuja is stated plainly in the two places it is already factual (team context and one answer)')
+{
+  // The reach map (owner approved, December 2026): Abuja is the one base, everything else is a broad region.
+  const map = stripComments(read('src/components/site/about/AboutReach.tsx'))
+  const mapCss = stripComments(read('src/components/site/about/reach.module.css'))
+  assert.deepEqual(plain(ABOUT.REACH.trail), ['Africa', 'West Africa', 'Nigeria', 'Abuja'], 'Africa, then West Africa, Nigeria and Abuja')
+  assert.equal(ABOUT.REACH.facts[0].text, 'Abuja, Nigeria')
+  assert.match(ABOUT.REACH.note, /not offices/, 'the page says what the lines are not')
+  assert.ok(!/\b(offices?|branch|headquarters|clients?|customers?|worldwide|global|countries)\b/i.test(reach.join(' ').replace('not offices', '')), 'no office, client or coverage claim')
+  const names = [...map.matchAll(/name: '([^']+)', at:/g)].map((m) => m[1])
+  assert.deepEqual(names, ['Europe', 'Middle East', 'Asia', 'North America'], 'broad regions only, never a country or city')
+  for (const name of names) assert.ok(ABOUT.REACH.facts[1].text.includes(name), name + ' is also text on the page')
+  assert.match(map, /<div aria-hidden="true" className=\{styles\.frame\}>/, 'the drawing is decoration; its content is text')
+  assert.doesNotMatch(map + read('package.json'), /mapbox|leaflet|google\.com\/maps|maplibre|d3-geo/i, 'no map service or library')
+  const outside = mapCss.slice(0, mapCss.indexOf('@media (prefers-reduced-motion: no-preference)')).replace(/@keyframes[^\n]*\{[\s\S]*?\n(?=@|\n|$)/g, '')
+  assert.doesNotMatch(outside, /animation:/, 'reduced motion: the finished map, still')
+  for (const line of mapCss.slice(mapCss.indexOf('@media (prefers-reduced-motion: no-preference)')).split('\n').filter((l) => /animation: |:not\(\[data-play\]\)/.test(l))) assert.match(line, /\[data-motion-ready\]/, 'every start state is behind the pre-paint gate')
+  assert.match(read('src/components/site/about/ReachStage.tsx'), /toggleAttribute\('data-rest', !entry\.isIntersecting\)/, 'the continuous motion rests off screen')
+  assert.ok(fs.statSync(path.join(root, 'public/brand/reach/world.svg')).size < 60000, 'a light vector file')
+}
 // Layout utility classes (e.g. calc(100%_-_3rem)) are not copy.
 const aboutCopy = aboutAll.replace(/calc\([^)]*\)/g, '').replace(/(width|height): '100%'/g, '')
 assert.ok(!/\d+\s?%|\$\s?\d|\b\d+x\b|\b\d{2,}\+?\s*(clients|brands|stores|merchants|projects|businesses|years)\b/i.test(aboutCopy), 'No unsupported numeric proof')

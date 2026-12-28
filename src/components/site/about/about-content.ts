@@ -8,8 +8,9 @@
  * studio for Shopify and ecommerce brands." (No second primary descriptor.)
  *
  * Location: Hbee's base is Abuja, Nigeria (the address the live site already
- * publishes). It is stated once, plainly. No global reach, offices or scale
- * are claimed anywhere.
+ * publishes). REACH (owner approved, December 2026) says Hbee collaborates across
+ * borders. It names broad regions only, and says plainly that they are not
+ * offices. No client location, office or scale is claimed anywhere.
  */
 
 export const ABOUT_HERO = {
@@ -67,6 +68,19 @@ export const TEAM_EMPTY = {
   title: 'Meet the team.',
   text: 'Our team profiles are being updated. In the meantime, you are welcome to get in touch and talk to the team directly.',
   cta: 'Talk to Our Team',
+} as const
+
+export const REACH = {
+  eyebrow: 'International collaborations',
+  headline: ['Based in Abuja.', 'Working across borders.'],
+  copy: 'Our home is Abuja, Nigeria. We plan, build and review the work online, so where a brand is based does not decide whether we can work together.',
+  trailLabel: 'Where Hbee Digitals is based',
+  trail: ['Africa', 'West Africa', 'Nigeria', 'Abuja'],
+  facts: [
+    { name: 'Home base', text: 'Abuja, Nigeria' },
+    { name: 'Open to collaborations in', text: 'Europe, the Middle East, Asia, North America and beyond' },
+  ],
+  note: 'The lines show collaboration between regions, not offices. Abuja is our base.',
 } as const
 
 export type PrincipleIcon = 'diagnosis' | 'connected' | 'priorities' | 'execution' | 'measurement' | 'honesty'

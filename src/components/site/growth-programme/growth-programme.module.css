@@ -30,6 +30,10 @@
 /* ── Example plan: tap a quarter ── */
 .plan { margin-top: clamp(2.5rem, 2rem + 2vw, 4rem); padding: clamp(1.25rem, 1rem + 1vw, 2rem); border-radius: 20px 20px 36px 20px; background: var(--hb-mist); }
 .planLabel { font-family: var(--hb-font-display); font-size: 1.125rem; font-weight: 700; color: var(--hb-fg); }
+.planNote { margin-top: 0.25rem; font-size: 0.9375rem; line-height: 1.5; color: var(--hb-fg-body); }
+.links { display: flex; flex-wrap: wrap; gap: 0 1.5rem; margin-top: 1rem; list-style: none; }
+@media (min-width: 1024px) { .links { flex-direction: column; } }
+.faq.faq { max-width: none; margin-top: 0; }
 .quarters { display: grid; gap: 0.75rem; align-items: start; margin-top: 1rem; }
 .quarter { border: 1.5px solid var(--hb-border); border-radius: var(--hb-radius-md); background: var(--hb-white); transition: border-color var(--hb-dur-fast) var(--hb-ease); }
 .quarter:hover { border-color: #9db7e3; }
