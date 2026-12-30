@@ -1,8 +1,20 @@
 import type { Metadata } from 'next'
 
-import { ProgrammeApplication, ProgrammeFounder, ProgrammeHero, ProgrammeQuestions, ProgrammeSteps } from '@/components/site/growth-programme/ProgrammeSections'
+import {
+  ProgrammeApplication,
+  ProgrammeCheck,
+  ProgrammeClosing,
+  ProgrammeCost,
+  ProgrammeGet,
+  ProgrammeHero,
+  ProgrammeProject,
+  ProgrammeQuestions,
+  ProgrammeStickyApply,
+  ProgrammeStory,
+  ProgrammeTeam,
+  ProgrammeTraffic,
+} from '@/components/site/growth-programme/ProgrammeSections'
 import { META } from '@/components/site/growth-programme/programme-content'
-import { HomeStoreProof } from '@/components/site/home/HomeStoreProof'
 import { EXAMPLE } from '@/components/site/pricing/pricing-content'
 import { GROWTH_PROGRAMME } from '@/lib/growth-programme/settings'
 import { getAboutData } from '@/lib/site/about-data'
@@ -11,7 +23,7 @@ import { pageMetadata } from '@/lib/site/seo'
 import { generatedSocialImage } from '@/lib/site/social-image'
 import { getWorkDetail } from '@/lib/site/work-data'
 
-/** The project images and the founder's photograph come from the CMS, as on the homepage. */
+/** The project images and the team come from their CMS records, as on the homepage and the About page. */
 export const revalidate = 300
 
 /**
@@ -40,11 +52,17 @@ export default async function GrowthProgrammePage() {
         <script key={i} type="application/ld+json" dangerouslySetInnerHTML={{ __html: block }} />
       ))}
       <ProgrammeHero />
-      <ProgrammeSteps />
-      <HomeStoreProof pair={project?.beforeAfter} quotes={[]} />
-      <ProgrammeFounder team={about.team} />
+      <ProgrammeStory />
+      <ProgrammeCheck />
+      <ProgrammeTraffic />
+      <ProgrammeGet />
+      <ProgrammeCost />
+      <ProgrammeProject pair={project?.beforeAfter} />
+      <ProgrammeTeam team={about.team} />
       <ProgrammeApplication />
       <ProgrammeQuestions />
+      <ProgrammeClosing />
+      <ProgrammeStickyApply />
     </>
   )
 }

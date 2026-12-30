@@ -8,7 +8,7 @@ import { defangLinks } from '@/lib/emails/admin-contact-notification'
 import { renderHbeeEmail } from '@/lib/emails/hbee-email'
 import { configuredReplyTo, deliver, emailFrom, renderEmail, supportEmail, type EmailSendResult } from '@/lib/emails/layout'
 import { getResend } from '@/lib/emails/resend-client'
-import type { ValidatedApplication } from '@/lib/growth-programme/application'
+import { answerSections, firstName, watchFor, type ValidatedApplication } from '@/lib/growth-programme/application'
 import { COMPANY } from '@/lib/site/company'
 
 const CONFIRMATION = 'growth-programme-confirmation'
@@ -21,21 +21,32 @@ function confirmationReplyTo() {
   return configuredReplyTo() ?? { header: COMPANY.email, address: COMPANY.email }
 }
 
-export function renderProgrammeConfirmation(a: Pick<ValidatedApplication, 'name' | 'storeName'>) {
+export function renderProgrammeConfirmation(a: ValidatedApplication) {
   const subject = `We’ve received your application for ${a.storeName}`
   return {
     subject,
     ...renderHbeeEmail({
-      preheader: `We’ll look at ${a.storeName} and reply within 24 hours.`,
+      preheader: 'Our team is reviewing your answers. We’ll reply within 24 hours.',
       heading: 'Application received',
       blocks: [
         {
           type: 'paragraph',
           // The address is unverified, so a web address typed as a name must not arrive as a live link.
           text:
-            `Hi ${defangLinks(a.name)}, thanks for applying to the 2027 Store Growth Programme. We’ll look at ${a.storeName} and reply ` +
-            'within 24 hours. This isn’t an acceptance yet, and there’s nothing to pay. If you want to add something, reply to this email.',
+            `Hi ${defangLinks(firstName(a.name))}, we’ve received your application to the 2027 Store Growth Programme for ${a.storeName}. ` +
+            'Our team is reviewing your answers, and we’ll reply within 24 hours to tell you what happens next.',
         },
+        {
+          type: 'paragraph',
+          text: 'Choosing the stores and preparing an audit can take longer than that, and we’ll keep you posted. This isn’t an acceptance yet, and there’s nothing to pay.',
+        },
+        {
+          type: 'paragraph',
+          text:
+            'If you’re chosen, you’ll get your professional store audit and an invitation to book a discussion. ' +
+            `Please keep an eye on your ${watchFor(a.answers.contact_method)}.`,
+        },
+        { type: 'paragraph', text: 'If you want to add something, reply to this email.' },
       ],
       signoff: { name: COMPANY_SIGN_OFF },
       reason: 'You’re receiving this because you applied to the 2027 Store Growth Programme.',
@@ -59,13 +70,15 @@ export function renderProgrammeNotification(a: ValidatedApplication) {
             { label: 'Name', value: defangLinks(a.name) },
             { label: 'Store link', value: a.store },
             { label: 'Email', value: a.email },
-            { label: 'WhatsApp', value: a.whatsapp ?? 'Not given' },
-            { label: 'Problem', value: a.problem },
-            { label: 'Monthly orders', value: a.orders },
-            { label: 'What they tried', value: defangLinks(a.tried ?? 'Not given') },
-            { label: 'Source', value: defangLinks(a.source ?? 'Not recorded') },
+            { label: 'Phone or WhatsApp', value: a.phone ?? 'Not given' },
+            { label: 'Best way to reach them', value: a.answers.contact_method },
           ],
         },
+        // Every answer, in the same groups as the Admin inbox.
+        ...(answerSections(a.answers) ?? []).flatMap((section) => [
+          { type: 'heading' as const, text: section.title },
+          { type: 'facts' as const, rows: section.rows.map((row) => ({ label: row.label, value: defangLinks(row.value) })) },
+        ]),
         { type: 'paragraph', text: 'Reply within 24 hours' },
       ],
       reason: 'You are receiving this because a store applied to the 2027 Store Growth Programme. Replying to this email writes to the applicant.',

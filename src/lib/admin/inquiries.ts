@@ -14,6 +14,8 @@ export interface Inquiry {
   timeline?: string | null
   website?: string | null
   message: string
+  /** Structured programme answers; empty for every other form and for applications sent before the five-step form. */
+  application_answers?: unknown
   is_read: boolean
   created_at: string
 }
