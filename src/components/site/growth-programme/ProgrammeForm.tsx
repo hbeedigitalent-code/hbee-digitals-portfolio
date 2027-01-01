@@ -8,13 +8,17 @@ import TurnstileWidget from '@/components/ui/TurnstileWidget'
 import { cn } from '@/lib/cn'
 import {
   EMPTY_ANSWERS,
-  FIELD_ORDER,
   LIMITS,
-  MONTHLY_ORDERS,
-  PROBLEMS,
+  OPTIONS,
+  QUESTION,
+  STEPS,
   answerErrors,
   fieldError,
+  firstName,
+  isAsked,
   sourceFromSearch,
+  toggleChoice,
+  watchFor,
   type ProgrammeAnswers,
   type ProgrammeField,
 } from '@/lib/growth-programme/application'
@@ -51,11 +55,19 @@ function useSource() {
   return source
 }
 
+type TextField = 'store' | 'shop' | 'name' | 'email' | 'phone'
+type OneChoice = 'firstOrder' | 'sales' | 'frequency' | 'visitors' | 'problem' | 'readiness' | 'contact'
+type ManyChoices = 'sources' | 'tried'
+
+const LAST_STEP = STEPS.length - 1
+const OPTIONAL: readonly ProgrammeField[] = ['shop', 'goal']
+const stepOf = (field: ProgrammeField) => STEPS.findIndex((step) => step.fields.includes(field))
+
 export function ProgrammeForm() {
   const [answers, setAnswers] = useState<ProgrammeAnswers>(EMPTY_ANSWERS)
   const [errors, setErrors] = useState<Errors>({})
+  const [step, setStep] = useState(0)
   const [hydrated, setHydrated] = useState(false)
-  const [started, setStarted] = useState(false)
   const [token, setToken] = useState<string | null>(null)
   const [challenge, setChallenge] = useState(0)
   const [tokenMissing, setTokenMissing] = useState(false)
@@ -63,7 +75,7 @@ export function ProgrammeForm() {
   /** null: no failure. A string adds a specific reason under the approved message. */
   const [failure, setFailure] = useState<string | null>(null)
   const [closed, setClosed] = useState(!GROWTH_PROGRAMME.applicationsOpen)
-  const [sentTo, setSentTo] = useState<{ name: string; email: string } | null>(null)
+  const [sentTo, setSentTo] = useState<{ name: string; watch: string } | null>(null)
 
   const source = useSource()
   const attribution = useChecklistAttribution()
@@ -72,12 +84,21 @@ export function ProgrammeForm() {
   const trap = useRef<HTMLInputElement>(null)
   const alertRef = useRef<HTMLDivElement>(null)
   const successRef = useRef<HTMLHeadingElement>(null)
+  const stepRef = useRef<HTMLHeadingElement>(null)
+  /** What to do once a new step is on screen: focus this question, or the step's own heading. */
+  const arrive = useRef<ProgrammeField | 'heading' | null>(null)
 
   // Until React is running the button stays disabled, so a native submit can never put answers in the address bar.
   useEffect(() => setHydrated(true), [])
   useEffect(() => {
-    if (sentTo) successRef.current?.focus()
+    if (sentTo) bringIn(successRef.current)
   }, [sentTo])
+  useEffect(() => {
+    const target = arrive.current
+    arrive.current = null
+    if (target === 'heading') bringIn(stepRef.current)
+    else if (target) focusField(target)
+  }, [step])
 
   // Stable callbacks: the shared widget redraws its challenge when they change.
   const onVerify = useCallback((value: string) => {
@@ -90,19 +111,31 @@ export function ProgrammeForm() {
     setChallenge((n) => n + 1)
   }, [])
 
-  const set = (field: ProgrammeField, value: string) => {
+  const set = <F extends ProgrammeField>(field: F, value: ProgrammeAnswers[F]) => {
     submissionKey.current = null
     const next = { ...answers, [field]: value }
     setAnswers(next)
     if (errors[field]) setErrors((e) => ({ ...e, [field]: fieldError(field, next) ?? undefined }))
   }
-  const blur = (field: ProgrammeField) => {
-    if (answers[field]) setErrors((e) => ({ ...e, [field]: fieldError(field, answers) ?? undefined }))
+
+  const goTo = (next: number, focus: ProgrammeField | 'heading' = 'heading') => {
+    if (next === step) return focus === 'heading' ? undefined : focusField(focus)
+    arrive.current = focus
+    // A security check belongs to one visit to the last step.
+    setToken(null)
+    setTokenMissing(false)
+    setFailure(null)
+    setStep(next)
   }
-  const focusField = (field: ProgrammeField) => {
-    const node = document.getElementById(fid(field))
-    const target = node?.matches('input, textarea') ? node : node?.querySelector<HTMLElement>('input')
-    target?.focus()
+
+  // Checked on Continue and Send, never on blur: a message appearing mid-tap moves the page and the tap misses its target.
+  /** Shows what is missing in these questions and moves to the first one. True when nothing is. */
+  const passes = (fields: readonly ProgrammeField[]) => {
+    const found = answerErrors(answers, fields)
+    setErrors((e) => ({ ...e, ...Object.fromEntries(fields.map((f) => [f, found[f]])) }))
+    const first = fields.find((f) => found[f])
+    if (first) goTo(stepOf(first), first)
+    return !first
   }
 
   const fail = (detail = '') => {
@@ -112,27 +145,20 @@ export function ProgrammeForm() {
   }
 
   const send = async () => {
-    if (inFlight.current) return
-    const found = answerErrors(answers)
-    setErrors(found)
-    const first = FIELD_ORDER.find((f) => found[f])
-    if (first) return focusField(first)
-    if (!token) {
-      setStarted(true)
-      setTokenMissing(true)
-      return
-    }
+    if (inFlight.current || !passes(STEPS.flatMap((s) => s.fields))) return
+    if (!token) return setTokenMissing(true)
 
     submissionKey.current ??= newSubmissionKey()
     inFlight.current = true
     setFailure(null)
     setBusy(true)
     try {
+      const asked = Object.fromEntries(Object.entries(answers).filter(([field]) => isAsked(field as ProgrammeField, answers)))
       const res = await fetch(SUBMIT_URL, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          ...answers,
+          ...asked,
           ...attribution,
           source,
           hb_extra: trap.current?.value ?? '',
@@ -141,7 +167,8 @@ export function ProgrammeForm() {
         }),
       })
       const json = await res.json().catch(() => null)
-      if (res.ok && json?.success === true) setSentTo({ name: answers.name.trim(), email: answers.email.trim() })
+      // Success only when the server says the application is saved.
+      if (res.ok && json?.success === true) setSentTo({ name: firstName(answers.name), watch: watchFor(answers.contact) })
       else if (res.status === 410) setClosed(true)
       else fail(typeof json?.detail === 'string' ? json.detail : '')
     } catch {
@@ -153,11 +180,11 @@ export function ProgrammeForm() {
   }
 
   if (sentTo) {
-    const success = FORM.success(sentTo.name, sentTo.email)
+    const success = FORM.success(sentTo.name, sentTo.watch)
     return (
       <div className={shared.formCard} data-state="sent" role="status">
-        <h3 ref={successRef} tabIndex={-1} className={shared.successTitle}>{success.title}</h3>
-        <p className={cn(shared.successBody, styles.breakAnywhere)}>{success.text}</p>
+        <h3 ref={successRef} tabIndex={-1} className={cn(shared.successTitle, styles.breakAnywhere)}>{success.title}</h3>
+        {success.text.map((line) => <p key={line} className={shared.successBody}>{line}</p>)}
       </div>
     )
   }
@@ -179,15 +206,11 @@ export function ProgrammeForm() {
         {errors[f]}
       </p>
     ) : null
-  const mark = (optional: boolean) =>
-    optional ? <span className={shared.optional}> (Optional)</span> : <span aria-hidden="true" className={gr.req}>{'\u00a0*'}</span>
+  const optional = (f: ProgrammeField) => OPTIONAL.includes(f) && <span className={shared.optional}> (Optional)</span>
 
-  const text = (f: 'name' | 'store' | 'email' | 'whatsapp', label: string, input: InputHTMLAttributes<HTMLInputElement>, help?: string) => (
+  const text = (f: TextField, input: InputHTMLAttributes<HTMLInputElement>) => (
     <div className={gr.field}>
-      <label htmlFor={fid(f)} className={gr.label}>
-        {label}
-        {mark(f === 'whatsapp')}
-      </label>
+      <label htmlFor={fid(f)} className={gr.legend}>{QUESTION[f]}{optional(f)}</label>
       <input
         id={fid(f)}
         name={f}
@@ -195,45 +218,92 @@ export function ProgrammeForm() {
         value={answers[f]}
         maxLength={LIMITS[f]}
         onChange={(e) => set(f, e.target.value)}
-        onBlur={() => blur(f)}
-        aria-required={f !== 'whatsapp' || undefined}
+        aria-required={!OPTIONAL.includes(f) || undefined}
         aria-invalid={errors[f] ? true : undefined}
-        aria-describedby={describedBy(f, Boolean(help))}
-        className={cn(gr.input, errors[f] && gr.inputInvalid)}
+        aria-describedby={describedBy(f)}
+        className={cn(gr.input, styles.formInput, errors[f] && gr.inputInvalid)}
       />
-      {help && <p id={`${fid(f)}-help`} className={gr.helper}>{help}</p>}
       {error(f)}
     </div>
   )
 
-  const choices = (f: 'problem' | 'orders', legend: string, options: readonly string[]) => (
+  const tick = (label: string, input: InputHTMLAttributes<HTMLInputElement>) => (
+    <label key={label} className={cn(gr.choice, gr.choiceChip)}>
+      <input {...input} className={gr.choiceInput} />
+      <span aria-hidden="true" className={gr.choiceMark}>
+        <Check className={gr.choiceMarkIcon} strokeWidth={3} />
+      </span>
+      <span className={gr.choiceLabel}>{label}</span>
+    </label>
+  )
+  const one = (f: OneChoice) => (
     <fieldset id={fid(f)} className={gr.group} aria-describedby={describedBy(f)}>
-      <legend className={gr.legend}>
-        {legend}
-        {mark(false)}
-      </legend>
-      <div className={f === 'orders' ? gr.chips : shared.choiceGrid}>
-        {options.map((option) => (
-          <label key={option} className={cn(gr.choice, f === 'orders' ? gr.choiceChip : shared.choiceRow)}>
-            <input
-              type="radio"
-              name={f}
-              value={option}
-              required
-              checked={answers[f] === option}
-              onChange={() => set(f, option)}
-              className={gr.choiceInput}
-            />
-            <span aria-hidden="true" className={gr.choiceMark}>
-              <Check className={gr.choiceMarkIcon} strokeWidth={3} />
-            </span>
-            <span className={gr.choiceLabel}>{option}</span>
-          </label>
-        ))}
+      <legend className={gr.legend}>{QUESTION[f]}</legend>
+      <div className={gr.chips}>
+        {OPTIONS[f].map((option) => tick(option, { type: 'radio', name: f, value: option, checked: answers[f] === option, onChange: () => set(f, option) }))}
       </div>
       {error(f)}
     </fieldset>
   )
+  const many = (f: ManyChoices) => (
+    <fieldset id={fid(f)} className={gr.group} aria-describedby={describedBy(f)}>
+      <legend className={gr.legend}>{QUESTION[f]}<span className={shared.optional}> Choose all that fit</span></legend>
+      <div className={gr.chips}>
+        {OPTIONS[f].map((option) => tick(option, { type: 'checkbox', name: f, value: option, checked: answers[f].includes(option), onChange: () => set(f, toggleChoice(answers[f], option)) }))}
+      </div>
+      {error(f)}
+    </fieldset>
+  )
+
+  const screens = [
+    <>
+      {text('store', { type: 'text', inputMode: 'url', autoComplete: 'url', autoCapitalize: 'none', spellCheck: false, placeholder: 'yourstore.com' })}
+      {text('shop', { type: 'text', autoComplete: 'organization' })}
+      <div id={fid('shopify')} className={gr.group}>
+        <div className={gr.chips}>
+          {tick(QUESTION.shopify, {
+            type: 'checkbox', name: 'shopify', value: 'Yes', checked: answers.shopify === 'Yes', onChange: (e) => set('shopify', e.target.checked ? 'Yes' : ''),
+            'aria-required': true, 'aria-invalid': errors.shopify ? true : undefined, 'aria-describedby': describedBy('shopify'),
+          })}
+        </div>
+        {error('shopify')}
+      </div>
+    </>,
+    <>
+      {one('firstOrder')}
+      {isAsked('sales', answers) && one('sales')}
+      {isAsked('frequency', answers) && one('frequency')}
+    </>,
+    <>
+      {one('visitors')}
+      {many('sources')}
+    </>,
+    <>
+      {one('problem')}
+      {many('tried')}
+      {one('readiness')}
+    </>,
+    <>
+      {text('name', { type: 'text', autoComplete: 'name' })}
+      {text('email', { type: 'email', autoComplete: 'email', autoCapitalize: 'none', spellCheck: false })}
+      {one('contact')}
+      {isAsked('phone', answers) && text('phone', { type: 'tel', autoComplete: 'tel', placeholder: '+44 7700 900123' })}
+      <div className={gr.field}>
+        <label htmlFor={fid('goal')} className={gr.legend}>{QUESTION.goal}{optional('goal')}</label>
+        <textarea
+          id={fid('goal')}
+          name="goal"
+          rows={3}
+          maxLength={LIMITS.goal}
+          value={answers.goal}
+          onChange={(e) => set('goal', e.target.value)}
+          aria-describedby={describedBy('goal')}
+          className={cn(gr.input, styles.formInput, styles.goal)}
+        />
+        {error('goal')}
+      </div>
+    </>,
+  ]
 
   return (
     <form
@@ -242,46 +312,23 @@ export function ProgrammeForm() {
       className={shared.formCard}
       aria-label="Programme application"
       aria-busy={busy || undefined}
-      onFocus={() => setStarted(true)}
       onSubmit={(e) => {
         e.preventDefault()
-        void send()
+        if (step === LAST_STEP) void send()
+        else if (passes(STEPS[step].fields)) goTo(step + 1)
       }}
     >
-      <p className={gr.helper}>
-        Fields marked <span aria-hidden="true" className={gr.req}>*</span>
-        <span className="sr-only">with a star</span> are required.
-      </p>
-
-      <div className={shared.fieldGrid}>
-        {text('name', 'Your name', { type: 'text', autoComplete: 'name' })}
-        {text('store', 'Store website', { type: 'text', inputMode: 'url', autoComplete: 'url', autoCapitalize: 'none', spellCheck: false, placeholder: 'yourstore.com' })}
-        {text('email', 'Email', { type: 'email', autoComplete: 'email', autoCapitalize: 'none', spellCheck: false })}
-        {text('whatsapp', 'WhatsApp number', { type: 'tel', autoComplete: 'tel' }, 'Include your country code.')}
+      <div>
+        <div role="progressbar" aria-label="Application progress" aria-valuemin={1} aria-valuemax={STEPS.length} aria-valuenow={step + 1} aria-valuetext={`Step ${step + 1} of ${STEPS.length}: ${STEPS[step].title}`} className={styles.progress}>
+          {STEPS.map((s, i) => <span key={s.title} data-done={i <= step || undefined} />)}
+        </div>
+        <div className={styles.stepHead}>
+          <h3 ref={stepRef} tabIndex={-1}>{STEPS[step].title}</h3>
+          <p>Step {step + 1} of {STEPS.length}</p>
+        </div>
       </div>
 
-      {choices('problem', 'What is holding your store back most?', PROBLEMS)}
-      {choices('orders', 'Orders in a normal month', MONTHLY_ORDERS)}
-
-      <div className={gr.field}>
-        <label htmlFor={fid('tried')} className={gr.label}>
-          What have you already tried?
-          {mark(true)}
-        </label>
-        <textarea
-          id={fid('tried')}
-          name="tried"
-          rows={4}
-          maxLength={LIMITS.tried}
-          value={answers.tried}
-          onChange={(e) => set('tried', e.target.value)}
-          aria-invalid={errors.tried ? true : undefined}
-          aria-describedby={describedBy('tried', true)}
-          className={cn(gr.input, gr.textarea, errors.tried && gr.inputInvalid)}
-        />
-        <p id={`${fid('tried')}-help`} className={gr.helper}>Up to {LIMITS.tried} characters.</p>
-        {error('tried')}
-      </div>
+      <div key={step} className={styles.stepBody}>{screens[step]}</div>
 
       <input type="hidden" name="source" value={source} readOnly />
       <div aria-hidden="true" className={gr.honeypot}>
@@ -291,16 +338,18 @@ export function ProgrammeForm() {
         </label>
       </div>
 
-      {/* The security check loads only once the visitor starts the form. */}
-      <div className={gr.turnstile}>
-        {started && <TurnstileWidget key={challenge} onVerify={onVerify} onExpire={newChallenge} onError={onChallengeError} />}
-        {tokenMissing && !token && (
-          <p className={gr.error} role="alert">
-            <span aria-hidden="true" className={gr.errorMark}>!</span>
-            Please complete the security check.
-          </p>
-        )}
-      </div>
+      {/* The security check loads only on the last step, so it is fresh when the application is sent. */}
+      {step === LAST_STEP && (
+        <div className={gr.turnstile}>
+          <TurnstileWidget key={challenge} onVerify={onVerify} onExpire={newChallenge} onError={onChallengeError} />
+          {tokenMissing && !token && (
+            <p className={gr.error} role="alert">
+              <span aria-hidden="true" className={gr.errorMark}>!</span>
+              Please complete the security check.
+            </p>
+          )}
+        </div>
+      )}
 
       {failure !== null && (
         <div ref={alertRef} tabIndex={-1} role="alert" className={cn(gr.status, gr.statusError, styles.failure)}>
@@ -316,19 +365,37 @@ export function ProgrammeForm() {
         </div>
       )}
 
-      <SiteButton type="submit" variant="conversion" size="lg" arrow={!busy} disabled={!hydrated || busy} className={gr.quickSubmit}>
-        {busy ? (
-          <span className={gr.busy}>
-            <span aria-hidden="true" className={gr.spinner} />
-            {FORM.busy}
-          </span>
-        ) : (
-          FORM.button
-        )}
-      </SiteButton>
-      <p className={gr.quickNote}>
-        {FORM.privacy} <Link href="/privacy" className={gr.inlineLink}>Privacy Policy</Link>
-      </p>
+      <div className={styles.formActions}>
+        {step > 0 && <SiteButton variant="tertiary" arrow={false} disabled={busy} onClick={() => goTo(step - 1)}>{FORM.back}</SiteButton>}
+        <SiteButton key={step === LAST_STEP ? 'send' : 'next'} type="submit" variant="conversion" size="lg" arrow={!busy} purpose={step === LAST_STEP ? 'submit' : 'next'} disabled={!hydrated || busy} className={styles.formNext}>
+          {busy ? (
+            <span className={gr.busy}>
+              <span aria-hidden="true" className={gr.spinner} />
+              {FORM.busy}
+            </span>
+          ) : step === LAST_STEP ? FORM.button : FORM.next}
+        </SiteButton>
+      </div>
+      {step === LAST_STEP && (
+        <p className={gr.quickNote}>
+          {FORM.privacy} <Link href="/privacy" className={gr.inlineLink}>Privacy Policy</Link>
+        </p>
+      )}
     </form>
   )
+}
+
+function focusField(field: ProgrammeField) {
+  const node = document.getElementById(fid(field))
+  const target = node?.matches('input, textarea') ? node : node?.querySelector<HTMLElement>('input')
+  target?.focus()
+}
+
+/** Focus a heading and make sure the top of the form is in view, without a jump when it already is. */
+function bringIn(node: HTMLElement | null) {
+  if (!node) return
+  node.focus({ preventScroll: true })
+  const card = node.closest('form, [data-state]') ?? node
+  const { top } = card.getBoundingClientRect()
+  if (top < 80 || top > window.innerHeight * 0.4) card.scrollIntoView({ block: 'start', behavior: 'instant' as ScrollBehavior })
 }

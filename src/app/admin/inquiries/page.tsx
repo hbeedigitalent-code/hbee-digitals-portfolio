@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation'
 import { ArrowLeft, Mail } from 'lucide-react'
 import { supabase } from '@/lib/supabase'
 import { filterInquiries, growthReviewSource, inquiryCounts, inquiryPreview, isChecklistRequest, isGrowthReviewRequest, mailtoHref, type Inquiry, type InquiryFilter } from '@/lib/admin/inquiries'
+import { answerSections } from '@/lib/growth-programme/application'
 import {
   AdminButton,
   AdminCallout,
@@ -70,6 +71,7 @@ export default function InquiriesPage() {
   }, [router, fetchMessages])
 
   const selected = messages.find((m) => m.id === selectedId) || null
+  const answers = answerSections(selected?.application_answers)
   const counts = inquiryCounts(messages)
   const visible = filterInquiries(messages, { filter, query })
 
@@ -202,10 +204,23 @@ export default function InquiriesPage() {
                       { label: 'Timeline', value: selected.timeline },
                     ].filter((f) => f.value || ['Email', 'About'].includes(f.label))}
                   />
-                  <div>
-                    <h3 className="mb-2 text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">Message</h3>
-                    <p className="whitespace-pre-line break-words rounded-xl bg-[var(--bg-section)] p-4 text-sm leading-relaxed text-[var(--text-primary)]">{selected.message}</p>
-                  </div>
+                  {answers?.map((section) => (
+                    <div key={section.title}>
+                      <h3 className="mb-2 text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">{section.title}</h3>
+                      <AdminFacts items={section.rows} />
+                    </div>
+                  ))}
+                  {answers ? (
+                    <details>
+                      <summary className="cursor-pointer text-sm font-semibold text-[var(--text-secondary)]">Application as plain text</summary>
+                      <p className="mt-2 whitespace-pre-line break-words rounded-xl bg-[var(--bg-section)] p-4 text-sm leading-relaxed text-[var(--text-primary)]">{selected.message}</p>
+                    </details>
+                  ) : (
+                    <div>
+                      <h3 className="mb-2 text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">Message</h3>
+                      <p className="whitespace-pre-line break-words rounded-xl bg-[var(--bg-section)] p-4 text-sm leading-relaxed text-[var(--text-primary)]">{selected.message}</p>
+                    </div>
+                  )}
                   <div className="flex flex-wrap items-center gap-2 border-t border-[var(--border)] pt-4">
                     <a href={mailtoHref(selected.email, `Response to your inquiry about ${selected.service || 'your project'}`)} className={adminBtn('primary')}>
                       <Mail aria-hidden="true" className="h-4 w-4" /> Reply by email

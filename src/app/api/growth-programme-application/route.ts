@@ -2,9 +2,9 @@
 //
 // PUBLIC endpoint behind the application form on /growth-programme. Same pattern as /api/growth-support-application.
 //
-// Stored in the existing contact_submissions table, with the column values the other public forms write, so the Admin inbox
-// needs no change and no migration is needed. `service` marks the row. It records an application and nothing else: it does not
-// accept anyone or count places.
+// Stored in the existing contact_submissions table, with the column values the other public forms write; `service` marks the row.
+// The answers go to the optional `application_answers` column (scripts/growth-programme-answers-01-forward.sql) and, as plain text,
+// to `message`. It records an application and nothing else: it does not accept, reject or score anyone, or count places.
 //
 // ORDER (cheapest rejection first): rate limit → open/closed → honeypot → Turnstile → validation → duplicate check → insert →
 // best-effort emails. Once the row exists, no email problem can fail the request.
@@ -22,6 +22,8 @@ import { sendProgrammeConfirmation, sendProgrammeNotification } from '@/lib/emai
 
 const HONEYPOT_FIELD = 'hb_extra'
 const DUPLICATE_WINDOW_MS = 10 * 60_000
+/** What PostgREST and PostgreSQL answer when a named column is not there. */
+const MISSING_COLUMN = ['PGRST204', '42703']
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
 const refuse = (status: number, error: string, extra: Record<string, unknown> = {}, headers?: Record<string, string>) =>
@@ -63,6 +65,11 @@ export async function POST(req: Request) {
       return refuse(turnstile.reason === 'not-configured' ? 500 : 400, 'security_check', { detail: turnstileFailureMessage(turnstile.reason) })
     }
 
+    // A page opened before the five-step form existed still sends the old questions.
+    if ('orders' in body && !('firstOrder' in body)) {
+      return refuse(400, 'outdated_form', { detail: 'The application form has been updated. Please refresh this page and apply again.' })
+    }
+
     const validation = validateProgrammeApplication(body)
     if (!validation.ok) return refuse(400, 'invalid_field', { field: validation.field, detail: validation.error })
     const application = validation.value
@@ -85,30 +92,31 @@ export async function POST(req: Request) {
         row.website === application.store &&
         row.message === message &&
         row.full_name === application.name &&
-        (row.phone ?? null) === application.whatsapp,
+        (row.phone ?? null) === application.phone,
     )
     if (same) return NextResponse.json({ success: true, duplicate: true })
 
-    const { data: saved, error: dbError } = await supabase
-      .from('contact_submissions')
-      .insert([
-        {
-          full_name: application.name,
-          email: application.email,
-          company: null,
-          phone: application.whatsapp,
-          website: application.store,
-          service: PROGRAMME_SERVICE,
-          message,
-          form_type: 'contact',
-          source: 'website_contact_form',
-          status: 'new',
-          is_read: false,
-          created_at: new Date().toISOString(),
-        },
-      ])
-      .select()
-      .single()
+    const row = {
+      full_name: application.name,
+      email: application.email,
+      company: application.answers.store_name,
+      phone: application.phone,
+      website: application.store,
+      service: PROGRAMME_SERVICE,
+      message,
+      form_type: 'contact',
+      source: 'website_contact_form',
+      status: 'new',
+      is_read: false,
+      created_at: new Date().toISOString(),
+    }
+    const save = (values: Record<string, unknown>) => supabase.from('contact_submissions').insert([values]).select().single()
+    let { data: saved, error: dbError } = await save({ ...row, application_answers: application.answers })
+    if (dbError && MISSING_COLUMN.includes(dbError.code)) {
+      // Nothing was stored. `message` holds every answer, so an application is never lost over the optional column.
+      console.error('[growth-programme] application_answers column is missing: run scripts/growth-programme-answers-01-forward.sql')
+      ;({ data: saved, error: dbError } = await save(row))
+    }
 
     if (dbError) {
       console.error('[growth-programme] database error:', dbError.message)
