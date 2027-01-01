@@ -16,12 +16,14 @@ import { checkRateLimit, type RateLimitName } from '@/lib/rate-limit'
 import { fail, sameOriginOrRefuse } from './http'
 
 /**
- * The ONLY database functions this API may call. Everything that publishes, claims, hands off, resumes, changes the
- * hand-off mode, or records worker outcomes is deliberately absent; tests pin this list.
+ * The ONLY database functions this API may call. Everything that publishes, claims, hands off, changes the hand-off mode or
+ * records worker outcomes is deliberately absent; tests pin this list. content_resume is used by the resume route alone,
+ * content_record_rls_status by the safety check, and content_alert_resolve by alert dismissal.
  */
 export const ALLOWED_RPC = [
   'content_reserve', 'content_package_save', 'content_approve', 'content_schedule', 'content_item_action', 'content_pause',
   'content_is_approver', 'content_health', 'content_buffer_status', 'content_render_post', 'content_package_hash', 'content_render_hash',
+  'content_resume', 'content_record_rls_status', 'content_alert_resolve',
 ] as const
 export type AllowedRpc = (typeof ALLOWED_RPC)[number]
 

@@ -40,7 +40,7 @@ function reset() {
     user: null, cookie: undefined, adminRow: null, adminErr: null, secret: 'unit-test-secret-not-a-real-one', serviceKey: SERVICE_KEY,
     approvers: new Set([ADMIN]), rpc: {}, rpcThrow: null, rate: { ok: true, degraded: false },
     settings: { publishing_paused: true, handoff_mode: 'at_due', public_media_bucket: 'blog-publishing', public_media_base_url: 'https://p.test/storage/v1/object/public/blog-publishing/', approver_user_ids: [ADMIN], rls_last_ok: true },
-    settingsErr: null, env: {}, items: [], itemsErr: null, objects: new Map(), storageErr: {},
+    settingsErr: null, env: { CONTENT_WORKER_ENABLED: 'true', NEXT_PUBLIC_SUPABASE_ANON_KEY: 'anon-test-key' }, tables: {}, items: [], itemsErr: null, objects: new Map(), storageErr: {},
   })
   for (const k of Object.keys(calls)) calls[k].length = 0
 }
@@ -49,14 +49,16 @@ class NextRes extends Response { static json(value, init) { return Response.json
 const env = new Proxy({}, { get: (_, k) => ({ ...(state.env || {}), ADMIN_2FA_COOKIE_SECRET: state.secret || undefined, SUPABASE_SERVICE_ROLE_KEY: state.serviceKey || undefined, NODE_ENV: 'test', ...(state.env && state.env.NEXT_PUBLIC_SUPABASE_URL ? { NEXT_PUBLIC_SUPABASE_URL: state.env.NEXT_PUBLIC_SUPABASE_URL } : { NEXT_PUBLIC_SUPABASE_URL: 'http://db.invalid' }) })[k] })
 
 function makeDb() {
-  const match = (table, f) => (state.tables?.[table] ?? (table === 'content_items' ? state.items : [])).filter((r) => f.eq.every(([k, v]) => r[k] === v) && f.is.every(([k, v]) => (v === null ? r[k] == null : r[k] === v)))
+  const match = (table, f) => (state.tables?.[table] ?? (table === 'content_items' ? state.items : [])).filter((r) => f.eq.every(([k, v]) => r[k] === v) && f.is.every(([k, v]) => (v === null ? r[k] == null : r[k] === v)) && f.more.every((t) => t(r)))
   return {
     from(table) {
       calls.tables.push(table)
-      const f = { eq: [], is: [] }; let head = false
+      const f = { eq: [], is: [], more: [] }; let head = false
       const q = {
         select(_c, o) { if (o && o.head) head = true; return q },
-        eq(k, v) { f.eq.push([k, v]); return q }, is(k, v) { f.is.push([k, v]); return q }, order() { return q }, limit() { return q },
+        eq(k, v) { f.eq.push([k, v]); return q }, is(k, v) { f.is.push([k, v]); return q },
+        in(k, v) { f.more.push((r) => v.includes(r[k])); return q }, neq(k, v) { f.more.push((r) => r[k] !== v); return q },
+        lte(k, v) { f.more.push((r) => r[k] != null && r[k] <= v); return q }, gt(k, v) { f.more.push((r) => r[k] != null && r[k] > v); return q }, order() { return q }, limit() { return q },
         async maybeSingle() {
           if (table === 'admin_users') return { data: state.adminRow, error: state.adminErr }
           if (table === 'content_settings') return { data: state.settingsErr ? null : state.settings, error: state.settingsErr }
@@ -141,6 +143,10 @@ const ROUTES = {
   reserve: { file: `${A}/route.ts`, fn: 'POST', mut: true, url: '/api/admin/content', body: {}, headers: { 'idempotency-key': 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa' } },
   status: { file: `${A}/status/route.ts`, fn: 'GET', mut: false, url: '/api/admin/content/status' },
   pause: { file: `${A}/pause/route.ts`, fn: 'POST', mut: true, url: '/api/admin/content/pause', body: {} },
+  resume: { file: `${A}/resume/route.ts`, fn: 'POST', mut: true, url: '/api/admin/content/resume', body: { confirm: 'RESUME' } },
+  check: { file: `${A}/safety-check/route.ts`, fn: 'POST', mut: true, url: '/api/admin/content/safety-check', body: {} },
+  activity: { file: `${A}/activity/route.ts`, fn: 'GET', mut: false, url: '/api/admin/content/activity' },
+  alerts: { file: `${A}/alerts/route.ts`, fn: 'POST', mut: true, url: '/api/admin/content/alerts', body: { alert_id: ITEM } },
   detail: { file: `${A}/[id]/route.ts`, fn: 'GET', mut: false, url: `/api/admin/content/${ITEM}`, params: { id: ITEM } },
   pkg: { file: `${A}/[id]/package/route.ts`, fn: 'PUT', mut: true, url: `/api/admin/content/${ITEM}/package`, params: { id: ITEM }, body: { package: { schema: 'hbee.content.package/1' }, expected_rev: 1 } },
   initiate: { file: `${A}/[id]/media/initiate/route.ts`, fn: 'POST', mut: true, url: `/api/admin/content/${ITEM}/media/initiate`, params: { id: ITEM }, body: claimOf(png(100, 80), 'image/png') },
@@ -243,7 +249,7 @@ async function main() {
   for (const [rname, r] of MUTATING) {
     reset(); const l = makeLoader(); await asAdmin(l)
     state.approvers = new Set(); state.items = [{ id: ITEM, publish_state: 'draft', package: { media: [] }, created_by: ADMIN, package_rev: 1, slug: null }]
-    for (const n of ['content_reserve', 'content_package_save', 'content_approve', 'content_schedule', 'content_item_action', 'content_pause']) state.rpc[n] = { data: { result: 'forbidden' }, error: null }
+    for (const n of ['content_reserve', 'content_package_save', 'content_approve', 'content_schedule', 'content_item_action', 'content_pause', 'content_resume']) state.rpc[n] = { data: { result: 'forbidden' }, error: null }
     const out = await call(l, r)
     eq(out.status, 403, `${rname}: an admin who is not an approver is refused`)
     eq(calls.storage.filter((s) => s.op !== 'download').length, 0, `${rname}: nothing was written to Storage for a non-approver`)
@@ -264,7 +270,7 @@ async function main() {
     state.rpc.content_reserve = { data: { result: 'ok', item_id: ITEM, target_post_id: TARGET }, error: null }
     await call(l2, ROUTES.reserve); deep(calls.rpc.find((c) => c.name === 'content_reserve').args, { p_actor: ADMIN }, 'reserve passes the SESSION user as the actor')
     for (const [rname, r] of Object.entries(ROUTES)) {
-      if (!r.mut || ['reserve', 'initiate', 'finalize'].includes(rname)) continue
+      if (!r.mut || ['reserve', 'initiate', 'finalize', 'check', 'alerts'].includes(rname)) continue // these two record no actor: they require the approver check instead
       reset(); const l3 = makeLoader(); await asAdmin(l3); state.items = [{ id: ITEM, publish_state: 'draft', package: {}, package_rev: 1 }]
       await call(l3, r)
       const c = calls.rpc.find((x) => x.name.startsWith('content_') && x.name !== 'content_is_approver')
@@ -285,7 +291,7 @@ async function main() {
     for (const id of ['not-a-uuid', '1', "' OR 1=1 --", '../../etc/passwd', ITEM + 'x', '']) await bad(rname, { params: { id }, url: r.url.replace(ITEM, encodeURIComponent(id) || 'x') }, 404, 'not_found', `item id "${id.slice(0, 12)}"`)
     await bad(rname, { params: undefined }, 404, 'not_found', 'missing id')
   }
-  for (const rname of ['pkg', 'initiate', 'finalize', 'approve', 'schedule', 'action']) {
+  for (const rname of ['pkg', 'initiate', 'finalize', 'approve', 'schedule', 'action', 'resume', 'check', 'alerts']) {
     await bad(rname, { headers: { 'content-type': 'text/plain' } }, 415, 'unsupported_media_type', 'wrong content type')
     await bad(rname, { headers: { 'content-type': undefined } }, 415, 'unsupported_media_type', 'missing content type')
     await bad(rname, { rawBody: '{not json' }, 400, 'bad_json', 'malformed JSON')
@@ -304,7 +310,7 @@ async function main() {
   await bad('pkg', { body: { package: {}, expected_rev: 1, ack_invalidation: 'yes' } }, 400, 'bad_ack', 'ack_invalidation not a boolean')
   for (const d of ['2030-02-30', '2030-13-01', '30-01-2030', '2030-1-5', '2030-01-15T06:00:00Z', '', null, 20300115]) await bad('schedule', { body: { local_date: d } }, 400, 'bad_date', `date ${JSON.stringify(d)}`)
   await bad('schedule', { body: {} }, 400, 'bad_date', 'date missing')
-  for (const a of ['retry', 'manual_verify', 'publish', 'resume_all', 'PAUSE', '', null, 7, 'pause; drop table']) await bad('action', { body: { action: a } }, 400, 'bad_action', `action ${JSON.stringify(a)}`)
+  for (const a of ['publish', 'publish_now', 'verify', 'resume_all', 'PAUSE', '', null, 7, 'pause; drop table']) await bad('action', { body: { action: a } }, 400, 'bad_action', `action ${JSON.stringify(a)}`)
   for (const h of ['A'.repeat(64), 'a'.repeat(63), 'a'.repeat(65), 'g'.repeat(64), '', null]) await bad('approve', { body: { ...ROUTES.approve.body, package_hash: h } }, 400, 'bad_hash', `package_hash ${JSON.stringify(h)}`)
   await bad('approve', { body: { ...ROUTES.approve.body, render_hash: 'zz' } }, 400, 'bad_hash', 'render_hash')
   await bad('approve', { body: { ...ROUTES.approve.body, media_attest: 'x' } }, 400, 'bad_attestation', 'attest not an array')
@@ -327,6 +333,9 @@ async function main() {
     await bad(rname, { body: { ...g, sha256: 'a'.repeat(63) } }, 400, 'bad_media_claim', 'short sha256')
   }
   await bad('list', { url: '/api/admin/content?state=published' }, 400, 'bad_state', 'unknown state filter')
+  for (const c of [undefined, '', 'resume', 'RESUME ', true, null]) await bad('resume', { body: { confirm: c } }, 400, 'confirmation_required', `resume confirmed with ${JSON.stringify(c)}`)
+  for (const n of [-1, 1.5, '0', true]) await bad('resume', { body: { confirm: 'RESUME', accept_due: n } }, 400, 'bad_confirmation', `resume accept_due ${JSON.stringify(n)}`)
+  for (const a of ['', 'x', null, 7]) await bad('alerts', { body: { alert_id: a } }, 400, 'bad_alert', `alert id ${JSON.stringify(a)}`)
   await bad('pause', { body: { force: true } }, 400, 'unexpected_field', 'pause with a field')
   await bad('reserve', { headers: { 'idempotency-key': undefined } }, 400, 'idempotency_key_required', 'missing idempotency key')
   await bad('reserve', { headers: { 'idempotency-key': 'not-a-uuid' } }, 400, 'idempotency_key_required', 'bad idempotency key')
@@ -348,6 +357,9 @@ async function main() {
     ['schedule', 'content_schedule', { result: 'date_required' }, 422],
     ['action', 'content_item_action', { result: 'ok' }, 200], ['action', 'content_item_action', { result: 'not_allowed', state: 'verified', action: 'pause' }, 409],
     ['action', 'content_item_action', { result: 'already_live', hint: 'edit through the Insights editor' }, 409], ['action', 'content_item_action', { result: 'needs_reschedule' }, 409],
+    ['resume', 'content_resume', { result: 'ok' }, 200], ['resume', 'content_resume', { result: 'forbidden' }, 403], ['resume', 'content_resume', { result: 'selftest_failed' }, 409], ['resume', 'content_resume', { result: 'rls_not_ok' }, 409],
+    ['resume', 'content_resume', { result: 'rls_recheck_required' }, 409], ['resume', 'content_resume', { result: 'banana' }, 500], ['resume', 'content_resume', null, 500],
+    ['action', 'content_item_action', { result: 'banana' }, 500],
     ['pause', 'content_pause', { result: 'ok' }, 200], ['pause', 'content_pause', { result: 'forbidden' }, 403],
     // Unknown, missing, or malformed results must NEVER read as success.
     ['pkg', 'content_package_save', { result: 'banana' }, 500], ['pkg', 'content_package_save', {}, 500], ['schedule', 'content_schedule', { result: 'ok' }, 500],
@@ -512,7 +524,20 @@ async function main() {
     reset(); l = makeLoader(); await asAdmin(l); state.settingsErr = { code: '42501' }; out = await call(l, ROUTES.status); eq(out.status, 500, 'a settings read failure is a 500, never "all good"')
     reset(); l = makeLoader(); await asAdmin(l); state.rpc.content_pause = { data: { result: 'ok' }, error: null }; out = await call(l, ROUTES.pause); eq(out.status, 200, 'pause engages')
     deep(calls.rpc.filter((c) => c.name !== 'content_is_approver').map((c) => c.name), ['content_pause'], 'pause calls only content_pause')
-    ok(!fs.existsSync(path.join(root, A, 'resume')), 'there is NO resume route'); ok(!fs.existsSync(path.join(root, A, '[id]', 'publish')), 'there is NO publish route')
+    ok(!fs.existsSync(path.join(root, A, '[id]', 'publish')) && !fs.existsSync(path.join(root, A, 'publish')), 'there is NO publish-now route: only the worker publishes')
+    // Resume: every way it must refuse, and that a refusal never reaches the database function.
+    const resumed = () => calls.rpc.some((c) => c.name === 'content_resume')
+    for (const env of [{}, { CONTENT_WORKER_ENABLED: 'false' }, { CONTENT_WORKER_ENABLED: 'TRUE' }, { CONTENT_WORKER_ENABLED: 'true', VERCEL: '1', VERCEL_ENV: 'preview' }, { CONTENT_WORKER_ENABLED: 'true', VERCEL: '1' }]) { reset(); l = makeLoader(); await asAdmin(l); state.env = env; out = await call(l, ROUTES.resume); eq(out.json.error, 'worker_not_enabled', 'resume is refused with ' + JSON.stringify(env)); ok(!resumed(), 'and the switch is not touched') }
+    const due = { id: ITEM, publish_state: 'scheduled', is_paused: false, scheduled_for: '2020-01-01T05:00:00Z' }
+    reset(); l = makeLoader(); await asAdmin(l); state.items = [due]; out = await call(l, ROUTES.resume); eq(out.status, 409, 'overdue articles block a plain resume'); eq(out.json.due, 1, 'with their number'); ok(!resumed(), 'untouched')
+    out = await call(l, ROUTES.resume, { body: { confirm: 'RESUME', accept_due: 2 } }); eq(out.status, 409, 'the accepted number must match exactly'); ok(!resumed(), 'untouched'); out = await call(l, ROUTES.resume, { body: { confirm: 'RESUME', accept_due: 1 } }); eq(out.status, 200, 'accepted'); deep(calls.rpc.find((c) => c.name === 'content_resume').args, { p_actor: ADMIN }, 'as the session user')
+    reset(); l = makeLoader(); await asAdmin(l); state.items = [{ ...due, is_paused: true }, { ...due, publish_state: 'draft' }, { ...due, scheduled_for: '2999-01-01T05:00:00Z' }]; eq((await call(l, ROUTES.resume)).status, 200, 'held, unapproved and future articles do not count as overdue')
+    reset(); l = makeLoader(); await asAdmin(l); state.itemsErr = { code: 'X' }; eq((await call(l, ROUTES.resume)).status, 500, 'an unreadable queue is an error'); ok(!resumed(), 'not a resume')
+    // Alerts: the two safety alerts cannot be dismissed
+    for (const [key, status] of [['rls_gate', 409], ['selftest', 409], ['slug_conflict:x', 200]]) { reset(); l = makeLoader(); await asAdmin(l); state.tables = { content_alerts: [{ id: ITEM, dedupe_key: key, state: 'open' }] }; out = await call(l, ROUTES.alerts); eq(out.status, status, 'dismiss ' + key); eq(calls.rpc.some((c) => c.name === 'content_alert_resolve'), status === 200, key + ': resolved only when allowed') }
+    reset(); l = makeLoader(); await asAdmin(l); eq((await call(l, ROUTES.alerts)).status, 404, 'an unknown alert is 404')
+    // The safety check never reports success it did not get
+    for (const [posts, answer, status] of [[[], { ok: true, paused: true }, 200], [[], { ok: true, paused: true, code: null }, 200], [[], { result: 'ok' }, 409], [[], null, 409], [[{ id: 1, status: 'draft' }], { ok: false, code: 'rls_canary_leak', paused: true }, 409]]) { reset(); l = makeLoader(); await asAdmin(l); state.tables = { blog_posts: posts }; state.rpc.content_record_rls_status = { data: answer, error: null }; out = await call(l, ROUTES.check); eq(out.status, status, 'safety check ' + JSON.stringify(answer)); eq(calls.rpc.find((c) => c.name === 'content_record_rls_status').args.p_canary_leak, posts.length > 0, 'the database is told exactly what an anonymous visitor could see') }
     reset(); l = makeLoader(); await asAdmin(l); state.rpc.content_item_action = { data: { result: 'ok' }, error: null }
     await call(l, ROUTES.action, { body: { action: 'resume' } }); deep(calls.rpc.find((c) => c.name === 'content_item_action').args, { p_item: ITEM, p_actor: ADMIN, p_action: 'resume' }, "an item-level 'resume' is the per-item hold, not the global switch")
     eq(calls.tables.includes('content_settings'), false, 'no route reads or writes settings through an item action')
@@ -522,11 +547,11 @@ async function main() {
     const files = []
     const walk = (d) => { for (const e of fs.readdirSync(path.join(root, d), { withFileTypes: true })) e.isDirectory() ? walk(path.join(d, e.name)) : files.push(path.join(d, e.name)) }
     walk(A)
-    ok(files.length === 11, `exactly 11 route files exist (${files.length}); a new route must be reviewed and added here`)
+    ok(files.length === 15, `exactly 15 route files exist (${files.length}); a new route must be reviewed and added here`)
     const guardSrc = stripComments(read('src/lib/content-publishing/guard.ts'))
     const allowed = [...guardSrc.match(/ALLOWED_RPC = \[([\s\S]*?)\] as const/)[1].matchAll(/'(content_[a-z_]+)'/g)].map((m) => m[1]).sort()
-    deep(allowed, ['content_approve', 'content_buffer_status', 'content_health', 'content_is_approver', 'content_item_action', 'content_package_hash', 'content_package_save', 'content_pause', 'content_render_hash', 'content_render_post', 'content_reserve', 'content_schedule'].sort(), 'the database allowlist is exactly the reviewed set')
-    for (const forbidden of ['content_resume', 'content_claim', 'content_handoff_apply', 'content_set_handoff_mode', 'content_emergency_pause', 'content_buffer_apply', 'content_record_attempt', 'content_record_verification', 'content_recover_stale', 'content_tick_begin', 'content_record_rls_status', 'content_publication_input']) ok(!allowed.includes(forbidden), `${forbidden} is not callable from the API`)
+    deep(allowed, ['content_alert_resolve', 'content_record_rls_status', 'content_resume', 'content_approve', 'content_buffer_status', 'content_health', 'content_is_approver', 'content_item_action', 'content_package_hash', 'content_package_save', 'content_pause', 'content_render_hash', 'content_render_post', 'content_reserve', 'content_schedule'].sort(), 'the database allowlist is exactly the reviewed set')
+    for (const forbidden of ['content_claim', 'content_handoff_apply', 'content_set_handoff_mode', 'content_emergency_pause', 'content_buffer_apply', 'content_record_attempt', 'content_record_verification', 'content_recover_stale', 'content_tick_begin', 'content_publication_input', 'content_alert_upsert', 'content_log']) ok(!allowed.includes(forbidden), `${forbidden} is not callable from the API`)
     for (const f of files) {
       const src = stripComments(read(f))
       ok(!/\.storage\b|PUBLIC_BUCKET|promoteMediaToPublic/.test(src), `${f}: has no direct Storage access, no public-bucket constant and no worker copy function`)
@@ -534,18 +559,19 @@ async function main() {
       ok(!/blog-images/.test(src), `${f}: never mentions the existing blog-images bucket`)
       ok(!/\.from\(\s*['"]blog_posts['"]/.test(src), `${f}: never touches blog_posts`)
       ok(!/\.(insert|update|upsert|delete)\(/.test(src), `${f}: performs no direct table write (all writes go through audited database functions)`)
-      ok(!/content_resume|content_claim|content_handoff|publishing_paused\s*[:=]/.test(src.replace(/'publishing_paused[^']*'/g, '')), `${f}: cannot clear or bypass the pause switch`)
+      ok(!/content_claim|content_handoff|runContentTick|publishing_paused\s*[:=]/.test(src.replace(/'publishing_paused[^']*'/g, '')), `${f}: cannot publish or bypass the pause switch`)
+      ok(!/content_resume/.test(src) || f === path.join(A, 'resume', 'route.ts'), `${f}: only the resume route can switch publishing on`)
       ok(!/supabaseAdmin|SUPABASE_SERVICE_ROLE_KEY|process\.env/.test(src), `${f}: does not read or build credentials itself`)
       ok(!/NEXT_PUBLIC_[A-Z_]*(SERVICE|SECRET)/.test(src), `${f}: no public-env credential`)
       ok(!/['"]use client['"]/.test(src), `${f}: server-only`)
     }
     const routeOnly = files.filter((f) => f.endsWith('route.ts'))
-    eq(routeOnly.length, 11, 'route files on disk: 11')
+    eq(routeOnly.length, 15, 'route files on disk: 15')
     const handlerCount = routeOnly.reduce((n, f) => n + (read(f).match(/export async function (GET|POST|PUT|DELETE|PATCH)\b/g) || []).length, 0)
-    eq(handlerCount, 12, 'HTTP handlers on disk: 12 (11 files; the collection route serves both GET and POST)')
+    eq(handlerCount, 16, 'HTTP handlers on disk: 16 (15 files; the collection route serves both GET and POST)')
     eq(handlerCount, Object.keys(ROUTES).length, 'every handler on disk has exactly one entry in the ROUTES table, so every handler is exercised by the authorization matrix')
     const verbs = routeOnly.flatMap((f) => (read(f).match(/export async function (GET|POST|PUT)\b/g) || []).map((m) => m.split(' ').pop() + ' ' + f.replace(/\\/g, '/').replace('src/app', '').replace('/route.ts', '')))
-    eq(new Set(verbs).size, 12, 'no verb+path is declared twice')
+    eq(new Set(verbs).size, 16, 'no verb+path is declared twice')
     for (const f of routeOnly) ok(/guardContentRequest\(request,/.test(read(f)), `${f}: every handler starts with the shared gate`)
     for (const f of routeOnly) { const m = read(f).match(/export async function (GET|POST|PUT|DELETE|PATCH)/g) || []; ok(m.every((x) => /GET|POST|PUT/.test(x)), `${f}: only GET/POST/PUT are exported (no DELETE or PATCH)`) }
     for (const f of routeOnly) { const src = read(f); const handlers = [...src.matchAll(/export async function (GET|POST|PUT)[\s\S]*?(?=export async function|$)/g)]; for (const h of handlers) { const mut = h[1] !== 'GET'; ok(mut ? /mutating: true/.test(h[0]) : /mutating: false/.test(h[0]), `${f} ${h[1]}: mutating flag matches the verb (mutations get the same-origin check)`) } }
@@ -682,27 +708,29 @@ async function main() {
     r = await run({ publishing_paused: false }); eq(st(r, 'paused'), 'warn', 'RUNNING is flagged'); eq(r.json.paused, false, 'reported as running'); r = await run({ handoff_mode: 'lead' }); eq(st(r, 'mode'), 'warn', 'unexpected mode flagged')
     ok(!r.text.includes(SERVICE_KEY), 'no service-role key in the status')
 
-    // K3. the dashboard source is read-only and carries no credentials
-    const dash = ['src/app/admin/content/page.tsx', 'src/app/admin/content/[id]/page.tsx', 'src/components/admin/content/ContentUi.tsx']
+    // K3. the screens: no credentials, one narrow way out, and every risky control guarded
+    const C = 'src/components/admin/content', UI = C + '/ContentUi.tsx', STAGE = C + '/stage-image.ts', CONTROLS = C + '/PublishingControls.tsx'
+    const dash = ['src/app/admin/content/page.tsx', 'src/app/admin/content/[id]/page.tsx', 'src/app/admin/content/[id]/edit/page.tsx', UI, STAGE, CONTROLS, C + '/ActivityPanel.tsx', C + '/ItemActions.tsx', 'src/lib/admin/content-package.ts']
+    deep(fs.readdirSync(path.join(root, C)).sort(), dash.filter((f) => f.startsWith(C)).map((f) => path.basename(f)).sort(), 'every screen component is reviewed here')
     for (const f of dash) {
       const raw = read(f), src = stripComments(raw)
-      ok(/['"]use client['"]/.test(raw), f + ': client component')
-      ok(!/<form\b|onSubmit|type=["']submit["']/.test(src), f + ': no form and no submit control')
-      ok(!/method:\s*['"](POST|PUT|PATCH|DELETE)['"]/i.test(src) && !/\.(post|put|patch|delete)\(/i.test(src), f + ': no mutating HTTP verb')
-      ok(!/fetch\(/.test(src) || /method:\s*'GET'/.test(src), f + ': every fetch is an explicit GET')
-      ok(!/supabase|createClient|service[_-]?role|SERVICE_ROLE|NEXT_PUBLIC_[A-Z_]*(KEY|SECRET|TOKEN)|process\.env|localStorage|sessionStorage/i.test(src.replace(/NEXT_PUBLIC_SUPABASE_URL/g, '')), f + ': no database client, credential or storage of secrets')
+      if (f.endsWith('.tsx')) ok(/['"]use client['"]/.test(raw), f + ': client component')
+      ok(!/<form\b|onSubmit|type=["']submit["']/.test(src), f + ': no form, so nothing is sent by pressing Enter')
+      ok(!/lib\/content-publishing|lib\/supabase|createClient|service[_-]?role|SERVICE_ROLE|process\.env|localStorage|sessionStorage|document\.cookie/i.test(src.replace(/NEXT_PUBLIC_SUPABASE_URL/g, '')), f + ': no server module, database client, credential or stored secret')
       ok(!/dangerouslySetInnerHTML|innerHTML|eval\(/.test(src), f + ': no raw HTML injection')
-      for (const m of src.matchAll(/<button\b[\s\S]*?>([\s\S]*?)<\/button>/g)) ok(/^\s*(\{loading \? 'Loading…' : 'Reload'\}\s*)$/.test(m[1]), f + ': the only button is Reload (found: ' + m[1].trim().slice(0, 40) + ')')
-      for (const m of src.matchAll(/<(button|a|Link|input|select|textarea)\b[\s\S]*?>([\s\S]*?)<\/\1>|<(input|textarea)\b[^>]*\/?>/g)) ok(!/\b(Approve|Schedule now|Publish|Resume|Pause|Cancel|Archive|Delete|Save|Edit|Retry)\b/i.test(m[2] || ''), f + ': no action-labelled interactive element')
-      ok(!/<(input|textarea)\b/.test(src), f + ': no free-text input (the only form control is the state filter select)')
+      ok(!/\bfetch\(/.test(src) || [UI, STAGE].includes(f), f + ': requests go through the shared helper')
+      ok(!/api\/cron|blog_posts|blog-publishing/.test(src), f + ': the screens cannot reach the worker or the live posts')
+      ok(!/\/resume'/.test(src) || f === CONTROLS, f + ': only the publishing switch calls resume')
     }
-    ok(/sandbox=""/.test(read('src/app/admin/content/[id]/page.tsx')), 'the article preview iframe has an empty sandbox (no scripts, forms or same-origin)')
-    ok(/default-src 'none'/.test(read('src/app/admin/content/[id]/page.tsx')), 'and a restrictive CSP inside it')
+    ok(/if \(!url\.startsWith\('\/api\/admin\/content'\)\) throw/.test(read(UI)), 'the shared helper refuses any other address')
+    eq((stripComments(read(STAGE)).match(/\bfetch\(/g) || []).length, 2, 'image staging makes two direct requests: the signed upload and the library copy')
+    ok(/typed !== 'RESUME'/.test(read(CONTROLS)) && /!status\.workerEnabled/.test(read(CONTROLS)) && /!status\.prerequisites\.rlsGateOk/.test(read(CONTROLS)), 'resume needs the typed word, an enabled worker and a passed safety check')
+    ok(/!read \|\| !preview\?\.available \|\| !mediaReady/.test(read(C + '/ItemActions.tsx')), 'approval needs the owner to confirm reading, a prepared version and verified images')
+    ok(/sandbox=""/.test(read(UI)) && /default-src 'none'/.test(read(UI)) && !/allow-scripts|allow-same-origin/.test(read(UI)), 'the article preview frame has an empty sandbox and a restrictive CSP')
     // access: the page sits under /admin, which middleware guards with session + admin + 2FA; every datum comes from guarded APIs
     const mw = read('src/middleware.ts'); ok(/matcher/.test(mw) && /\/admin\/:path\*/.test(mw), 'middleware covers /admin/:path*'); ok(/admin_users/.test(mw) && /verifyAdmin2FACookie/.test(mw), 'middleware checks active admin and the 2FA cookie')
     ok(fs.existsSync(path.join(root, 'src/app/admin/content/page.tsx')) && !fs.existsSync(path.join(root, 'src/app/(site)/admin')), 'the dashboard lives only under /admin')
-    ok(!/admin\/content/.test(read('src/components/admin/shell/admin-nav.ts')), 'the dashboard is deliberately not added to the sidebar')
-    for (const u of dash.slice(0, 2)) { const m = [...stripComments(read(u)).matchAll(/`\/api\/admin\/content[^`]*`|'\/api\/admin\/content[^']*'/g)].map((x) => x[0].slice(1, -1)); const allowed = ['/api/admin/content/status', '/api/admin/content', '/api/admin/content/${encodeURIComponent(id)}', '/api/admin/content/${encodeURIComponent(id)}/media']; ok(m.length > 0 && m.every((x) => allowed.includes(x)), u + ': it calls only the read-only endpoints (' + [...new Set(m)].join(', ') + ')') }
+    ok(/admin\/content'/.test(read('src/components/admin/shell/admin-nav.ts')), 'the finished screens are in the sidebar')
     // The endpoints the dashboard calls refuse an unauthenticated visitor
     for (const rname of ['list', 'status', 'detail', 'media']) { reset(); const l3 = makeLoader(); state.user = null; const o = await call(l3, ROUTES[rname]); eq(o.status, 401, 'dashboard endpoint ' + rname + ' refuses an unauthenticated visitor'); eq(touched(), 0, rname + ': nothing was read') }
     for (const rname of ['list', 'status', 'detail', 'media']) { reset(); const l3 = makeLoader(); state.user = { id: OTHER }; state.cookie = await sign(l3, OTHER); state.adminRow = null; const o = await call(l3, ROUTES[rname]); eq(o.status, 403, 'dashboard endpoint ' + rname + ' refuses a signed-in non-admin') }
@@ -710,7 +738,7 @@ async function main() {
     for (const rname of ['list', 'status', 'detail', 'media']) { reset(); const l3 = makeLoader(); await asAdmin(l3); state.items = [{ id: ITEM, target_post_id: TARGET, publish_state: 'draft', package: { article: { title: 't' } }, package_rev: 1 }]; await call(l3, ROUTES[rname]); ok(calls.rpc.every((c) => ['content_is_approver', 'content_health', 'content_buffer_status', 'content_package_hash', 'content_render_post', 'content_render_hash'].includes(c.name)), rname + ': only read-only database functions were called'); ok(!calls.storage.some((x) => ['upload', 'remove'].includes(x.op)), rname + ': no storage write') }
     // GET endpoints reject the mutating verbs at the framework level: only the handlers that exist are exported
     for (const rname of ['status', 'detail', 'media']) { const mod = makeLoader().load(ROUTES[rname].file); deep(Object.keys(mod).filter((k) => /^(GET|POST|PUT|PATCH|DELETE)$/.test(k)), rname === 'status' || rname === 'detail' || rname === 'media' ? ['GET'] : [], rname + ': exports GET only') }
-    deep(Object.keys(makeLoader().load(ROUTES.list.file)).filter((k) => /^(GET|POST|PUT|PATCH|DELETE)$/.test(k)).sort(), ['GET', 'POST'], 'the collection route exports GET and POST only (POST = reserve an empty draft, used by the future editor, not by the dashboard)')
+    deep(Object.keys(makeLoader().load(ROUTES.list.file)).filter((k) => /^(GET|POST|PUT|PATCH|DELETE)$/.test(k)).sort(), ['GET', 'POST'], 'the collection route exports GET and POST only (POST = reserve an empty draft)')
     // the pure helpers
     const cs = makeLoader().load('src/lib/content-publishing/config-status.ts')
     eq(cs.expectedPublicBaseUrl({ NEXT_PUBLIC_SUPABASE_URL: 'https://' + REF + '.supabase.co/' }), good, 'trailing slash tolerated'); eq(cs.expectedPublicBaseUrl({ NEXT_PUBLIC_SUPABASE_URL: 'http://' + REF + '.supabase.co' }), null, 'http is refused'); eq(cs.expectedPublicBaseUrl({ NEXT_PUBLIC_SUPABASE_URL: 'https://evil.com/' + REF + '.supabase.co' }), null, 'a look-alike host is refused'); eq(cs.expectedPublicBaseUrl({}), null, 'unset'); eq(cs.expectedPublicBaseUrl({ NEXT_PUBLIC_SUPABASE_URL: 'x' + 'https://' + REF + '.supabase.co' }), null, 'a prefix before the scheme is refused'); eq(cs.expectedPublicBaseUrl({ NEXT_PUBLIC_SUPABASE_URL: 'https://' + REF + '.supabase.co.evil.com' }), null, 'a suffix after the host is refused'); eq(cs.expectedPublicBaseUrl({ NEXT_PUBLIC_SUPABASE_URL: 'https://' + REF + 'Xsupabase.co' }), null, 'the dot in the host is literal'); eq(cs.expectedPublicBaseUrl({ NEXT_PUBLIC_SUPABASE_URL: 'https://' + REF.toUpperCase() + '.supabase.co' }), null, 'uppercase refs are refused'); eq(cs.expectedPublicBaseUrl({ NEXT_PUBLIC_SUPABASE_URL: 'https://' + REF + '.supabase.co/rest/v1' }), null, 'a path is refused')

@@ -2,9 +2,8 @@
 //
 // POST — engage the GLOBAL publishing pause (content_pause). This is the safe direction only.
 //
-// There is deliberately NO resume route. Clearing publishing_paused is an activation of publishing: it requires the
-// database's own gates (hash self-test, RLS canary) and a separate, explicit owner approval, and it is out of scope for
-// this API. Nothing under /api/admin/content can clear the switch.
+// Always available, with no conditions beyond being an approver. Switching publishing back on is a separate route with far
+// stricter requirements (../resume/route.ts).
 
 import { requireActiveAdmin } from '@/lib/admin-api-auth'
 import { guardContentRequest } from '@/lib/content-publishing/guard'

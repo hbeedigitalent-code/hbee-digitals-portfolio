@@ -8,8 +8,8 @@ import type { GuardOk } from './guard'
 /** States in which the database lets the package be edited (mirrors content_package_save). Media may be staged only then. */
 export const EDITABLE_STATES = ['draft', 'awaiting_schedule', 'scheduled', 'failed_handoff', 'dead', 'cancelled']
 
-/** Only these actions are exposed. retry / manual_verify belong to the worker/verification stage (Phase 3). */
-export const ALLOWED_ACTIONS = ['pause', 'resume', 'unschedule', 'cancel', 'archive'] as const
+/** Only these actions are exposed. The database decides which is legal in each state and records who did it. */
+export const ALLOWED_ACTIONS = ['pause', 'resume', 'unschedule', 'cancel', 'archive', 'retry', 'manual_verify'] as const
 export type ItemAction = (typeof ALLOWED_ACTIONS)[number]
 
 export function idOrRefuse(params: { id?: string } | undefined): { id: string } | { response: Response } {

@@ -7,6 +7,7 @@ import { requireActiveAdmin } from '@/lib/admin-api-auth'
 import { guardContentRequest } from '@/lib/content-publishing/guard'
 import { checklistNow, expectedBaseUrlNow, idempotencyNow } from '@/lib/content-publishing/config-status'
 import { json, serverError } from '@/lib/content-publishing/http'
+import { workerEnabled } from '@/lib/content-publishing/runtime'
 
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
@@ -19,7 +20,7 @@ export async function GET(request: Request) {
       g.rpc('content_health', {}),
       g.rpc('content_buffer_status', {}),
       g.db.from('content_settings')
-        .select('publishing_paused, handoff_mode, public_media_bucket, public_media_base_url, approver_user_ids, rls_last_ok, hash_selftest_expected')
+        .select('publishing_paused, handoff_mode, public_media_bucket, public_media_base_url, approver_user_ids, rls_last_ok, rls_last_checked_at, hash_selftest_expected, alert_recipients')
         .maybeSingle(),
       g.rpc('content_is_approver', { p_actor: g.userId }),
     ])
@@ -33,7 +34,9 @@ export async function GET(request: Request) {
       callerIsApprover: approver.data === true,
       // The caller's OWN id, so the owner can copy it into the approver configuration. Never any other user's id.
       callerUserId: g.userId,
-      checklist: checklistNow(s, approver.data === true),
+      checklist: checklistNow(s, approver.data === true, workerEnabled()),
+      workerEnabled: workerEnabled(),
+      safetyCheckedAt: s.rls_last_checked_at ?? null,
       idempotency: idempotencyNow(),
       expectedPublicMediaBaseUrl: expectedBaseUrlNow(),
       prerequisites: {

@@ -109,6 +109,9 @@ const FAILURE_CODES: Record<string, Mapped> = {
   slot_taken: { status: 409, error: 'slot_taken', message: 'Another item is already scheduled for that day.' },
   not_allowed: { status: 409, error: 'not_allowed', message: 'That action is not allowed in the item\'s current state.' },
   needs_reschedule: { status: 409, error: 'needs_reschedule', message: 'The schedule is stale. Choose a new date.' },
+  selftest_failed: { status: 409, error: 'selftest_failed', message: 'The system self-test failed. Publishing stays paused.' },
+  rls_not_ok: { status: 409, error: 'rls_not_ok', message: 'The public-access policy is not as expected. Publishing stays paused.' },
+  rls_recheck_required: { status: 409, error: 'rls_recheck_required', message: 'Run the safety check first.' },
   already_live: { status: 409, error: 'already_live', message: 'The post is already live.' },
 }
 

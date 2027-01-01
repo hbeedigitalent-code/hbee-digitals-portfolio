@@ -78,6 +78,7 @@ export const ADMIN_NAV: AdminNavGroup[] = [
     items: [
       { label: 'Portfolio', href: '/admin/portfolio' },
       { label: 'Insights', href: '/admin/blog' },
+      { label: 'Article publishing', href: '/admin/content' },
       { label: 'Testimonials', href: '/admin/testimonials' },
       { label: 'Media Library', href: '/admin/media' },
       { label: 'Trusted Brands', href: '/admin/trust' },

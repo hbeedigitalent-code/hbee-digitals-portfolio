@@ -2,16 +2,17 @@
 
 Server-side API that sits on top of the C1 database (`content_*` tables and functions) and the Storage architecture
 (`blog-staging` private, `blog-publishing` public). It prepares, validates, approves and schedules blog content.
-**It never publishes.** Publication is the Phase 3 worker's job, and only while `content_settings.publishing_paused = false`.
+**The API never publishes.** Only the worker does, and only while `content_settings.publishing_paused = false`.
 
-Status: implemented and tested offline. Not deployed, not run against production, publishing remains paused.
+Status: complete and tested locally. Not deployed to production. Publishing remains paused until the owner activates it:
+see [the runbook](content-publishing-runbook.md).
 
 ## What it is built on (nothing invented)
 
 | Layer | Source |
 |---|---|
 | Tables | `content_settings`, `content_items`, `content_events`, `content_alerts` (C1 v2.4) |
-| Functions called | `content_reserve`, `content_package_save`, `content_approve`, `content_schedule`, `content_item_action`, `content_pause`, `content_is_approver`, `content_health`, `content_buffer_status`, `content_render_post`, `content_package_hash`, `content_render_hash` |
+| Functions called | `content_reserve`, `content_package_save`, `content_approve`, `content_schedule`, `content_item_action`, `content_pause`, `content_is_approver`, `content_health`, `content_buffer_status`, `content_render_post`, `content_package_hash`, `content_render_hash`, `content_resume`, `content_record_rls_status`, `content_alert_resolve`; the worker also uses the claim, hand-off, verification, recovery and alert functions |
 | Storage | `blog-staging` (private) and `blog-publishing` (public), JPEG/PNG/WebP, 10 MiB |
 | Auth | existing `requireActiveAdmin()` (session, user-bound 2FA cookie, active `admin_users` row) |
 
@@ -26,8 +27,8 @@ and answers `forbidden` (HTTP 403) otherwise. `p_actor` is always the verified s
 contains `actor`, `p_actor`, `user_id` or any unlisted field is rejected with 400.
 
 * The service role is used only on the server through `getPrivilegedClient()`; it never appears in a response or a log.
-* Only the 12 database functions listed above are callable (`ALLOWED_RPC`, pinned by a test). Resume, claim, hand-off,
-  handoff-mode, worker-outcome and emergency-pause functions are not reachable.
+* Only the database functions in `ALLOWED_RPC` are callable from these routes (pinned by a test). Claim, hand-off,
+  handoff-mode, worker-outcome and emergency-pause functions are not reachable from them.
 * No route writes a table directly; no route reads or writes `blog_posts`, `blog-publishing` or `blog-images`.
 * All responses are `Cache-Control: private, no-store`. Unknown database result codes become a generic 500, never a success.
 * Database error text is never returned; the server logs only the SQLSTATE and the operation.
@@ -42,6 +43,10 @@ All under `/api/admin/content`. JSON in and out. Mutations need an `Origin` equa
 | `POST /` | reserve an empty draft | none, header `Idempotency-Key: <uuid>` | 201 `{result, item_id, target_post_id}` |
 | `GET /status` | pause state, mode, buffer, alerts, missing prerequisites, configuration checklist, idempotency store status (presence only, never secret values), expected public media base URL, the caller's own user id (`callerUserId`) | | `{paused, mode, health, buffer, callerIsApprover, callerUserId, prerequisites, checklist, idempotency, expectedPublicMediaBaseUrl}` |
 | `POST /pause` | engage the GLOBAL pause (safe direction) | `{}` | `{result:'ok'}` |
+| `POST /safety-check` | as an anonymous visitor, confirm that drafts and future articles are hidden, and record the result. A failure pauses publishing | `{}` | `{result:'ok', paused}` |
+| `POST /resume` | switch publishing on. Needs an approver, the typed word, an enabled worker, a passed safety check and the exact number of overdue articles | `{confirm:'RESUME', accept_due?}` | `{result:'ok'}` |
+| `GET /activity` | open alerts and the latest 60 history records (no article text) | | `{alerts, events}` |
+| `POST /alerts` | dismiss one open alert (not the two safety alerts) | `{alert_id}` | `{result:'ok'}` |
 | `GET /{id}` | item, package, last 50 events, preview hashes | | `{item, events, preview}` |
 | `PUT /{id}/package` | save the package | `{package, expected_rev, ack_invalidation?}` | `{result:'saved', rev, package_hash, render_hash}` |
 | `POST /{id}/media/initiate` | get a signed upload URL for one image | `{sha256, bytes, mime}` | `{bucket, path, upload:{signedUrl, token}, maxBytes}` |
@@ -51,9 +56,9 @@ All under `/api/admin/content`. JSON in and out. Mutations need an `Origin` equa
 | `POST /{id}/schedule` | schedule or reschedule an approved item | `{local_date:'YYYY-MM-DD'}` | `{result:'scheduled', scheduled_for}` |
 | `POST /{id}/action` | per-item hold or terminal action | `{action}` | `{result:'ok'}` |
 
-`action` is one of `pause`, `resume`, `unschedule`, `cancel`, `archive` (per item; the global switch is not reachable here).
-`retry` and `manual_verify` are intentionally not exposed; they belong to the Phase 3 worker and verification screens.
-There is **no resume route and no publish route**: clearing the global pause is an activation and needs its own approval.
+`action` is one of `pause`, `resume`, `unschedule`, `cancel`, `archive`, `retry`, `manual_verify`. Here `pause` and
+`resume` are holds on one article, not the global switch. `manual_verify` records that the owner checked the live page.
+There is **no publish-now route**.
 
 ### Error contract
 
@@ -61,11 +66,11 @@ There is **no resume route and no publish route**: clearing the global pause is 
 
 | HTTP | Codes |
 |---|---|
-| 400 | `bad_json`, `unexpected_field`, `bad_package`, `bad_revision`, `bad_ack`, `bad_date`, `bad_action`, `bad_hash`, `bad_attestation`, `bad_media_claim`, `bad_state`, `idempotency_key_required` |
+| 400 | `confirmation_required`, `bad_confirmation`, `bad_alert`, `bad_json`, `unexpected_field`, `bad_package`, `bad_revision`, `bad_ack`, `bad_date`, `bad_action`, `bad_hash`, `bad_attestation`, `bad_media_claim`, `bad_state`, `idempotency_key_required` |
 | 401 | not authenticated or 2FA missing (generic) |
 | 403 | `cross_origin`, not an admin, `forbidden` (not an approver) |
 | 404 | `not_found`, `not_uploaded` |
-| 409 | `stale_revision` (returns `current_rev`), `would_invalidate`, `slug_taken`, `slot_taken`, `not_editable`, `not_approvable`, `not_schedulable`, `not_allowed`, `stale_preview`, `settings_incomplete`, `needs_reschedule`, `already_live`, `media_unverified`, `request_in_progress`, `too_many_empty_drafts` |
+| 409 | `worker_not_enabled`, `due_items` (returns `due`), `safety_check_failed`, `selftest_failed`, `rls_not_ok`, `rls_recheck_required`, `stale_revision` (returns `current_rev`), `would_invalidate`, `slug_taken`, `slot_taken`, `not_editable`, `not_approvable`, `not_schedulable`, `not_allowed`, `stale_preview`, `settings_incomplete`, `needs_reschedule`, `already_live`, `media_unverified`, `request_in_progress`, `too_many_empty_drafts` |
 | 413 / 415 | `too_large`, `unsupported_media_type` |
 | 422 | `invalid_package` (`errors[]`, max 50 x 200 chars), `media_attestation_mismatch`, `validity_expired`, `in_the_past`, `outside_validity_window`, `date_required`, `media_<reason>` |
 | 429 | `rate_limited` (with `Retry-After`) |
@@ -101,45 +106,59 @@ have no Storage policy on `blog-staging` by design. The signed URL is for one ex
 
 ## The global pause switch
 
-* `publishing_paused` defaults to true and this API cannot clear it.
+* `publishing_paused` defaults to true. Only `POST /resume` clears it, through `content_resume`, which re-checks the approver,
+  the hash self-test and the public-access check.
 * `GET /status` reports `paused: true` for anything other than an explicit `false`.
 * Approval and scheduling are allowed while paused (they only queue work); the worker's `content_claim` returns nothing
   while paused and `content_handoff_apply` re-checks it inside its transaction.
 * `promoteMediaToPublic()` (below) refuses when paused, reads the switch twice (before verification and immediately
   before the first write) and never writes without a valid claim.
 
-## How the future worker consumes eligible content (Phase 3, not built)
+## The worker
 
-1. `content_tick_begin(run)` then `content_claim('handoff', n, run)`. Returns nothing while paused or if mode is not `at_due`.
-   Rows come back only when `approved`, not item-paused, due (`scheduled_for <= now`), within `stale_after_hours`, under `max_attempts`.
-2. For each claimed `(item, token)`: call `promoteMediaToPublic(db, item, token)` from
-   `src/lib/content-publishing/storage.ts`. It requires not-paused, `public_media_bucket = 'blog-publishing'`, and
-   `content_publication_input(item, token).ok` (claim, approval, package hash and render hash all intact). It verifies every
-   source in `blog-staging` before writing anything, writes only `content/<target_post_id>/<sha256>.<ext>` with
-   `upsert:false`, verifies rather than overwrites an existing object, never copies `social` media, never deletes.
-3. `content_handoff_apply(item, token, run)` is the only function that writes `blog_posts` (as a future-dated published row).
-   Then `content_record_attempt` on failure, and later `content_claim('verify', ...)` and `content_record_verification`.
-4. Recovery, buffer and alert functions: `content_recover_stale`, `content_buffer_apply`, `content_alerts_due`,
-   `content_alert_mark_notified`.
+`GET` or `POST /api/cron/content-publishing` with `Authorization: Bearer <CRON_SECRET>`. It answers `{result:'disabled'}`
+unless `CONTENT_WORKER_ENABLED=true`, and on Vercel only the Production deployment qualifies. Each run:
 
-## Dependencies still needed before anything can run end to end
+1. records the run, then checks as an anonymous visitor that private articles are hidden. A confirmed leak pauses
+   publishing; a check that cannot be completed publishes nothing in that run;
+2. returns claims left by a run that died (after 5 minutes) to the queue;
+3. if publishing is running: claims one due article at a time, verifies every image again, copies the public ones to
+   `blog-publishing`, publishes through `content_handoff_apply` (one transaction), and refreshes the cached pages;
+4. opens the live page and confirms status, title, structured data, indexing and images;
+5. updates the schedule buffer, closes alerts that no longer apply and emails open ones.
 
-1. `content_settings.approver_user_ids` must contain the owner's user id, or every call answers `forbidden`.
-2. `content_settings.public_media_bucket = 'blog-publishing'` and `public_media_base_url` (separate approved step). Until
-   then `approve` returns `settings_incomplete` and the preview hash is unavailable.
-3. Upstash configured in production for cross-instance replay protection of draft creation.
-4. A browser editor UI (none exists) and the Phase 3 worker, scheduler, alert mailer and global-resume procedure.
-5. Public cache invalidation after hand-off (the existing `/api/admin/insights/revalidate` pattern).
+| Situation | Result |
+|---|---|
+| two runs at once | each article is claimed by one run; one post |
+| the answer from the database is lost | the real state is read before anything is counted as failed |
+| temporary failure | retried up to 5 times, waiting longer each time, then stopped with an alert |
+| an image or the approved version changed | stopped at once with an alert |
+| paused in the middle of a run | the article returns to the queue without using an attempt |
+| more than 48 hours late | never published late; the owner chooses a new date |
+| live page not confirmed | re-checked up to 6 times, then an alert; it is never published twice |
+
+Schedule: `.github/workflows/content-worker.yml`, every 15 minutes from 05:03 to 08:48 UTC and hourly otherwise (06:00 Lagos
+is 05:00 UTC). `vercel.json` is unchanged. GitHub can start late; the worker catches up.
 
 ## Tests
 
 `node scripts/test-content-publishing-api.cjs` (offline; real admin gate, real 2FA cookie logic, real route handlers).
 The fake database returns the C1 result codes; it does not execute the SQL.
 
-## Read-only owner dashboard
+`node scripts/test-content-editor.cjs` (offline): editor helpers, pasted text, live-page check, worker switch, scheduler file.
 
-`/admin/content` (list, status, prerequisites) and `/admin/content/{id}` (item, media, preview, events) are read-only pages behind the existing admin gate. They issue GET requests only and expose no approve, schedule, publish or resume control. They are deliberately not in the sidebar. The preview renders in a sandboxed iframe from server-sanitized HTML.
+`node scripts/test-content-publishing-e2e.cjs`: the real routes and worker with the real Supabase client against a throwaway
+local PostgreSQL holding the real content schema. The SQL is kept outside this public repository; the file header lists the
+three variables it needs. It reports `NOT RUN` without them.
+
+## Owner screens
+
+* `/admin/content`: publishing switch, setup checks, articles, alerts, history and "New article".
+* `/admin/content/{id}`: approve, schedule, hold, retry, cancel; images, sandboxed preview and history.
+* `/admin/content/{id}/edit`: writing, images, search details.
+
+They call this API only and hold no credential. The preview is a script-less sandboxed frame with server-sanitized HTML.
 
 ## Route count
 
-11 route files, 12 HTTP handlers (`route.ts` has GET and POST; every other file has one). The Endpoints table has one row per handler.
+15 route files, 16 HTTP handlers under `/api/admin/content` (`route.ts` has GET and POST), plus the worker endpoint.

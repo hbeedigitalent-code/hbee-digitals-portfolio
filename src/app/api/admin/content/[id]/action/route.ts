@@ -1,11 +1,11 @@
 // src/app/api/admin/content/[id]/action/route.ts
 //
 // POST — an operational action on one item (content_item_action). body: { action }
-//   allowed: pause | resume | unschedule | cancel | archive
+//   allowed: pause | resume | unschedule | cancel | archive | retry | manual_verify
 //
 // 'pause' / 'resume' here are PER-ITEM holds. The GLOBAL publishing switch is not reachable from this route.
-// Deliberately not exposed: retry and manual_verify (worker / verification stage, Phase 3). The database enforces which
-// action is legal from which state and answers not_allowed (409) otherwise.
+// 'retry' puts a failed publication or check back in the queue; 'manual_verify' records that the owner looked at the live
+// page. Neither publishes anything here. The database enforces which action is legal from which state (409 otherwise).
 
 import { requireActiveAdmin } from '@/lib/admin-api-auth'
 import { guardContentRequest } from '@/lib/content-publishing/guard'

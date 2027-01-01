@@ -25,10 +25,11 @@ export function idempotencyStatus(env: Env): IdempotencyStatus {
 
 export type SettingsRow = {
   publishing_paused?: unknown; handoff_mode?: unknown; public_media_bucket?: unknown; public_media_base_url?: unknown
-  approver_user_ids?: unknown; rls_last_ok?: unknown; hash_selftest_expected?: unknown
+  approver_user_ids?: unknown; rls_last_ok?: unknown; hash_selftest_expected?: unknown; alert_recipients?: unknown
 }
 
-export function buildChecklist(s: SettingsRow, callerIsApprover: boolean, env: Env): Check[] {
+export function buildChecklist(s: SettingsRow, callerIsApprover: boolean, env: Env, workerOn = false): Check[] {
+  const recipients = Array.isArray(s.alert_recipients) ? s.alert_recipients.length : 0
   const approvers = Array.isArray(s.approver_user_ids) ? s.approver_user_ids.length : 0
   const expected = expectedPublicBaseUrl(env)
   const idem = idempotencyStatus(env)
@@ -36,7 +37,7 @@ export function buildChecklist(s: SettingsRow, callerIsApprover: boolean, env: E
   const checks: Check[] = [
     {
       id: 'paused', label: 'Global publishing pause', state: s.publishing_paused === false ? 'warn' : 'ok',
-      detail: s.publishing_paused === false ? 'Publishing is RUNNING. This dashboard cannot change that.' : 'Paused (expected until the owner approves activation).',
+      detail: s.publishing_paused === false ? 'Publishing is RUNNING. Scheduled articles go live at their time.' : 'Paused (expected until the owner approves activation).',
     },
     {
       id: 'mode', label: 'Hand-off mode', state: s.handoff_mode === 'at_due' ? 'ok' : 'warn',
@@ -68,8 +69,10 @@ export function buildChecklist(s: SettingsRow, callerIsApprover: boolean, env: E
     checks.push({ id: 'base_url_match', label: 'Base URL matches this project', state: 'info', detail: 'Cannot derive the expected URL (NEXT_PUBLIC_SUPABASE_URL is not the standard project form).' })
   }
   checks.push(
-    { id: 'rls', label: 'Publishing RLS gate', state: s.rls_last_ok === true ? 'ok' : 'info', detail: s.rls_last_ok === true ? 'Last check passed.' : 'Not yet recorded (set by the Phase 3 worker; required before resume).' },
+    { id: 'rls', label: 'Publishing RLS gate', state: s.rls_last_ok === true ? 'ok' : 'info', detail: s.rls_last_ok === true ? 'Last check passed.' : 'Not passed yet. Run the safety check; it is required before publishing can resume.' },
     { id: 'selftest', label: 'Hash self-test recorded', state: typeof s.hash_selftest_expected === 'string' && s.hash_selftest_expected ? 'ok' : 'missing', detail: typeof s.hash_selftest_expected === 'string' && s.hash_selftest_expected ? 'Recorded.' : 'Missing: resume would be refused.' },
+    { id: 'worker', label: 'Publishing worker', state: workerOn ? 'ok' : 'info', detail: workerOn ? 'Switched on for this deployment.' : 'Switched off for this deployment: nothing can be published.' },
+    { id: 'recipients', label: 'Alert recipients', state: recipients > 0 ? 'ok' : 'missing', detail: recipients > 0 ? `${recipients} recipient(s) configured.` : 'None configured: alerts appear here but are not emailed.' },
     {
       id: 'idempotency', label: 'Draft replay protection (Upstash)', state: idem.crossInstance ? 'ok' : 'warn',
       detail: idem.crossInstance ? 'Upstash is active: duplicate protection holds across all server instances.' : 'Upstash is NOT configured: protection is per server instance only (the 10-draft cap still applies).',
@@ -79,6 +82,6 @@ export function buildChecklist(s: SettingsRow, callerIsApprover: boolean, env: E
 }
 
 // Process-environment entry points (kept here so route files never touch process.env themselves).
-export const checklistNow = (s: SettingsRow, callerIsApprover: boolean) => buildChecklist(s, callerIsApprover, process.env)
+export const checklistNow = (s: SettingsRow, callerIsApprover: boolean, workerOn: boolean) => buildChecklist(s, callerIsApprover, process.env, workerOn)
 export const idempotencyNow = () => idempotencyStatus(process.env)
 export const expectedBaseUrlNow = () => expectedPublicBaseUrl(process.env)

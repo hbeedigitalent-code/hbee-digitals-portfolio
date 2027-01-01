@@ -1,17 +1,17 @@
 // src/app/admin/content/[id]/page.tsx
 //
-// Owner dashboard: one content item. STRICTLY READ-ONLY (GET requests only; no forms, no approve / schedule / publish /
-// resume / edit controls). Shows state, package summary, media status with image previews and a sandboxed article
-// preview. Image previews are 5-minute signed read URLs for the PRIVATE staging bucket, issued by the API only for files
-// that re-verified against their declared SHA-256. The article preview HTML is sanitized on the server and rendered in
-// a script-less sandboxed iframe.
+// One article: its state, the owner's decisions, images, a sandboxed preview and history. This page only reads; the
+// decisions live in ItemActions. Image previews are 5-minute signed read URLs for the PRIVATE staging bucket, issued only
+// for files that re-verified against their SHA-256. The preview HTML is sanitized on the server.
 
 'use client'
 
 import { useCallback, useEffect, useState } from 'react'
 import Link from 'next/link'
 import { useParams } from 'next/navigation'
-import { ErrorBox, getJson, when, type ApiError } from '@/components/admin/content/ContentUi'
+import ItemActions from '@/components/admin/content/ItemActions'
+import { ErrorBox, PreviewFrame, getJson, when, whenLagos, type ApiError } from '@/components/admin/content/ContentUi'
+import { STATE_LABEL } from '@/lib/admin/content-package'
 
 type Media = {
   key: string; role: string | null; mime: string | null; bytes: number | null; width: number | null; height: number | null
@@ -19,7 +19,6 @@ type Media = {
 }
 
 const MEDIA_TONE = (s: string) => (s === 'ok' ? 'text-green-700' : 'text-red-700')
-const FRAME_HEAD = `<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src https:; style-src 'unsafe-inline'"><base target="_blank"><style>body{font:16px/1.6 Inter,system-ui,sans-serif;margin:16px;color:#111}img{max-width:100%;height:auto}</style>`
 
 export default function ContentItemPage() {
   const params = useParams<{ id: string }>()
@@ -51,9 +50,9 @@ export default function ContentItemPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <Link href="/admin/content" className="text-sm text-[var(--accent)] underline">← Content publishing</Link>
+          <Link href="/admin/content" className="text-sm text-[var(--accent)] underline">← Article publishing</Link>
           <h1 className="text-2xl font-bold text-[var(--text-primary)]">{article.title || item?.title || 'Content item'}</h1>
-          <p className="text-sm text-[var(--text-muted)]">Read-only view.</p>
+          {item && <p className="text-sm text-[var(--text-muted)]">{STATE_LABEL[item.publish_state] ?? item.publish_state}</p>}
         </div>
         <button type="button" onClick={load} disabled={loading} className="min-h-[44px] rounded-lg border border-[var(--border)] px-4 text-sm text-[var(--text-primary)]">{loading ? 'Loading…' : 'Reload'}</button>
       </div>
@@ -62,10 +61,12 @@ export default function ContentItemPage() {
 
       {item && (
         <>
+          <ItemActions item={item} preview={preview} mediaReady={media !== null && media.every((m) => m.status === 'ok')} onChanged={load} />
+
           <section aria-label="State" className="grid gap-3 rounded-lg border border-[var(--border)] bg-[var(--bg-card)] p-4 text-sm sm:grid-cols-2 lg:grid-cols-4">
             <div><p className="text-xs uppercase text-[var(--text-muted)]">State</p><p className="font-semibold" data-testid="item-state">{item.publish_state}{item.is_paused ? ' (held)' : ''}</p></div>
             <div><p className="text-xs uppercase text-[var(--text-muted)]">Approval</p><p className="font-semibold">{item.approval_status}</p></div>
-            <div><p className="text-xs uppercase text-[var(--text-muted)]">Scheduled for</p><p className="font-semibold">{when(item.scheduled_for)}</p></div>
+            <div><p className="text-xs uppercase text-[var(--text-muted)]">Scheduled for</p><p className="font-semibold">{whenLagos(item.scheduled_for)}</p></div>
             <div><p className="text-xs uppercase text-[var(--text-muted)]">Revision</p><p className="font-semibold">{item.package_rev}</p></div>
             <div className="sm:col-span-2 lg:col-span-4 break-all font-mono text-xs text-[var(--text-muted)]">
               <div>item {item.id}</div><div>target post {item.target_post_id}</div>
@@ -120,7 +121,7 @@ export default function ContentItemPage() {
           <section aria-label="Article preview">
             <h2 className="mb-2 text-lg font-semibold">Article preview</h2>
             {previewHtml ? (
-              <iframe title="Article preview" sandbox="" referrerPolicy="no-referrer" srcDoc={`<!doctype html><html><head>${FRAME_HEAD}</head><body>${previewHtml}</body></html>`} className="h-[32rem] w-full rounded-lg border border-[var(--border)] bg-white" />
+              <PreviewFrame html={previewHtml} />
             ) : <p className="text-sm text-[var(--text-muted)]">Nothing to preview yet.</p>}
           </section>
 
